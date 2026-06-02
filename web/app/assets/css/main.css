@@ -9783,10 +9783,6 @@ html body :where(a, button) {
     box-shadow var(--ds-motion) var(--ds-ease) !important;
 }
 
-html body :where(a:hover, button:hover) {
-  transform: none !important;
-}
-
 html body :where(.capability-card:hover, .image-card:hover, .work-card:hover, .project-card:hover) {
   transform: translateY(-2px) !important;
   border-color: color-mix(in srgb, var(--ds-accent) 34%, var(--ds-border)) !important;
@@ -9794,11 +9790,25 @@ html body :where(.capability-card:hover, .image-card:hover, .work-card:hover, .p
 }
 
 html body :where(a:active, button:active) {
-  transform: scale(0.985) !important;
+  transform: scale(0.992) !important;
 }
 
 html body :where(button:disabled, button:disabled:hover, button:disabled:active) {
   transform: none !important;
   opacity: .52 !important;
   cursor: not-allowed !important;
+}
+
+html body :where(a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible) {
+  outline: none !important;
+  box-shadow: 0 0 0 3px var(--ds-focus-ring) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body :where(*, *::before, *::after) {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 1ms !important;
+  }
 }

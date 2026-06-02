@@ -595,6 +595,10 @@ async function runCreatorAction() {
     0 10px 28px rgba(28, 24, 18, 0.06),
     inset 0 1px rgba(255, 255, 255, 0.38);
   backdrop-filter: blur(18px);
+  transition:
+    border-color var(--ds-motion) var(--ds-ease),
+    background var(--ds-motion) var(--ds-ease),
+    box-shadow var(--ds-motion) var(--ds-ease);
 }
 
 .proto-brand,
@@ -894,12 +898,12 @@ async function runCreatorAction() {
 .creator-hub {
   position: relative;
   display: grid;
-  gap: 26px;
+  gap: 22px;
   width: 100%;
-  min-height: calc(100vh - 24px);
+  min-height: clamp(720px, calc(100vh - 24px), 860px);
   margin-top: -68px;
   overflow: hidden;
-  padding: 132px max(36px, calc((100vw - 1180px) / 2)) 88px;
+  padding: 126px max(36px, calc((100vw - 1180px) / 2)) 66px;
   background:
     radial-gradient(circle at 50% 16%, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.14) 30%, transparent 58%),
     linear-gradient(180deg, color-mix(in srgb, var(--ds-bg-soft) 95%, white), var(--ds-bg));
@@ -936,7 +940,7 @@ async function runCreatorAction() {
 .hero-shell {
   width: min(1180px, 100%);
   display: grid;
-  grid-template-columns: minmax(420px, 510px) minmax(0, 1fr);
+  grid-template-columns: minmax(410px, 500px) minmax(0, 1fr);
   align-items: start;
   gap: 34px;
 }
@@ -950,7 +954,7 @@ async function runCreatorAction() {
   display: grid;
   align-content: start;
   gap: 20px;
-  padding-top: 52px;
+  padding-top: 44px;
   text-align: left;
 }
 
@@ -1123,7 +1127,7 @@ async function runCreatorAction() {
   display: grid;
   gap: 12px;
   border: 1px solid var(--ds-border);
-  border-radius: 18px;
+  border-radius: 14px;
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 94%, transparent), color-mix(in srgb, var(--ds-surface) 84%, transparent));
   backdrop-filter: blur(22px);
@@ -1131,13 +1135,24 @@ async function runCreatorAction() {
   box-shadow:
     0 32px 90px rgba(20, 24, 32, .12),
     0 1px 0 rgba(255, 255, 255, .58) inset;
+  transition:
+    border-color var(--ds-motion) var(--ds-ease),
+    box-shadow var(--ds-motion) var(--ds-ease),
+    transform var(--ds-motion) var(--ds-ease);
+}
+
+.composer-panel:hover {
+  border-color: color-mix(in srgb, var(--ds-accent) 20%, var(--ds-border));
+  box-shadow:
+    0 36px 92px rgba(20, 24, 32, .14),
+    0 1px 0 rgba(255, 255, 255, .62) inset;
 }
 
 .composer-panel__tabs {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 4px;
-  border-radius: 14px;
+  border-radius: 10px;
   background: color-mix(in srgb, var(--ds-surface-2) 88%, transparent);
   padding: 4px;
 }
@@ -1148,7 +1163,7 @@ async function runCreatorAction() {
 .segmented button {
   min-height: 34px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 8px;
   background: transparent;
   color: var(--ds-muted);
   font-weight: 760;
@@ -1174,8 +1189,8 @@ async function runCreatorAction() {
   background: var(--ds-surface);
   color: var(--ds-heading);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--ds-border) 82%, transparent),
-    0 10px 24px rgba(20, 24, 32, .08);
+    inset 0 0 0 1px color-mix(in srgb, var(--ds-border) 76%, transparent),
+    0 8px 18px rgba(20, 24, 32, .07);
 }
 
 .composer-panel__tabs button:hover,
@@ -1203,11 +1218,11 @@ async function runCreatorAction() {
 }
 
 .landing-page .creator-hub .composer-panel .composer-box textarea {
-  min-height: 166px !important;
+  min-height: 182px !important;
   padding: 18px !important;
   line-height: 1.7 !important;
   border: 1px solid color-mix(in srgb, var(--ds-border) 76%, transparent);
-  border-radius: 14px;
+  border-radius: 10px;
   background: color-mix(in srgb, var(--ds-surface) 72%, transparent);
   transition:
     border-color 160ms ease,
@@ -1356,7 +1371,7 @@ async function runCreatorAction() {
   justify-content: space-between;
   gap: 8px;
   border-top: 1px solid var(--ds-border);
-  padding-top: 12px;
+  padding-top: 11px;
 }
 
 .composer-tools__left,
@@ -1445,17 +1460,17 @@ async function runCreatorAction() {
   width: min(1180px, 100%);
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 8px;
+  gap: 9px;
   margin-top: 0;
 }
 
 .capability-card {
-  min-height: 92px;
+  min-height: 88px;
   flex-direction: column;
   justify-content: center;
   gap: 6px;
   border: 1px solid var(--ds-border);
-  border-radius: 12px;
+  border-radius: 10px;
   background: color-mix(in srgb, var(--ds-surface) 74%, transparent);
   backdrop-filter: blur(18px);
   color: var(--ds-text);

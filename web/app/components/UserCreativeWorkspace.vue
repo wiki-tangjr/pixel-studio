@@ -821,7 +821,9 @@ function taskStatusLabel(value: string) {
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-card);
   padding: 22px 24px;
-  background: linear-gradient(180deg, var(--ds-surface), color-mix(in srgb, var(--ds-surface) 72%, var(--ds-bg)));
+  background:
+    radial-gradient(circle at 92% 0%, color-mix(in srgb, var(--ds-accent) 9%, transparent), transparent 36%),
+    linear-gradient(180deg, var(--ds-surface), color-mix(in srgb, var(--ds-surface) 74%, var(--ds-bg)));
   box-shadow: var(--ds-shadow);
 }
 
@@ -873,7 +875,7 @@ function taskStatusLabel(value: string) {
 
 .studio-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 288px;
+  grid-template-columns: minmax(0, 1fr) minmax(256px, 288px);
   gap: 16px;
   align-items: start;
 }
@@ -884,6 +886,15 @@ function taskStatusLabel(value: string) {
   border-radius: var(--ds-radius-card);
   background: var(--ds-surface);
   box-shadow: var(--ds-shadow);
+  transition:
+    border-color var(--ds-motion) var(--ds-ease),
+    box-shadow var(--ds-motion) var(--ds-ease),
+    transform var(--ds-motion) var(--ds-ease);
+}
+
+.studio-panel:hover {
+  border-color: color-mix(in srgb, var(--ds-accent) 18%, var(--ds-border));
+  box-shadow: 0 10px 28px rgba(28, 24, 18, 0.055);
 }
 
 .prompt-search {
@@ -955,7 +966,7 @@ function taskStatusLabel(value: string) {
 
 .tool-workspace {
   display: grid;
-  grid-template-columns: minmax(340px, 0.78fr) minmax(460px, 1.22fr);
+  grid-template-columns: minmax(320px, 0.74fr) minmax(420px, 1.26fr);
   grid-template-areas:
     "input preview"
     "params preview";
@@ -996,6 +1007,18 @@ function taskStatusLabel(value: string) {
   color: var(--ds-text);
   outline: 0;
   font-weight: 650;
+  transition:
+    border-color var(--ds-motion-fast) var(--ds-ease),
+    box-shadow var(--ds-motion-fast) var(--ds-ease),
+    background var(--ds-motion-fast) var(--ds-ease);
+}
+
+.studio-input:focus,
+.studio-select:focus,
+.studio-textarea:focus {
+  border-color: color-mix(in srgb, var(--ds-accent) 42%, var(--ds-border));
+  background: var(--ds-surface);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-accent) 10%, transparent);
 }
 
 .studio-input,
@@ -1023,6 +1046,19 @@ function taskStatusLabel(value: string) {
   background: var(--ds-bg-soft);
   color: var(--ds-muted);
   cursor: pointer;
+  transition:
+    border-color var(--ds-motion-fast) var(--ds-ease),
+    background var(--ds-motion-fast) var(--ds-ease),
+    color var(--ds-motion-fast) var(--ds-ease),
+    transform var(--ds-motion-fast) var(--ds-ease);
+}
+
+.upload-zone:hover,
+.upload-zone:focus-within {
+  border-color: color-mix(in srgb, var(--ds-accent) 38%, var(--ds-border));
+  background: color-mix(in srgb, var(--ds-accent) 7%, var(--ds-bg-soft));
+  color: var(--ds-heading);
+  transform: translateY(-1px);
 }
 
 .upload-zone input {
@@ -1079,6 +1115,12 @@ function taskStatusLabel(value: string) {
   font-size: 12px;
   font-weight: 780;
   cursor: pointer;
+  transition:
+    border-color var(--ds-motion-fast) var(--ds-ease),
+    background var(--ds-motion-fast) var(--ds-ease),
+    color var(--ds-motion-fast) var(--ds-ease),
+    box-shadow var(--ds-motion-fast) var(--ds-ease),
+    transform var(--ds-motion-fast) var(--ds-ease);
 }
 
 .segmented-control button.active,
@@ -1087,6 +1129,15 @@ function taskStatusLabel(value: string) {
   background: var(--ds-surface);
   color: var(--ds-heading);
   box-shadow: var(--ds-shadow);
+}
+
+.segmented-control button:hover,
+.segmented-control button:focus-visible,
+.model-picker button:hover,
+.model-picker button:focus-visible {
+  color: var(--ds-heading);
+  outline: 0;
+  transform: translateY(-1px);
 }
 
 .segmented-control.compact {
@@ -1124,6 +1175,23 @@ function taskStatusLabel(value: string) {
   color: var(--ds-primary-text);
   font-weight: 850;
   cursor: pointer;
+  transition:
+    background var(--ds-motion-fast) var(--ds-ease),
+    box-shadow var(--ds-motion-fast) var(--ds-ease),
+    transform var(--ds-motion-fast) var(--ds-ease),
+    opacity var(--ds-motion-fast) var(--ds-ease);
+}
+
+.generate-button:hover:not(:disabled),
+.generate-button:focus-visible:not(:disabled) {
+  background: color-mix(in srgb, var(--ds-primary) 90%, black 10%);
+  box-shadow: 0 16px 34px rgba(20, 24, 32, 0.14);
+  outline: 0;
+  transform: translateY(-1px);
+}
+
+.generate-button:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 .generate-button:disabled {
@@ -1178,6 +1246,16 @@ function taskStatusLabel(value: string) {
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-card);
   background: var(--ds-bg-soft);
+  transition:
+    border-color var(--ds-motion) var(--ds-ease),
+    box-shadow var(--ds-motion) var(--ds-ease),
+    transform var(--ds-motion) var(--ds-ease);
+}
+
+.result-card:hover {
+  border-color: color-mix(in srgb, var(--ds-accent) 22%, var(--ds-border));
+  box-shadow: 0 16px 38px rgba(28, 24, 18, 0.08);
+  transform: translateY(-2px);
 }
 
 .result-card img {
@@ -1244,6 +1322,19 @@ function taskStatusLabel(value: string) {
   border-radius: var(--ds-radius-card);
   background: var(--ds-bg-soft);
   padding: 14px;
+  transition:
+    border-color var(--ds-motion) var(--ds-ease),
+    background var(--ds-motion) var(--ds-ease),
+    box-shadow var(--ds-motion) var(--ds-ease),
+    transform var(--ds-motion) var(--ds-ease);
+}
+
+.model-card:hover,
+.prompt-card:hover,
+.context-card:hover {
+  border-color: color-mix(in srgb, var(--ds-accent) 20%, var(--ds-border));
+  background: color-mix(in srgb, var(--ds-surface) 78%, var(--ds-bg-soft));
+  box-shadow: 0 12px 28px rgba(28, 24, 18, 0.055);
 }
 
 .model-card__top span {
@@ -1357,6 +1448,20 @@ function taskStatusLabel(value: string) {
   background: var(--ds-surface);
   color: var(--ds-text);
   cursor: pointer;
+  transition:
+    border-color var(--ds-motion-fast) var(--ds-ease),
+    background var(--ds-motion-fast) var(--ds-ease),
+    color var(--ds-motion-fast) var(--ds-ease),
+    transform var(--ds-motion-fast) var(--ds-ease);
+}
+
+.icon-btn:hover,
+.icon-btn:focus-visible {
+  border-color: color-mix(in srgb, var(--ds-accent) 34%, var(--ds-border));
+  background: color-mix(in srgb, var(--ds-accent) 8%, var(--ds-surface));
+  color: var(--ds-heading);
+  outline: 0;
+  transform: translateY(-1px);
 }
 
 .studio-context {
@@ -1392,6 +1497,18 @@ function taskStatusLabel(value: string) {
 
 .context-prompt {
   cursor: pointer;
+  transition:
+    border-color var(--ds-motion-fast) var(--ds-ease),
+    background var(--ds-motion-fast) var(--ds-ease),
+    transform var(--ds-motion-fast) var(--ds-ease);
+}
+
+.context-prompt:hover,
+.context-prompt:focus-visible {
+  border-color: color-mix(in srgb, var(--ds-accent) 28%, var(--ds-border));
+  background: var(--ds-surface);
+  outline: 0;
+  transform: translateX(2px);
 }
 
 .context-prompt.empty {

@@ -359,6 +359,22 @@ const adminSections = sectionConfig.map((section) => ({
   color: color-mix(in srgb, var(--ds-primary-text) 72%, transparent) !important;
 }
 
+:global(:root[data-theme="dark"] .admin-priority-card:first-child) {
+  border-color: color-mix(in srgb, var(--ds-accent) 36%, var(--ds-border)) !important;
+  background:
+    radial-gradient(circle at 20% 0%, var(--ds-accent-soft), transparent 46%),
+    color-mix(in srgb, var(--ds-surface-2) 82%, var(--ds-bg)) !important;
+  color: var(--ds-heading) !important;
+}
+
+:global(:root[data-theme="dark"] .admin-priority-card:first-child strong) {
+  color: var(--ds-heading) !important;
+}
+
+:global(:root[data-theme="dark"] .admin-priority-card:first-child p) {
+  color: var(--ds-muted) !important;
+}
+
 .admin-section-stack {
   display: grid;
   gap: 14px;
