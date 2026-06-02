@@ -1,0 +1,6 @@
+.env
+data
+tmp
+*.log
+coverage.out
+.DS_Store

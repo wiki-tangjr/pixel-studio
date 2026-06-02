@@ -1,0 +1,10 @@
+<template>
+  <EcosystemMarketplace
+    kind="tools"
+    title="外部工具与连接器"
+    description="统一查看模型、存储、支付、通知和分析连接器状态。"
+    eyebrow="CONNECTORS"
+    shell-subtitle="连接器市场"
+    primary-action-label="查看"
+  />
+</template>

@@ -1,0 +1,200 @@
+<template>
+  <PixelShell
+    :logo="siteLogo"
+    :nav-items="userNavItems"
+    :note="userShellNote"
+    subtitle="外部密钥"
+    title="像素工坊"
+    variant="user"
+  >
+    <section class="px-page-head">
+      <div>
+        <p class="px-eyebrow">EXTERNAL API KEYS</p>
+        <h1>独立 API 密钥绑定</h1>
+        <p>余额长期分离：用户可以绑定外部接口密钥，本站只负责调用与记录，不与本站余额合并。</p>
+      </div>
+      <div class="px-actions">
+        <NuxtLink class="px-btn-ghost" to="/account">用户中心</NuxtLink>
+        <NuxtLink class="px-btn-secondary" to="/workspace">工作台</NuxtLink>
+      </div>
+    </section>
+
+    <section class="keys-grid">
+      <article class="px-dark-card mode-card">
+        <p class="px-eyebrow">SEPARATED BALANCE</p>
+        <h2>密钥模式可由后台开启或关闭</h2>
+        <p>如果外部接口额度不足，前端会提示用户前往对应中转站充值，本站余额不与外部余额合并。</p>
+      </article>
+
+      <article class="px-card">
+        <div class="px-section-head">
+          <div>
+            <p class="px-eyebrow">BIND KEY</p>
+            <h2>绑定新密钥</h2>
+          </div>
+          <button class="px-btn-secondary" :disabled="saving" @click="save">
+            {{ saving ? '保存中' : '保存密钥' }}
+          </button>
+        </div>
+        <div class="px-form-stack">
+          <input v-model="form.name" class="px-field" placeholder="密钥名称" />
+          <input v-model="form.base_url" class="px-field" placeholder="接口地址，例如 https://api.example.cn/v1" />
+          <input v-model="form.api_key" class="px-field" placeholder="API Key" type="password" />
+          <p class="px-muted">{{ statusText }}</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="px-card">
+      <div class="px-section-head">
+        <div>
+          <p class="px-eyebrow">KEY LIST</p>
+          <h2>已绑定密钥</h2>
+        </div>
+      </div>
+      <div class="key-list">
+        <article v-for="item in keys" :key="item.id" class="key-row">
+          <strong>{{ item.name }}</strong>
+          <span>{{ item.masked_key }}</span>
+          <span>{{ item.status }}</span>
+          <button class="px-btn-ghost mini" :disabled="checkingId === item.id" @click="check(item.id)">
+            {{ checkingId === item.id ? '检测中' : '检测' }}
+          </button>
+          <button class="danger-btn" @click="remove(item.id)">删除</button>
+        </article>
+        <p v-if="keys.length === 0" class="px-muted">暂无绑定密钥。</p>
+      </div>
+    </section>
+  </PixelShell>
+</template>
+
+<script setup lang="ts">
+import { userNavItems, userShellNote } from '../utils/pixelNav'
+
+definePageMeta({ middleware: ['auth'] })
+
+const { apiFetch } = useApiClient()
+const { confirmAction, notifySuccess, notifyWarning } = useAppFeedback()
+const siteLogo = '/brand/pixel-workshop-logo.svg'
+const keys = ref<any[]>([])
+const statusText = ref('密钥只在保存时提交，页面列表仅显示脱敏结果。')
+const saving = ref(false)
+const checkingId = ref<number | null>(null)
+const form = reactive({ provider: 'external-gateway', name: '', base_url: '', api_key: '' })
+
+onMounted(load)
+
+async function load() {
+  const response = await apiFetch<any>('/api/me/external-keys')
+  keys.value = response.data || []
+}
+
+async function save() {
+  if (!form.name.trim() || !form.base_url.trim() || !form.api_key.trim()) {
+    notifyWarning('请补全密钥信息', '名称、接口地址和 API Key 都需要填写。')
+    return
+  }
+
+  saving.value = true
+  try {
+    await apiFetch('/api/me/external-keys', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: form })
+    statusText.value = '密钥已保存。'
+    notifySuccess('密钥已保存')
+    form.api_key = ''
+    await load()
+  } finally {
+    saving.value = false
+  }
+}
+
+async function check(id: number) {
+  checkingId.value = id
+  try {
+    await apiFetch(`/api/me/external-keys/${id}/check`, { method: 'POST' })
+    statusText.value = '密钥检测通过，当前接口可用于独立余额模式调用。'
+    notifySuccess('密钥检测通过')
+    await load()
+  } finally {
+    checkingId.value = null
+  }
+}
+
+async function remove(id: number) {
+  const ok = await confirmAction({
+    title: '删除密钥',
+    message: '删除后工作台将不能继续使用该外部接口。',
+    confirmText: '删除',
+    tone: 'danger'
+  })
+  if (!ok) return
+  await apiFetch(`/api/me/external-keys/${id}`, { method: 'DELETE' })
+  notifySuccess('密钥已删除')
+  await load()
+}
+</script>
+
+<style scoped>
+.keys-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 18px;
+}
+
+.mode-card {
+  min-height: 360px;
+  display: grid;
+  align-content: center;
+}
+
+.mode-card h2 {
+  font-size: clamp(40px, 4.2vw, 72px);
+}
+
+.key-list {
+  display: grid;
+  gap: 10px;
+}
+
+.key-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px 110px 82px 82px;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-card);
+  background: var(--ds-surface-alpha);
+  padding: 14px;
+}
+
+.key-row strong {
+  color: var(--ds-heading);
+}
+
+.key-row span {
+  color: var(--ds-muted);
+  font-weight: 850;
+}
+
+.mini,
+.danger-btn {
+  min-height: 38px;
+  border-radius: var(--ds-radius-control);
+  padding: 0 10px;
+  border: 0;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.danger-btn {
+  background: rgba(193, 59, 40, 0.12);
+  color: #9f2f1d;
+}
+
+@media (max-width: 1000px) {
+  .keys-grid,
+  .key-row {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

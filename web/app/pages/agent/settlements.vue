@@ -1,0 +1,97 @@
+<template>
+  <AppAgentShell subtitle="佣金结算">
+    <section class="px-page-head">
+      <div>
+        <p class="px-eyebrow">SETTLEMENTS</p>
+        <h1>佣金结算</h1>
+        <p>查看可结算佣金、历史提现和结算状态。</p>
+      </div>
+      <div class="px-actions">
+        <NuxtLink class="px-btn-ghost" to="/agent/earnings">收益订单</NuxtLink>
+        <NuxtLink class="px-btn-secondary" to="/affiliate">发起提现</NuxtLink>
+      </div>
+    </section>
+
+    <section class="px-grid-2">
+      <article class="px-dark-card">
+        <p class="px-eyebrow">AVAILABLE</p>
+        <h2>¥{{ overview.available_commission || overview.commission_month || 0 }}</h2>
+        <p>佣金记录、提现申请与管理员审核状态已走本地接口，生产环境接真实打款通道即可。</p>
+      </article>
+      <article class="px-card">
+        <p class="px-eyebrow">RULE</p>
+        <h2>结算规则</h2>
+        <p class="px-muted">默认按一级和二级返佣记录汇总，可在运营设置中调整比例。</p>
+      </article>
+    </section>
+
+    <section class="px-card">
+      <div class="px-section-head">
+        <div>
+          <p class="px-eyebrow">RECORDS</p>
+          <h2>结算记录</h2>
+        </div>
+        <button class="px-btn" :disabled="loading" @click="refresh">{{ loading ? '刷新中' : '刷新' }}</button>
+      </div>
+      <div class="px-data-table">
+        <article v-for="item in records" :key="item.id" class="px-data-row record-row">
+          <strong>{{ item.from_user || '佣金记录' }}</strong>
+          <span>¥{{ item.commission || item.amount || 0 }}</span>
+          <span>{{ item.created_at ? new Date(item.created_at).toLocaleDateString('zh-CN') : '待同步' }}</span>
+          <span class="px-status" :class="item.status === 'settled' ? 'ok' : 'warn'">{{ statusLabel(item.status) }}</span>
+        </article>
+        <div v-if="records.length === 0" class="px-empty">
+          <strong>暂无结算记录</strong>
+          <span>产生返佣后可在这里查看状态。</span>
+        </div>
+      </div>
+    </section>
+  </AppAgentShell>
+</template>
+
+<script setup lang="ts">
+definePageMeta({ middleware: ['auth'] })
+
+const { apiFetch } = useApiClient()
+const { notifySuccess } = useAppFeedback()
+const overview = ref<any>({})
+const records = ref<any[]>([])
+const loading = ref(false)
+
+onMounted(load)
+
+async function load() {
+  loading.value = true
+  try {
+    const [agentResponse, settlementResponse] = await Promise.all([
+      apiFetch<any>('/api/agent/overview'),
+      apiFetch<any>('/api/agent/settlements')
+    ])
+    overview.value = agentResponse.data?.profile || {}
+    records.value = settlementResponse.data || []
+  } finally {
+    loading.value = false
+  }
+}
+
+async function refresh() {
+  await load()
+  notifySuccess('结算记录已刷新')
+}
+
+function statusLabel(value: string) {
+  return ({ pending: '待结算', settled: '已结算', rejected: '已驳回' } as Record<string, string>)[value] || value || '待结算'
+}
+</script>
+
+<style scoped>
+.record-row {
+  grid-template-columns: minmax(0, 1fr) 120px 140px 96px;
+}
+
+@media (max-width: 900px) {
+  .record-row {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

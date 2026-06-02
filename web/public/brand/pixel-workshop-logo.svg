@@ -1,0 +1,46 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">像素工坊圆形花结 Logo</title>
+  <desc id="desc">A clean circular rosette logo mark using the site's luxury navy and champagne gold palette.</desc>
+  <defs>
+    <linearGradient id="navyStroke" x1="124" y1="86" x2="388" y2="426" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#172033"/>
+      <stop offset="0.5" stop-color="#132947"/>
+      <stop offset="1" stop-color="#10233F"/>
+    </linearGradient>
+    <linearGradient id="goldStroke" x1="166" y1="126" x2="348" y2="386" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F5D79E"/>
+      <stop offset="0.48" stop-color="#C9A869"/>
+      <stop offset="1" stop-color="#9A6A2F"/>
+    </linearGradient>
+    <linearGradient id="softGoldFill" x1="168" y1="132" x2="344" y2="382" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F5D79E" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#C9A869" stop-opacity="0.04"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" fill="transparent"/>
+  <g transform="translate(256 256)" stroke-linecap="round" stroke-linejoin="round">
+    <g fill="url(#softGoldFill)" stroke="url(#navyStroke)" stroke-width="12">
+      <ellipse cx="0" cy="-78" rx="38" ry="88"/>
+      <ellipse cx="0" cy="-78" rx="38" ry="88" transform="rotate(45)"/>
+      <ellipse cx="0" cy="-78" rx="38" ry="88" transform="rotate(90)"/>
+      <ellipse cx="0" cy="-78" rx="38" ry="88" transform="rotate(135)"/>
+      <ellipse cx="0" cy="-78" rx="38" ry="88" transform="rotate(180)"/>
+      <ellipse cx="0" cy="-78" rx="38" ry="88" transform="rotate(225)"/>
+      <ellipse cx="0" cy="-78" rx="38" ry="88" transform="rotate(270)"/>
+      <ellipse cx="0" cy="-78" rx="38" ry="88" transform="rotate(315)"/>
+    </g>
+    <g fill="none" stroke="url(#goldStroke)" stroke-width="5.5" opacity="0.92">
+      <ellipse cx="0" cy="-54" rx="20" ry="58"/>
+      <ellipse cx="0" cy="-54" rx="20" ry="58" transform="rotate(45)"/>
+      <ellipse cx="0" cy="-54" rx="20" ry="58" transform="rotate(90)"/>
+      <ellipse cx="0" cy="-54" rx="20" ry="58" transform="rotate(135)"/>
+      <ellipse cx="0" cy="-54" rx="20" ry="58" transform="rotate(180)"/>
+      <ellipse cx="0" cy="-54" rx="20" ry="58" transform="rotate(225)"/>
+      <ellipse cx="0" cy="-54" rx="20" ry="58" transform="rotate(270)"/>
+      <ellipse cx="0" cy="-54" rx="20" ry="58" transform="rotate(315)"/>
+    </g>
+    <circle cx="0" cy="0" r="19" fill="#132947"/>
+    <circle cx="0" cy="0" r="8" fill="#F5D79E"/>
+  </g>
+</svg>

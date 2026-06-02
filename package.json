@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "scripts": {
+    "build": "pnpm --dir web build",
+    "dev:web": "pnpm --dir web dev",
+    "verify:v1": "bash scripts/verify-v1.sh",
+    "e2e:smoke": "bash scripts/e2e-smoke.sh"
+  }
+}

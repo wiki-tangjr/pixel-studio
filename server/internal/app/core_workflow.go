@@ -1,0 +1,567 @@
+package app
+
+import (
+	"fmt"
+	"strconv"
+	"time"
+)
+
+func (s *BusinessStateStore) PrepareTaskForBilling(userID int64, task TaskRecord, billing BillingSettingsConfig, actor string, ip string) (TaskRecord, bool, error) {
+	if userID <= 0 {
+		userID = task.UserID
+	}
+	if userID <= 0 {
+		userID = 2
+	}
+	if actor == "" {
+		actor = fmt.Sprintf("user-%d", userID)
+	}
+	if ip == "" {
+		ip = "127.0.0.1"
+	}
+	req := CreateTaskRequest{
+		UserID:         userID,
+		ConversationID: task.ConversationID,
+		TaskType:       task.TaskType,
+		Prompt:         task.Prompt,
+		GenerateCount:  task.GenerateNum,
+		Resolution:     task.Resolution,
+		Billing:        billing,
+	}
+	cost := taskCostAmount(req)
+	if task.Metadata == nil {
+		task.Metadata = map[string]interface{}{}
+	}
+	task.UserID = userID
+	task.Metadata["user_id"] = userID
+	task.Metadata["billing_status"] = "pending"
+	task.Metadata["workflow_status"] = "pending"
+	task.Metadata["cost"] = cost
+
+	ok := false
+	now := time.Now()
+	err := s.stateStore.Update(func(state *RuntimeState) {
+		balance := walletBalance(state.Wallets, userID)
+		if balance < cost {
+			task.Status = "failed"
+			task.Metadata["billing_status"] = "failed"
+			task.Metadata["failure_reason"] = "余额不足"
+			state.OperationLogs = append([]OperationLogRecord{{
+				ID:        nextOperationLogID(state.OperationLogs),
+				Actor:     actor,
+				Action:    fmt.Sprintf("任务 #%d 扣费失败：余额不足", task.ID),
+				Module:    "积分账务",
+				IP:        ip,
+				CreatedAt: now,
+			}}, state.OperationLogs...)
+			return
+		}
+		state.Wallets = debitWallet(state.Wallets, userID, cost)
+		state.WalletTransactions = append([]WalletTransactionRecord{{
+			ID:        state.WalletTxnNextID,
+			UserID:    userID,
+			Type:      "consume",
+			RefType:   "task",
+			RefID:     strconv.FormatInt(task.ID, 10),
+			Amount:    -cost,
+			Balance:   walletBalance(state.Wallets, userID),
+			Remark:    fmt.Sprintf("创建任务 #%d 扣除积分", task.ID),
+			CreatedAt: now,
+		}}, state.WalletTransactions...)
+		state.WalletTxnNextID++
+		state.OperationLogs = append([]OperationLogRecord{{
+			ID:        nextOperationLogID(state.OperationLogs),
+			Actor:     actor,
+			Action:    fmt.Sprintf("任务 #%d 扣除 %.2f 积分", task.ID, cost),
+			Module:    "积分账务",
+			IP:        ip,
+			CreatedAt: now,
+		}}, state.OperationLogs...)
+		ok = true
+	})
+	if err != nil {
+		return task, false, err
+	}
+	if !ok {
+		return task, false, fmt.Errorf("积分余额不足")
+	}
+	task.Status = "processing"
+	task.Metadata["billing_status"] = "charged"
+	task.Metadata["workflow_status"] = "processing"
+	task.Metadata["charged_at"] = now
+	return task, true, nil
+}
+
+func (s *BusinessStateStore) FinalizeTaskExecution(task TaskRecord, options TaskCompletionOptions) TaskRecord {
+	if options.UserID <= 0 {
+		options.UserID = task.UserID
+	}
+	if options.UserID <= 0 {
+		options.UserID = metadataInt64(task.Metadata, "user_id")
+	}
+	if options.UserID <= 0 {
+		options.UserID = 2
+	}
+	if options.Actor == "" {
+		options.Actor = fmt.Sprintf("user-%d", options.UserID)
+	}
+	if options.IP == "" {
+		options.IP = "127.0.0.1"
+	}
+	if !options.RecordModel && !options.RecordStorage && !options.RecordAudit && !options.Notify {
+		options.RecordModel = true
+		options.RecordStorage = true
+		options.RecordAudit = true
+		options.Notify = true
+	}
+	now := time.Now()
+	if task.Metadata == nil {
+		task.Metadata = map[string]interface{}{}
+	}
+	task.UserID = options.UserID
+	task.Metadata["user_id"] = options.UserID
+
+	if options.ForceFail {
+		if options.FailureMessage == "" {
+			options.FailureMessage = "沙箱模型返回失败"
+		}
+		task.Status = "failed"
+		task.Metadata["workflow_status"] = "failed"
+		task.Metadata["failure_reason"] = options.FailureMessage
+		task.Metadata["finished_at"] = now
+	} else {
+		task = CompleteTaskForLocalPreview(task)
+		task.UserID = options.UserID
+		if task.Metadata == nil {
+			task.Metadata = map[string]interface{}{}
+		}
+		task.Metadata["user_id"] = options.UserID
+		task.Metadata["workflow_status"] = "succeeded"
+		task.Metadata["model_mode"] = "sandbox"
+		task.Metadata["storage_mode"] = "local-or-sandbox"
+		task.Metadata["storage_status"] = "saved"
+	}
+
+	cost := metadataFloat64(task.Metadata, "cost")
+	if cost <= 0 {
+		cost = taskCostAmount(CreateTaskRequest{
+			TaskType:      task.TaskType,
+			GenerateCount: task.GenerateNum,
+			Resolution:    task.Resolution,
+		})
+	}
+
+	_ = s.stateStore.Update(func(state *RuntimeState) {
+		if options.RecordModel {
+			modelStatus := "succeeded"
+			modelMessage := "模型沙箱调用完成，未调用真实生产模型。"
+			if task.Status == "failed" {
+				modelStatus = "failed"
+				modelMessage = options.FailureMessage
+			}
+			state.ModelCalls = append([]ModelCallRecord{{
+				ID:          state.ModelCallNextID,
+				TaskID:      task.ID,
+				UserID:      options.UserID,
+				BackendID:   task.BackendID,
+				BackendName: task.BackendName,
+				Mode:        "sandbox",
+				Status:      modelStatus,
+				Message:     modelMessage,
+				LatencyMS:   820,
+				Metadata: map[string]interface{}{
+					"task_type":  task.TaskType,
+					"resolution": task.Resolution,
+				},
+				CreatedAt: now,
+			}}, state.ModelCalls...)
+			state.ModelCallNextID++
+		}
+		if options.RecordStorage && task.Status == "succeeded" {
+			state.ExternalServiceTests = append([]ExternalServiceTestRecord{{
+				ID:      state.ExternalServiceTestNextID,
+				Service: "storage",
+				Action:  "save_generated_asset",
+				Status:  "ready",
+				Mode:    "local-or-sandbox",
+				Message: "生成作品已写入本地/沙箱存储引用。",
+				Actor:   options.Actor,
+				IP:      options.IP,
+				Metadata: map[string]interface{}{
+					"task_id": task.ID,
+					"url":     firstTaskImageURL(task),
+				},
+				CreatedAt: now,
+			}}, state.ExternalServiceTests...)
+			state.ExternalServiceTestNextID++
+		}
+		if task.Status == "failed" && options.RefundOnFail && cost > 0 {
+			state.Wallets = creditWallet(state.Wallets, options.UserID, cost)
+			state.WalletTransactions = append([]WalletTransactionRecord{{
+				ID:        state.WalletTxnNextID,
+				UserID:    options.UserID,
+				Type:      "refund",
+				RefType:   "task",
+				RefID:     strconv.FormatInt(task.ID, 10),
+				Amount:    cost,
+				Balance:   walletBalance(state.Wallets, options.UserID),
+				Remark:    fmt.Sprintf("任务 #%d 失败退回积分", task.ID),
+				CreatedAt: now,
+			}}, state.WalletTransactions...)
+			state.WalletTxnNextID++
+			task.Metadata["billing_status"] = "refunded"
+		}
+		if options.Notify {
+			message := "任务已完成，作品已保存。"
+			status := "queued"
+			if task.Status == "failed" {
+				message = "任务失败，积分已按规则处理。"
+				status = "warning"
+			}
+			state.Notifications = append([]NotificationRecord{{
+				ID:      state.NotificationNextID,
+				UserID:  options.UserID,
+				Channel: "in_app",
+				Scene:   "task",
+				Status:  status,
+				Message: message,
+				Metadata: map[string]interface{}{
+					"task_id": task.ID,
+					"status":  task.Status,
+				},
+				CreatedAt: now,
+			}}, state.Notifications...)
+			state.NotificationNextID++
+		}
+		if options.RecordAudit {
+			action := fmt.Sprintf("任务 #%d 完成并保存作品", task.ID)
+			if task.Status == "failed" {
+				action = fmt.Sprintf("任务 #%d 执行失败", task.ID)
+			}
+			state.OperationLogs = append([]OperationLogRecord{{
+				ID:        nextOperationLogID(state.OperationLogs),
+				Actor:     options.Actor,
+				Action:    action,
+				Module:    "生图任务",
+				IP:        options.IP,
+				CreatedAt: now,
+			}}, state.OperationLogs...)
+		}
+		trimRuntimeCollections(state)
+	})
+	return task
+}
+
+func (s *BusinessStateStore) RetryTask(task TaskRecord, actor string, ip string) TaskRecord {
+	userID := task.UserID
+	if userID <= 0 {
+		userID = metadataInt64(task.Metadata, "user_id")
+	}
+	if userID <= 0 {
+		userID = 2
+	}
+	if task.Metadata == nil {
+		task.Metadata = map[string]interface{}{}
+	}
+	task.UserID = userID
+	task.Status = "retrying"
+	task.Metadata["retry_count"] = metadataInt64(task.Metadata, "retry_count") + 1
+	task.Metadata["workflow_status"] = "retrying"
+	task.Metadata["last_retry_at"] = time.Now()
+	return s.FinalizeTaskExecution(task, TaskCompletionOptions{
+		UserID:        userID,
+		Actor:         actor,
+		IP:            ip,
+		RefundOnFail:  true,
+		Notify:        true,
+		RecordModel:   true,
+		RecordStorage: true,
+		RecordAudit:   true,
+	})
+}
+
+func (s *BusinessStateStore) RunSandboxWorkflow(userID int64, providerID string, amount float64, taskReq CreateTaskRequest, config PublicSiteConfig, taskRepo TaskRepository, actor string, ip string) map[string]interface{} {
+	if userID <= 0 {
+		userID = 2
+	}
+	if actor == "" {
+		actor = fmt.Sprintf("user-%d", userID)
+	}
+	if ip == "" {
+		ip = "127.0.0.1"
+	}
+	if amount <= 0 {
+		amount = config.OperationsSettings.Billing.MinRechargeAmount
+	}
+	if providerID == "" {
+		if provider, ok := firstEnabledPaymentProvider(config, ""); ok {
+			providerID = provider.ID
+		} else {
+			providerID = "yipay"
+		}
+	}
+
+	order := s.CreateRechargeOrder(userID, CreateRechargeOrderRequest{ProviderID: providerID, Amount: amount}, config.OperationsSettings.Billing)
+	provider, _ := firstEnabledPaymentProvider(config, providerID)
+	paidOrder, _, _ := s.MarkRechargeOrderPaidWithCallback(order.OrderNo, providerID, buildInternalSandboxPaymentCallbackMetadata(order, provider))
+
+	taskReq.UserID = userID
+	taskReq.Billing = config.OperationsSettings.Billing
+	if taskReq.TaskType == "" {
+		taskReq.TaskType = "image_generate"
+	}
+	if taskReq.Prompt == "" {
+		taskReq.Prompt = "沙箱闭环演练生成一张商业可用图片。"
+	}
+	_ = applyGenerationPolicy(&taskReq, config.OperationsSettings.Generation)
+	if backend, err := PickBackend(config.ModelRouting, "image_generate"); err == nil {
+		taskReq.BackendID = backend.ID
+		taskReq.BackendName = backend.Name
+		taskReq.BackendType = backend.BackendType
+		taskReq.Endpoint = backend.BaseURL
+	}
+	task := taskRepo.CreateTask(taskReq)
+	prepared, ok, billingErr := s.PrepareTaskForBilling(userID, task, config.OperationsSettings.Billing, actor, ip)
+	if !ok {
+		task = taskRepo.UpdateTask(prepared)
+		return map[string]interface{}{
+			"ok":      false,
+			"order":   paidOrder,
+			"task":    task,
+			"message": billingErr.Error(),
+		}
+	}
+	task = s.FinalizeTaskExecution(prepared, TaskCompletionOptions{
+		UserID:        userID,
+		Actor:         actor,
+		IP:            ip,
+		RefundOnFail:  true,
+		Notify:        true,
+		RecordModel:   true,
+		RecordStorage: true,
+		RecordAudit:   true,
+	})
+	task = taskRepo.UpdateTask(task)
+	return map[string]interface{}{
+		"ok":      true,
+		"order":   paidOrder,
+		"task":    task,
+		"work":    BuildWorksFromTasks(userID, []TaskRecord{task}, map[string]bool{}),
+		"message": "沙箱支付、积分入账、任务扣费、模型演练、作品保存已完成。",
+	}
+}
+
+func (s *BusinessStateStore) BuildCoreWorkflowSummary(config PublicSiteConfig, state RuntimeState) CoreWorkflowSummary {
+	orders := firstRechargeOrders(state.RechargeOrders, 12)
+	tasks := firstTasks(state.Tasks, 12)
+	transactions := state.WalletTransactions
+	if len(transactions) > 16 {
+		transactions = transactions[:16]
+	}
+	paymentEvents := state.PaymentCallbacks
+	if len(paymentEvents) > 12 {
+		paymentEvents = paymentEvents[:12]
+	}
+	modelCalls := state.ModelCalls
+	if len(modelCalls) > 12 {
+		modelCalls = modelCalls[:12]
+	}
+	notifications := state.Notifications
+	if len(notifications) > 12 {
+		notifications = notifications[:12]
+	}
+	storageTests := make([]ExternalServiceTestRecord, 0)
+	for _, item := range state.ExternalServiceTests {
+		if item.Service == "storage" {
+			storageTests = append(storageTests, item)
+		}
+		if len(storageTests) >= 8 {
+			break
+		}
+	}
+
+	overview := map[string]interface{}{
+		"orders":             len(state.RechargeOrders),
+		"pending_orders":     countOrdersByStatus(state.RechargeOrders, "pending"),
+		"paid_orders":        countOrdersByStatus(state.RechargeOrders, "paid"),
+		"exception_orders":   countOrderExceptions(state.RechargeOrders),
+		"tasks":              len(state.Tasks),
+		"succeeded_tasks":    countTasksByStatus(state.Tasks, "succeeded"),
+		"failed_tasks":       countTasksByStatus(state.Tasks, "failed"),
+		"processing_tasks":   countProcessingTasks(state.Tasks),
+		"wallet_txns":        len(state.WalletTransactions),
+		"payment_callbacks":  len(state.PaymentCallbacks),
+		"model_calls":        len(state.ModelCalls),
+		"notifications":      len(state.Notifications),
+		"works":              countWorksFromTasks(state.Tasks),
+		"storage_save_tests": len(storageTests),
+	}
+
+	return CoreWorkflowSummary{
+		Overview:      overview,
+		Alerts:        buildCoreWorkflowAlerts(config, state),
+		Orders:        orders,
+		Tasks:         tasks,
+		Wallets:       state.Wallets,
+		Transactions:  transactions,
+		PaymentEvents: paymentEvents,
+		ModelCalls:    modelCalls,
+		StorageTests:  storageTests,
+		Notifications: notifications,
+		OperationLogs: firstOperationLogs(state.OperationLogs, 16),
+		SandboxFlags: map[string]interface{}{
+			"payment_sandbox":           PaymentSandboxRuntimeEnabled(config),
+			"model_production_enabled":  config.OperationsSettings.ExternalServices.ModelServiceEnabled || EnvBool("MODEL_SERVICE_ENABLED", false),
+			"storage_object_enabled":    config.OperationsSettings.Storage.ObjectStorageEnabled,
+			"notification_smtp_enabled": config.OperationsSettings.Notification.SMTPEnabled,
+			"notification_sms_enabled":  config.OperationsSettings.Notification.SMSEnabled,
+		},
+		GeneratedAt: time.Now(),
+	}
+}
+
+func taskCostAmount(req CreateTaskRequest) float64 {
+	cost := EstimateTaskCost(req)
+	return mapFloat64(cost, "amount")
+}
+
+func mapFloat64(values map[string]interface{}, key string) float64 {
+	switch value := values[key].(type) {
+	case float64:
+		return value
+	case float32:
+		return float64(value)
+	case int:
+		return float64(value)
+	case int64:
+		return float64(value)
+	case string:
+		number, _ := strconv.ParseFloat(value, 64)
+		return number
+	default:
+		return 0
+	}
+}
+
+func metadataFloat64(metadata map[string]interface{}, key string) float64 {
+	if metadata == nil {
+		return 0
+	}
+	return mapFloat64(metadata, key)
+}
+
+func metadataInt64(metadata map[string]interface{}, key string) int64 {
+	if metadata == nil {
+		return 0
+	}
+	switch value := metadata[key].(type) {
+	case int64:
+		return value
+	case int:
+		return int64(value)
+	case float64:
+		return int64(value)
+	case float32:
+		return int64(value)
+	default:
+		return 0
+	}
+}
+
+func countOrdersByStatus(items []RechargeOrderRecord, status string) int {
+	count := 0
+	for _, item := range items {
+		if item.Status == status {
+			count++
+		}
+	}
+	return count
+}
+
+func countOrderExceptions(items []RechargeOrderRecord) int {
+	count := 0
+	for _, item := range items {
+		if item.Status == "failed" || item.Status == "exception" {
+			count++
+		}
+	}
+	return count
+}
+
+func countTasksByStatus(items []TaskRecord, status string) int {
+	count := 0
+	for _, item := range items {
+		if item.Status == status {
+			count++
+		}
+	}
+	return count
+}
+
+func countProcessingTasks(items []TaskRecord) int {
+	count := 0
+	for _, item := range items {
+		if item.Status == "pending" || item.Status == "queued" || item.Status == "processing" || item.Status == "retrying" {
+			count++
+		}
+	}
+	return count
+}
+
+func countWorksFromTasks(items []TaskRecord) int {
+	count := 0
+	for _, item := range items {
+		if item.Status == "succeeded" && firstTaskImageURL(item) != "" {
+			count++
+		}
+	}
+	return count
+}
+
+func buildCoreWorkflowAlerts(config PublicSiteConfig, state RuntimeState) []map[string]interface{} {
+	alerts := make([]map[string]interface{}, 0)
+	if !PaymentSandboxRuntimeEnabled(config) {
+		alerts = append(alerts, map[string]interface{}{"level": "danger", "title": "支付沙箱关闭", "message": "订单到积分入账闭环无法演练。"})
+	}
+	if countOrderExceptions(state.RechargeOrders) > 0 {
+		alerts = append(alerts, map[string]interface{}{"level": "warn", "title": "存在异常订单", "message": "请在后台订单里修正状态。"})
+	}
+	if countTasksByStatus(state.Tasks, "failed") > 0 {
+		alerts = append(alerts, map[string]interface{}{"level": "warn", "title": "存在失败任务", "message": "可在业务闭环页手动重试。"})
+	}
+	if len(state.ModelCalls) == 0 {
+		alerts = append(alerts, map[string]interface{}{"level": "info", "title": "模型调用未演练", "message": "创建一次沙箱生图任务即可生成记录。"})
+	}
+	if len(alerts) == 0 {
+		alerts = append(alerts, map[string]interface{}{"level": "ok", "title": "核心链路正常", "message": "支付、积分、任务、作品和审计已有记录。"})
+	}
+	return alerts
+}
+
+func firstOperationLogs(items []OperationLogRecord, limit int) []OperationLogRecord {
+	if limit <= 0 || len(items) <= limit {
+		return items
+	}
+	return items[:limit]
+}
+
+func trimRuntimeCollections(state *RuntimeState) {
+	if len(state.WalletTransactions) > 300 {
+		state.WalletTransactions = state.WalletTransactions[:300]
+	}
+	if len(state.PaymentCallbacks) > 160 {
+		state.PaymentCallbacks = state.PaymentCallbacks[:160]
+	}
+	if len(state.ModelCalls) > 160 {
+		state.ModelCalls = state.ModelCalls[:160]
+	}
+	if len(state.Notifications) > 160 {
+		state.Notifications = state.Notifications[:160]
+	}
+	if len(state.ExternalServiceTests) > 160 {
+		state.ExternalServiceTests = state.ExternalServiceTests[:160]
+	}
+	if len(state.OperationLogs) > 500 {
+		state.OperationLogs = state.OperationLogs[:500]
+	}
+}

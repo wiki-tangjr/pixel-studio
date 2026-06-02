@@ -1,0 +1,369 @@
+package app
+
+import (
+	"errors"
+	"fmt"
+	"strings"
+	"sync"
+	"time"
+)
+
+type TaskRecord struct {
+	ID             int64                  `json:"id"`
+	UserID         int64                  `json:"user_id,omitempty"`
+	ConversationID int64                  `json:"conversation_id,omitempty"`
+	TaskType       string                 `json:"task_type"`
+	Status         string                 `json:"status"`
+	Prompt         string                 `json:"prompt"`
+	GenerateNum    int                    `json:"generate_count"`
+	Resolution     string                 `json:"resolution"`
+	BackendID      string                 `json:"backend_id,omitempty"`
+	BackendName    string                 `json:"backend_name,omitempty"`
+	BackendType    string                 `json:"backend_type,omitempty"`
+	Endpoint       string                 `json:"endpoint,omitempty"`
+	CreatedAt      time.Time              `json:"created_at"`
+	Metadata       map[string]interface{} `json:"metadata,omitempty"`
+}
+
+type CreateTaskRequest struct {
+	UserID         int64                 `json:"user_id,omitempty"`
+	ConversationID int64                 `json:"conversation_id"`
+	TaskType       string                `json:"task_type"`
+	SceneCode      string                `json:"scene_code,omitempty"`
+	Prompt         string                `json:"prompt"`
+	GenerateCount  int                   `json:"generate_count"`
+	Resolution     string                `json:"resolution"`
+	InputAssetURL  string                `json:"input_asset_url,omitempty"`
+	OutputAssetURL string                `json:"output_asset_url,omitempty"`
+	BackendID      string                `json:"backend_id,omitempty"`
+	BackendName    string                `json:"backend_name,omitempty"`
+	BackendType    string                `json:"backend_type,omitempty"`
+	Endpoint       string                `json:"endpoint,omitempty"`
+	Billing        BillingSettingsConfig `json:"-"`
+}
+
+type TaskStore struct {
+	mu         sync.RWMutex
+	nextID     int64
+	tasks      []TaskRecord
+	stateStore *RuntimeStateStore
+}
+
+func NewTaskStore(stateStore *RuntimeStateStore) *TaskStore {
+	state, err := stateStore.Load()
+	if err != nil {
+		state = RuntimeState{
+			TaskNextID: 1,
+			Tasks:      make([]TaskRecord, 0, 16),
+		}
+	}
+
+	return &TaskStore{
+		nextID:     state.TaskNextID,
+		tasks:      state.Tasks,
+		stateStore: stateStore,
+	}
+}
+
+func (s *TaskStore) Prepare() error {
+	return nil
+}
+
+func (s *TaskStore) CreateTask(req CreateTaskRequest) TaskRecord {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	normalizeCreateTaskRequest(&req)
+
+	record := TaskRecord{
+		ID:             s.nextID,
+		UserID:         req.UserID,
+		ConversationID: req.ConversationID,
+		TaskType:       req.TaskType,
+		Status:         "queued",
+		Prompt:         req.Prompt,
+		GenerateNum:    req.GenerateCount,
+		Resolution:     req.Resolution,
+		BackendID:      req.BackendID,
+		BackendName:    req.BackendName,
+		BackendType:    req.BackendType,
+		Endpoint:       req.Endpoint,
+		CreatedAt:      time.Now(),
+		Metadata:       BuildTaskMetadata("local-dev", req),
+	}
+
+	s.nextID++
+	s.tasks = append([]TaskRecord{record}, s.tasks...)
+	s.persist()
+	return record
+}
+
+func (s *TaskStore) UpdateTask(record TaskRecord) TaskRecord {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	for index, item := range s.tasks {
+		if item.ID == record.ID {
+			s.tasks[index] = record
+			s.persist()
+			return record
+		}
+	}
+
+	s.tasks = append([]TaskRecord{record}, s.tasks...)
+	s.persist()
+	return record
+}
+
+func (s *TaskStore) DeleteTask(id int64) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	deleted := false
+	next := make([]TaskRecord, 0, len(s.tasks))
+	for _, item := range s.tasks {
+		if item.ID == id {
+			deleted = true
+			continue
+		}
+		next = append(next, item)
+	}
+	if deleted {
+		s.tasks = next
+		s.persist()
+	}
+	return deleted
+}
+
+func BuildTaskMetadata(source string, req CreateTaskRequest) map[string]interface{} {
+	return map[string]interface{}{
+		"source":           source,
+		"scene_code":       req.SceneCode,
+		"input_asset_url":  req.InputAssetURL,
+		"output_asset_url": req.OutputAssetURL,
+		"estimated_cost":   EstimateTaskCost(req),
+		"ai_label_policy":  BuildTaskAILabelPolicy(req),
+	}
+}
+
+func EstimateTaskCost(req CreateTaskRequest) map[string]interface{} {
+	return EstimateTaskCostWithBilling(req, NormalizeBillingSettings(req.Billing))
+}
+
+func EstimateTaskCostWithBilling(req CreateTaskRequest, billing BillingSettingsConfig) map[string]interface{} {
+	billing = NormalizeBillingSettings(billing)
+	count := req.GenerateCount
+	if count <= 0 {
+		count = 1
+	}
+
+	unitPrice, ruleID := FindBillingUnitPrice(req, billing)
+	amount := unitPrice * float64(count)
+
+	return map[string]interface{}{
+		"unit":       billing.CreditUnitName,
+		"currency":   billing.Currency,
+		"amount":     amount,
+		"unit_price": unitPrice,
+		"count":      count,
+		"rule_id":    ruleID,
+	}
+}
+
+func FindBillingUnitPrice(req CreateTaskRequest, billing BillingSettingsConfig) (float64, string) {
+	billing = NormalizeBillingSettings(billing)
+
+	for _, rule := range billing.PricingRules {
+		if !rule.Enabled || rule.TaskType != req.TaskType {
+			continue
+		}
+		if rule.Resolution == req.Resolution {
+			return rule.UnitPrice, rule.ID
+		}
+	}
+
+	for _, rule := range billing.PricingRules {
+		if !rule.Enabled || rule.TaskType != req.TaskType {
+			continue
+		}
+		if rule.Resolution == "*" {
+			return rule.UnitPrice, rule.ID
+		}
+	}
+
+	switch req.TaskType {
+	case "image_to_image":
+		return 1.3, "fallback-image-to-image"
+	case "image_edit", "inpaint":
+		return 1.4, "fallback-image-edit"
+	case "image_upscale":
+		return 2, "fallback-image-upscale"
+	case "background_replace":
+		return 1.6, "fallback-background-replace"
+	case "video_generate":
+		return 12, "fallback-video-generate"
+	default:
+		return 1, "fallback-image-generate"
+	}
+}
+
+func NormalizeBillingSettings(billing BillingSettingsConfig) BillingSettingsConfig {
+	defaults := DefaultOperationsSettingsConfig().Billing
+	if billing.Currency == "" {
+		billing.Currency = defaults.Currency
+	}
+	if billing.CreditUnitName == "" {
+		billing.CreditUnitName = defaults.CreditUnitName
+	}
+	if billing.CreditRatio == 0 {
+		billing.CreditRatio = defaults.CreditRatio
+	}
+	if billing.MinRechargeAmount == 0 {
+		billing.MinRechargeAmount = defaults.MinRechargeAmount
+	}
+	if billing.FreeTrialCredits == 0 {
+		billing.FreeTrialCredits = defaults.FreeTrialCredits
+	}
+	if len(billing.RechargePlans) == 0 {
+		billing.RechargePlans = defaults.RechargePlans
+	}
+	if len(billing.PricingRules) == 0 {
+		billing.PricingRules = defaults.PricingRules
+	}
+	return billing
+}
+
+func BuildTaskAILabelPolicy(req CreateTaskRequest) map[string]interface{} {
+	visible := true
+	downloadClean := false
+	if req.TaskType == "video_generate" {
+		visible = true
+	}
+
+	return map[string]interface{}{
+		"visible_label_enabled":  visible,
+		"metadata_label_enabled": true,
+		"download_clean_allowed": downloadClean,
+		"strategy_source":        "guest_or_free_default",
+	}
+}
+
+func normalizeCreateTaskRequest(req *CreateTaskRequest) {
+	if req.TaskType == "" {
+		req.TaskType = "image_generate"
+	}
+	if req.GenerateCount <= 0 {
+		req.GenerateCount = 1
+	}
+	if req.Resolution == "" {
+		req.Resolution = "1024x1024"
+	}
+	if req.Prompt == "" {
+		req.Prompt = "生成一张高质量商业可用的行业场景图片。"
+	}
+}
+
+func applyGenerationPolicy(req *CreateTaskRequest, settings GenerationSettingsConfig) error {
+	defaults := DefaultOperationsSettingsConfig().Generation
+	if settings.DefaultModel == "" {
+		settings.DefaultModel = defaults.DefaultModel
+	}
+	if settings.DefaultProvider == "" {
+		settings.DefaultProvider = defaults.DefaultProvider
+	}
+	if settings.DefaultResolution == "" {
+		settings.DefaultResolution = defaults.DefaultResolution
+	}
+	if settings.MaxGenerateCount <= 0 {
+		settings.MaxGenerateCount = defaults.MaxGenerateCount
+	}
+	if len(settings.AllowedResolutions) == 0 {
+		settings.AllowedResolutions = defaults.AllowedResolutions
+	}
+	normalizeCreateTaskRequest(req)
+	if req.GenerateCount > settings.MaxGenerateCount {
+		return fmt.Errorf("单次最多生成 %d 张", settings.MaxGenerateCount)
+	}
+	if req.Resolution == "" {
+		req.Resolution = settings.DefaultResolution
+	}
+	if !containsString(settings.AllowedResolutions, req.Resolution) {
+		return fmt.Errorf("当前分辨率不可用")
+	}
+	if req.BackendID == "" {
+		req.BackendID = settings.DefaultProvider
+	}
+	if req.BackendName == "" {
+		req.BackendName = settings.DefaultModel
+	}
+	return nil
+}
+
+func containsString(items []string, expected string) bool {
+	for _, item := range items {
+		if item == expected {
+			return true
+		}
+	}
+	return false
+}
+
+func containsSensitiveWord(text string, words []string) bool {
+	text = strings.ToLower(strings.TrimSpace(text))
+	if text == "" || len(words) == 0 {
+		return false
+	}
+	for _, word := range words {
+		word = strings.ToLower(strings.TrimSpace(word))
+		if word != "" && strings.Contains(text, word) {
+			return true
+		}
+	}
+	return false
+}
+
+func (s *TaskStore) ListTasks() []TaskRecord {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	result := make([]TaskRecord, len(s.tasks))
+	copy(result, s.tasks)
+	return result
+}
+
+func (s *TaskStore) ListTasksByConversationID(conversationID int64) []TaskRecord {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	result := make([]TaskRecord, 0)
+	for _, task := range s.tasks {
+		if task.ConversationID == conversationID {
+			result = append(result, task)
+		}
+	}
+	return result
+}
+
+func (s *TaskStore) FindTask(id int64) (TaskRecord, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	for _, task := range s.tasks {
+		if task.ID == id {
+			return task, nil
+		}
+	}
+
+	return TaskRecord{}, errors.New("task not found")
+}
+
+func (s *TaskStore) persist() {
+	if s.stateStore == nil {
+		return
+	}
+
+	_ = s.stateStore.Update(func(state *RuntimeState) {
+		state.TaskNextID = s.nextID
+		state.Tasks = s.tasks
+	})
+}

@@ -1,0 +1,203 @@
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-image_site}
+      POSTGRES_USER: ${DB_USER:-image_site}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-change-me}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-image_site} -d ${DB_NAME:-image_site}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../server/migrations:/docker-entrypoint-initdb.d:ro
+    logging:
+      driver: local
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    logging:
+      driver: local
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    environment:
+      MP_MAX_MESSAGES: ${MAILPIT_MAX_MESSAGES:-500}
+    ports:
+      - "${MAILPIT_SMTP_PORT:-1025}:1025"
+      - "${MAILPIT_WEB_PORT:-8025}:8025"
+    logging:
+      driver: local
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-image-site-minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-change-me-minio-password}
+    ports:
+      - "${MINIO_API_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9000/minio/health/live >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging:
+      driver: local
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_started
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-image-site-minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-change-me-minio-password}
+      S3_BUCKET: ${S3_BUCKET:-image-site-sandbox}
+    entrypoint: ["/bin/sh", "-c"]
+    command: >
+      until mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"; do sleep 2; done;
+      mc mb -p "local/$$S3_BUCKET" || true;
+      mc ls "local/$$S3_BUCKET"
+    logging:
+      driver: local
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+  api:
+    build:
+      context: ../server
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      minio-init:
+        condition: service_completed_successfully
+    environment:
+      APP_NAME: ${APP_NAME:-image-site}
+      APP_ENV: ${APP_ENV:-staging}
+      APP_PORT: ${APP_PORT:-8081}
+      APP_PUBLIC_BASE_URL: ${APP_PUBLIC_BASE_URL:-http://127.0.0.1:8081}
+      APP_CORS_ALLOWED_ORIGINS: ${APP_CORS_ALLOWED_ORIGINS:-http://127.0.0.1:3000,http://localhost:3000}
+      APP_STORAGE_DRIVER: ${APP_STORAGE_DRIVER:-postgres}
+      APP_CONFIG_FILE: ${APP_CONFIG_FILE:-/app/data/site_config.local.json}
+      APP_RUNTIME_STATE_FILE: ${APP_RUNTIME_STATE_FILE:-/app/data/runtime_state.local.json}
+      APP_BACKUP_DIR: ${APP_BACKUP_DIR:-/app/data/backups}
+      APP_ARTIFACT_DIR: ${APP_ARTIFACT_DIR:-/app/output}
+      APP_ARTIFACT_BACKUP_DIR: ${APP_ARTIFACT_BACKUP_DIR:-/app/data/backups}
+      APP_UPLOAD_DIR: ${APP_UPLOAD_DIR:-/app/uploads}
+      APP_GENERATED_DIR: ${APP_GENERATED_DIR:-/app/generated}
+      APP_LOG_LEVEL: ${APP_LOG_LEVEL:-info}
+      APP_ERROR_TRACKING_DSN: ${APP_ERROR_TRACKING_DSN:-}
+      AUTH_LOCAL_DEV_ENABLED: ${AUTH_LOCAL_DEV_ENABLED:-true}
+      JWT_SECRET: ${JWT_SECRET:-replace-with-long-random-secret}
+      DEV_ADMIN_ACCESS_TOKEN: ${DEV_ADMIN_ACCESS_TOKEN:-dev-access-token}
+      DEV_USER_ACCESS_TOKEN: ${DEV_USER_ACCESS_TOKEN:-dev-user-token}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-image_site}
+      DB_USER: ${DB_USER:-image_site}
+      DB_PASSWORD: ${DB_PASSWORD:-change-me}
+      DB_SSLMODE: ${DB_SSLMODE:-disable}
+      REDIS_ADDR: redis:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      REDIS_DB: ${REDIS_DB:-0}
+      SMTP_SANDBOX_ENABLED: ${SMTP_SANDBOX_ENABLED:-true}
+      SMTP_SANDBOX_HOST: ${SMTP_SANDBOX_HOST:-mailpit}
+      SMTP_SANDBOX_PORT: ${SMTP_SANDBOX_PORT:-1025}
+      SMTP_SANDBOX_TO: ${SMTP_SANDBOX_TO:-uat@example.test}
+      OBJECT_STORAGE_PROVIDER: ${OBJECT_STORAGE_PROVIDER:-minio}
+      OBJECT_STORAGE_SANDBOX_ENABLED: ${OBJECT_STORAGE_SANDBOX_ENABLED:-true}
+      OBJECT_STORAGE_REGION: ${OBJECT_STORAGE_REGION:-us-east-1}
+      S3_ENDPOINT: ${S3_ENDPOINT:-http://minio:9000}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-image-site-minio}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-change-me-minio-password}
+      S3_BUCKET: ${S3_BUCKET:-image-site-sandbox}
+      S3_USE_SSL: ${S3_USE_SSL:-false}
+      PAYMENT_SANDBOX_ENABLED: ${PAYMENT_SANDBOX_ENABLED:-true}
+      MODEL_SERVICE_ENABLED: ${MODEL_SERVICE_ENABLED:-false}
+      SUB2API_API_KEY_MODE_ENABLED: ${SUB2API_API_KEY_MODE_ENABLED:-false}
+      SUB2API_TEXT_BASE_URL: ${SUB2API_TEXT_BASE_URL:-}
+      SUB2API_IMAGE_BASE_URL: ${SUB2API_IMAGE_BASE_URL:-}
+      SUB2API_API_KEY: ${SUB2API_API_KEY:-}
+    ports:
+      - "${APP_PORT:-8081}:8081"
+    volumes:
+      - api_data:/app/data
+      - api_uploads:/app/uploads
+      - api_generated:/app/generated
+      - ../output:/app/output
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8081/api/health >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging:
+      driver: local
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+  web:
+    build:
+      context: ../web
+      dockerfile: Dockerfile
+      args:
+        NUXT_PUBLIC_API_BASE: ${NUXT_PUBLIC_API_BASE:-http://127.0.0.1:8081}
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
+      NUXT_PUBLIC_APP_NAME: ${NUXT_PUBLIC_APP_NAME:-AI生图平台}
+      NUXT_PUBLIC_API_BASE: ${NUXT_PUBLIC_API_BASE:-http://127.0.0.1:8081}
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/ >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging:
+      driver: local
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:
+  api_data:
+  api_uploads:
+  api_generated:

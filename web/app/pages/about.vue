@@ -1,0 +1,94 @@
+<template>
+  <div class="info-page">
+    <nav class="info-nav">
+      <NuxtLink to="/">像素工坊</NuxtLink>
+      <div>
+        <NuxtLink to="/help">帮助中心</NuxtLink>
+        <NuxtLink to="/login">登录</NuxtLink>
+      </div>
+    </nav>
+
+    <main class="info-page__main">
+      <section class="px-page-head">
+        <div>
+          <p class="px-eyebrow">ABOUT PIXEL ATELIER</p>
+          <h1>给中国商业团队用的 AI 视觉工作台</h1>
+          <p>像素工坊不是单纯的模型演示站，而是围绕行业、素材、提示词、扣点、代理商和后台运营搭建的商业视觉平台。</p>
+        </div>
+        <NuxtLink class="px-btn-secondary" to="/workspace">进入用户中心</NuxtLink>
+      </section>
+
+      <section class="px-grid-3">
+        <article v-for="item in values" :key="item.title" class="px-card">
+          <p class="px-eyebrow">{{ item.eyebrow }}</p>
+          <h2>{{ item.title }}</h2>
+          <p class="px-muted">{{ item.text }}</p>
+        </article>
+      </section>
+
+      <section class="px-dark-card about-statement">
+        <p class="px-eyebrow">WHY IT WORKS</p>
+        <h2>让客户先看见结果，再决定继续</h2>
+        <p>落地页负责吸引，用户中心负责持续创作，代理商后台负责渠道，总后台负责统一配置和风控。</p>
+      </section>
+    </main>
+  </div>
+</template>
+
+<script setup lang="ts">
+const values = [
+  { eyebrow: '行业化', title: '按真实业务场景组织', text: '电商、服饰、影楼、家装、广告、房旅都有独立入口、示例图和侧向提示词。' },
+  { eyebrow: '可运营', title: '后台能控制大部分配置', text: '站点、支付、积分、模型路由、代理商、返佣、AI 内容标识都可以后台调整。' },
+  { eyebrow: '可扩展', title: '不绑定单一供应商', text: 'sub2api 可以作为后端之一，同时支持多模型、多接口地址、权重和视频模型预留。' }
+]
+</script>
+
+<style scoped>
+.info-page {
+  min-height: 100vh;
+  padding: 24px;
+  background: linear-gradient(180deg, #f8f1e7, #eef2f4);
+}
+
+.info-nav,
+.info-page__main {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+}
+
+.info-nav {
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.info-nav a {
+  min-width: 44px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #101d33;
+  font-weight: 950;
+  text-decoration: none;
+}
+
+.info-nav div {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.info-page__main {
+  display: grid;
+  gap: 20px;
+}
+
+.about-statement h2 {
+  max-width: 12ch;
+  font-size: clamp(42px, 6vw, 82px);
+}
+</style>

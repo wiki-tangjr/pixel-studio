@@ -1,0 +1,344 @@
+[
+  {
+    "scene": "ecommerce",
+    "orientation": "portrait",
+    "status": "generated",
+    "outputs": [
+      "generated-showcases/gpt-image2-v2/ecommerce-portrait-1.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-portrait-2.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-portrait-3.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-portrait-4.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-portrait-5.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-portrait-6.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-portrait-7.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-portrait-8.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-portrait-9.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-portrait-10.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-portrait-11.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-portrait-12.png"
+    ]
+  },
+  {
+    "scene": "ecommerce",
+    "orientation": "square",
+    "status": "generated",
+    "outputs": [
+      "generated-showcases/gpt-image2-v2/ecommerce-square-1.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-square-2.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-square-3.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-square-4.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-square-5.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-square-6.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-square-7.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-square-8.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-square-9.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-square-10.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-square-11.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-square-12.png"
+    ]
+  },
+  {
+    "scene": "ecommerce",
+    "orientation": "landscape",
+    "status": "generated",
+    "outputs": [
+      "generated-showcases/gpt-image2-v2/ecommerce-landscape-1.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-landscape-2.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-landscape-3.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-landscape-4.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-landscape-5.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-landscape-6.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-landscape-7.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-landscape-8.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-landscape-9.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-landscape-10.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-landscape-11.png",
+      "generated-showcases/gpt-image2-v2/ecommerce-landscape-12.png"
+    ]
+  },
+  {
+    "scene": "fashion_beauty",
+    "orientation": "portrait",
+    "status": "generated",
+    "outputs": [
+      "generated-showcases/gpt-image2-v2/fashion_beauty-portrait-1.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-portrait-2.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-portrait-3.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-portrait-4.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-portrait-5.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-portrait-6.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-portrait-7.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-portrait-8.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-portrait-9.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-portrait-10.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-portrait-11.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-portrait-12.png"
+    ]
+  },
+  {
+    "scene": "fashion_beauty",
+    "orientation": "square",
+    "status": "generated",
+    "outputs": [
+      "generated-showcases/gpt-image2-v2/fashion_beauty-square-1.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-square-2.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-square-3.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-square-4.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-square-5.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-square-6.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-square-7.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-square-8.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-square-9.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-square-10.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-square-11.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-square-12.png"
+    ]
+  },
+  {
+    "scene": "fashion_beauty",
+    "orientation": "landscape",
+    "status": "generated",
+    "outputs": [
+      "generated-showcases/gpt-image2-v2/fashion_beauty-landscape-1.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-landscape-2.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-landscape-3.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-landscape-4.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-landscape-5.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-landscape-6.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-landscape-7.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-landscape-8.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-landscape-9.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-landscape-10.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-landscape-11.png",
+      "generated-showcases/gpt-image2-v2/fashion_beauty-landscape-12.png"
+    ]
+  },
+  {
+    "scene": "photo_studio",
+    "orientation": "portrait",
+    "status": "generated",
+    "outputs": [
+      "generated-showcases/gpt-image2-v2/photo_studio-portrait-1.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-portrait-2.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-portrait-3.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-portrait-4.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-portrait-5.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-portrait-6.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-portrait-7.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-portrait-8.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-portrait-9.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-portrait-10.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-portrait-11.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-portrait-12.png"
+    ]
+  },
+  {
+    "scene": "photo_studio",
+    "orientation": "square",
+    "status": "generated",
+    "outputs": [
+      "generated-showcases/gpt-image2-v2/photo_studio-square-1.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-square-2.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-square-3.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-square-4.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-square-5.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-square-6.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-square-7.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-square-8.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-square-9.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-square-10.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-square-11.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-square-12.png"
+    ]
+  },
+  {
+    "scene": "photo_studio",
+    "orientation": "landscape",
+    "status": "generated",
+    "outputs": [
+      "generated-showcases/gpt-image2-v2/photo_studio-landscape-1.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-landscape-2.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-landscape-3.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-landscape-4.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-landscape-5.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-landscape-6.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-landscape-7.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-landscape-8.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-landscape-9.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-landscape-10.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-landscape-11.png",
+      "generated-showcases/gpt-image2-v2/photo_studio-landscape-12.png"
+    ]
+  },
+  {
+    "scene": "interior_design",
+    "orientation": "portrait",
+    "status": "generated",
+    "outputs": [
+      "generated-showcases/gpt-image2-v2/interior_design-portrait-1.png",
+      "generated-showcases/gpt-image2-v2/interior_design-portrait-2.png",
+      "generated-showcases/gpt-image2-v2/interior_design-portrait-3.png",
+      "generated-showcases/gpt-image2-v2/interior_design-portrait-4.png",
+      "generated-showcases/gpt-image2-v2/interior_design-portrait-5.png",
+      "generated-showcases/gpt-image2-v2/interior_design-portrait-6.png",
+      "generated-showcases/gpt-image2-v2/interior_design-portrait-7.png",
+      "generated-showcases/gpt-image2-v2/interior_design-portrait-8.png",
+      "generated-showcases/gpt-image2-v2/interior_design-portrait-9.png",
+      "generated-showcases/gpt-image2-v2/interior_design-portrait-10.png",
+      "generated-showcases/gpt-image2-v2/interior_design-portrait-11.png",
+      "generated-showcases/gpt-image2-v2/interior_design-portrait-12.png"
+    ]
+  },
+  {
+    "scene": "interior_design",
+    "orientation": "square",
+    "status": "generated",
+    "outputs": [
+      "generated-showcases/gpt-image2-v2/interior_design-square-1.png",
+      "generated-showcases/gpt-image2-v2/interior_design-square-2.png",
+      "generated-showcases/gpt-image2-v2/interior_design-square-3.png",
+      "generated-showcases/gpt-image2-v2/interior_design-square-4.png",
+      "generated-showcases/gpt-image2-v2/interior_design-square-5.png",
+      "generated-showcases/gpt-image2-v2/interior_design-square-6.png",
+      "generated-showcases/gpt-image2-v2/interior_design-square-7.png",
+      "generated-showcases/gpt-image2-v2/interior_design-square-8.png",
+      "generated-showcases/gpt-image2-v2/interior_design-square-9.png",
+      "generated-showcases/gpt-image2-v2/interior_design-square-10.png",
+      "generated-showcases/gpt-image2-v2/interior_design-square-11.png",
+      "generated-showcases/gpt-image2-v2/interior_design-square-12.png"
+    ]
+  },
+  {
+    "scene": "interior_design",
+    "orientation": "landscape",
+    "status": "generated",
+    "outputs": [
+      "generated-showcases/gpt-image2-v2/interior_design-landscape-1.png",
+      "generated-showcases/gpt-image2-v2/interior_design-landscape-2.png",
+      "generated-showcases/gpt-image2-v2/interior_design-landscape-3.png",
+      "generated-showcases/gpt-image2-v2/interior_design-landscape-4.png",
+      "generated-showcases/gpt-image2-v2/interior_design-landscape-5.png",
+      "generated-showcases/gpt-image2-v2/interior_design-landscape-6.png",
+      "generated-showcases/gpt-image2-v2/interior_design-landscape-7.png",
+      "generated-showcases/gpt-image2-v2/interior_design-landscape-8.png",
+      "generated-showcases/gpt-image2-v2/interior_design-landscape-9.png",
+      "generated-showcases/gpt-image2-v2/interior_design-landscape-10.png",
+      "generated-showcases/gpt-image2-v2/interior_design-landscape-11.png",
+      "generated-showcases/gpt-image2-v2/interior_design-landscape-12.png"
+    ]
+  },
+  {
+    "scene": "graphic_design",
+    "orientation": "portrait",
+    "status": "generated",
+    "outputs": [
+      "generated-showcases/gpt-image2-v2/graphic_design-portrait-1.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-portrait-2.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-portrait-3.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-portrait-4.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-portrait-5.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-portrait-6.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-portrait-7.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-portrait-8.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-portrait-9.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-portrait-10.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-portrait-11.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-portrait-12.png"
+    ]
+  },
+  {
+    "scene": "graphic_design",
+    "orientation": "square",
+    "status": "generated",
+    "outputs": [
+      "generated-showcases/gpt-image2-v2/graphic_design-square-1.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-square-2.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-square-3.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-square-4.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-square-5.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-square-6.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-square-7.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-square-8.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-square-9.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-square-10.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-square-11.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-square-12.png"
+    ]
+  },
+  {
+    "scene": "graphic_design",
+    "orientation": "landscape",
+    "status": "generated",
+    "outputs": [
+      "generated-showcases/gpt-image2-v2/graphic_design-landscape-1.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-landscape-2.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-landscape-3.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-landscape-4.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-landscape-5.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-landscape-6.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-landscape-7.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-landscape-8.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-landscape-9.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-landscape-10.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-landscape-11.png",
+      "generated-showcases/gpt-image2-v2/graphic_design-landscape-12.png"
+    ]
+  },
+  {
+    "scene": "property_hotel",
+    "orientation": "portrait",
+    "status": "generated",
+    "outputs": [
+      "generated-showcases/gpt-image2-v2/property_hotel-portrait-1.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-portrait-2.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-portrait-3.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-portrait-4.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-portrait-5.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-portrait-6.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-portrait-7.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-portrait-8.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-portrait-9.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-portrait-10.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-portrait-11.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-portrait-12.png"
+    ]
+  },
+  {
+    "scene": "property_hotel",
+    "orientation": "square",
+    "status": "generated",
+    "outputs": [
+      "generated-showcases/gpt-image2-v2/property_hotel-square-1.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-square-2.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-square-3.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-square-4.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-square-5.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-square-6.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-square-7.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-square-8.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-square-9.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-square-10.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-square-11.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-square-12.png"
+    ]
+  },
+  {
+    "scene": "property_hotel",
+    "orientation": "landscape",
+    "status": "generated",
+    "outputs": [
+      "generated-showcases/gpt-image2-v2/property_hotel-landscape-1.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-landscape-2.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-landscape-3.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-landscape-4.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-landscape-5.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-landscape-6.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-landscape-7.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-landscape-8.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-landscape-9.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-landscape-10.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-landscape-11.png",
+      "generated-showcases/gpt-image2-v2/property_hotel-landscape-12.png"
+    ]
+  }
+]

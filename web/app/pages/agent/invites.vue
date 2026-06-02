@@ -1,0 +1,122 @@
+<template>
+  <AppAgentShell subtitle="邀请链接">
+    <section class="px-page-head">
+      <div>
+        <p class="px-eyebrow">INVITE CENTER</p>
+        <h1>邀请链接</h1>
+        <p>复制专属邀请链接，用于私域、落地页和客户转介绍。</p>
+      </div>
+      <div class="px-actions">
+        <NuxtLink class="px-btn-ghost" to="/agent/customers">客户管理</NuxtLink>
+        <button class="px-btn" :disabled="loading" @click="refresh">{{ loading ? '刷新中' : '刷新' }}</button>
+      </div>
+    </section>
+
+    <section class="px-split">
+      <article class="px-dark-card">
+        <p class="px-eyebrow">YOUR LINK</p>
+        <h2>{{ invite.invite_code || '加载中' }}</h2>
+        <p>{{ invite.invite_url || '邀请链接加载中' }}</p>
+        <div class="px-actions">
+          <button class="px-btn-secondary" @click="copyInvite">复制链接</button>
+          <NuxtLink class="px-btn-ghost" to="/agent/assets">推广素材</NuxtLink>
+        </div>
+      </article>
+
+      <article class="px-card">
+        <div class="px-section-head">
+          <div>
+            <p class="px-eyebrow">CHANNELS</p>
+            <h2>渠道表现</h2>
+          </div>
+          <span class="px-tag">接口已接入</span>
+        </div>
+        <div class="px-data-table">
+          <article v-for="channel in invite.channels || []" :key="channel.name" class="px-data-row channel-row">
+            <strong>{{ channel.name }}</strong>
+            <span>点击 {{ channel.clicks }}</span>
+            <span>注册 {{ channel.registered }}</span>
+            <img class="qr-thumb" :src="apiAssetUrl(channel.qr_code_url)" :alt="`${channel.name} 二维码`" />
+          </article>
+        </div>
+      </article>
+    </section>
+
+    <section class="px-grid-3">
+      <article v-for="item in playbooks" :key="item.title" class="px-card">
+        <p class="px-eyebrow">{{ item.eyebrow }}</p>
+        <h2>{{ item.title }}</h2>
+        <p class="px-muted">{{ item.text }}</p>
+      </article>
+    </section>
+  </AppAgentShell>
+</template>
+
+<script setup lang="ts">
+definePageMeta({ middleware: ['auth'] })
+
+const { apiFetch, baseURL } = useApiClient()
+const { notifySuccess, notifyWarning } = useAppFeedback()
+const invite = ref<any>({})
+const loading = ref(false)
+
+const playbooks = [
+  { eyebrow: 'WECHAT', title: '私域转介绍', text: '适合老客户复购和朋友圈展示。' },
+  { eyebrow: 'LANDING', title: '代理落地页', text: '适合投放或本地行业客户访问。' },
+  { eyebrow: 'QRCODE', title: '渠道二维码', text: '二维码已由本地接口生成，方便线下海报和社群分发。' }
+]
+
+onMounted(load)
+
+async function load() {
+  loading.value = true
+  try {
+    const response = await apiFetch<any>('/api/affiliate/invites')
+    invite.value = response.data || {}
+  } finally {
+    loading.value = false
+  }
+}
+
+async function refresh() {
+  await load()
+  notifySuccess('邀请信息已刷新')
+}
+
+async function copyInvite() {
+  if (!process.client || !invite.value.invite_url) {
+    notifyWarning('邀请链接暂不可用')
+    return
+  }
+  await navigator.clipboard?.writeText(invite.value.invite_url)
+  notifySuccess('邀请链接已复制')
+}
+
+function apiAssetUrl(url: string) {
+  if (!url) return ''
+  if (/^(https?:|data:|blob:)/.test(url)) return url
+  if (url.startsWith('/api/')) return `${baseURL}${url}`
+  return url
+}
+</script>
+
+<style scoped>
+.channel-row {
+  grid-template-columns: minmax(0, 1fr) 100px 100px 58px;
+  align-items: center;
+}
+
+.qr-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid rgba(16, 29, 51, 0.08);
+}
+
+@media (max-width: 900px) {
+  .channel-row {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
