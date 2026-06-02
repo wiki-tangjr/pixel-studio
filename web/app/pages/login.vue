@@ -194,32 +194,32 @@ async function forgotPassword() {
 
 <style scoped>
 .login-shell {
-  width: min(1120px, calc(100vw - 72px));
+  width: min(1120px, calc(100vw - 88px));
   min-height: 100vh;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(360px, 410px);
+  grid-template-columns: minmax(0, 1.08fr) minmax(360px, 400px);
   align-items: center;
-  gap: 42px;
-  padding: 60px 0;
+  gap: 56px;
+  padding: 64px 0;
   background: transparent;
   overflow-x: clip;
 }
 
 .login-brand {
-  min-height: 540px;
+  min-height: 500px;
   display: grid;
   align-content: space-between;
-  gap: 26px;
+  gap: 24px;
   overflow: hidden;
   border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-card);
-  padding: 28px;
+  border-radius: 14px;
+  padding: 24px;
   background:
-    linear-gradient(180deg, rgba(16, 17, 20, 0.08), rgba(16, 17, 20, 0.72)),
+    linear-gradient(180deg, rgba(16, 17, 20, 0.08), rgba(16, 17, 20, 0.58)),
     url("/generated-ui/final-cta-workstation.png") center / cover;
   color: #fffdf8;
-  box-shadow: var(--ds-shadow-lg);
+  box-shadow: 0 22px 70px rgba(34, 28, 18, 0.12);
 }
 
 .auth-brand {
@@ -227,21 +227,21 @@ async function forgotPassword() {
   align-items: center;
   gap: 12px;
   width: fit-content;
-  min-width: 238px;
-  min-height: 72px;
+  min-width: 218px;
+  min-height: 64px;
   border: 1px solid rgba(255, 253, 248, 0.16);
-  border-radius: var(--ds-radius-card);
-  padding: 14px;
+  border-radius: 12px;
+  padding: 12px;
   background: rgba(16, 17, 20, 0.58);
   backdrop-filter: blur(16px);
 }
 
 .auth-brand span {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   display: grid;
   place-items: center;
-  border-radius: var(--ds-radius-control);
+  border-radius: 10px;
   background: linear-gradient(135deg, #e8d7b3, #c9a45c);
 }
 
@@ -254,9 +254,10 @@ async function forgotPassword() {
 
 .auth-brand strong {
   font-family: var(--luxury-display);
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
   line-height: 1;
+  letter-spacing: 0.035em;
 }
 
 .auth-brand small {
@@ -268,24 +269,24 @@ async function forgotPassword() {
 }
 
 .login-brand__copy h1 {
-  max-width: 12ch;
+  max-width: 11ch;
   margin: 0;
   color: #fffdf8;
   font-family: var(--luxury-display);
-  font-size: clamp(38px, 3.3vw, 54px);
+  font-size: clamp(34px, 3vw, 46px);
   font-weight: 700;
-  line-height: 1.06;
-  letter-spacing: -0.025em;
+  line-height: 1.08;
+  letter-spacing: 0.01em;
   overflow-wrap: anywhere;
 }
 
 .login-brand__copy span {
   display: inline-flex;
   width: fit-content;
-  min-height: 30px;
+  min-height: 28px;
   align-items: center;
   border: 1px solid rgba(255, 253, 248, 0.2);
-  border-radius: var(--ds-radius-control);
+  border-radius: 8px;
   background: rgba(255, 253, 248, 0.08);
   color: #e8d7b3;
   padding: 0 10px;
@@ -296,25 +297,25 @@ async function forgotPassword() {
 }
 
 .login-brand__copy p {
-  max-width: 480px;
+  max-width: 420px;
   margin: 16px 0 0;
   color: #e8d7b3;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.65;
 }
 
 .login-card {
   align-self: center;
   width: 100%;
-  max-width: 430px;
+  max-width: 400px;
   display: grid;
   align-content: start;
-  gap: 14px;
+  gap: 13px;
   border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-card);
-  padding: 26px;
+  border-radius: 14px;
+  padding: 24px;
   background: var(--ds-surface);
-  box-shadow: var(--ds-shadow-lg);
+  box-shadow: 0 24px 70px rgba(34, 28, 18, 0.10);
 }
 
 .small-label {
@@ -335,10 +336,10 @@ h2 {
   margin: 0;
   color: var(--ds-heading);
   font-family: var(--luxury-display);
-  font-size: 28px;
+  font-size: 25px;
   font-weight: 700;
   line-height: 1.1;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.01em;
   overflow-wrap: anywhere;
 }
 
@@ -352,16 +353,16 @@ h2 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 4px;
-  min-height: 42px;
+  min-height: 40px;
   border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-control);
+  border-radius: 10px;
   padding: 4px;
   background: var(--ds-surface-2);
 }
 
 .auth-tabs button {
-  min-height: 34px;
-  border-radius: calc(var(--ds-radius-control) - 2px);
+  min-height: 32px;
+  border-radius: 8px;
   border: 0;
   background: transparent;
   color: var(--ds-muted);
@@ -390,8 +391,8 @@ h2 {
 .field {
   width: 100%;
   box-sizing: border-box;
-  min-height: 44px;
-  border-radius: var(--ds-radius-control);
+  min-height: 42px;
+  border-radius: 10px;
   border: 1px solid var(--ds-border);
   padding: 0 13px;
   background: var(--ds-surface);
@@ -416,14 +417,14 @@ h2 {
 .captcha-card,
 .wechat-box {
   border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-control);
+  border-radius: 10px;
   background: var(--ds-surface-2);
   padding: 0 16px;
 }
 
 .captcha-card {
   display: flex;
-  min-height: 44px;
+  min-height: 42px;
   align-items: center;
   gap: 10px;
   color: var(--ds-text);
@@ -468,7 +469,7 @@ h2 {
   position: absolute;
   top: 0;
   right: 13px;
-  height: 44px;
+  height: 42px;
   border: 0;
   background: transparent;
   color: var(--ds-accent);
@@ -478,8 +479,8 @@ h2 {
 
 .primary-btn {
   width: 100%;
-  min-height: 44px;
-  border-radius: var(--ds-radius-control);
+  min-height: 42px;
+  border-radius: 10px;
   border: 0;
   padding: 0 18px;
   font-size: 15px;
@@ -492,9 +493,9 @@ h2 {
 
 .text-btn {
   width: 100%;
-  min-height: 42px;
+  min-height: 40px;
   border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-control);
+  border-radius: 10px;
   background: var(--ds-surface);
   color: var(--ds-heading);
   font-weight: 800;
