@@ -169,29 +169,32 @@ async function submit() {
 
 <style scoped>
 .register-shell {
-  width: min(1440px, 100vw);
-  min-height: 900px;
+  width: min(1180px, calc(100vw - 88px));
+  min-height: 100vh;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(420px, 520px);
-  gap: 48px;
-  padding: 64px;
-  background: #fbf7ef;
+  grid-template-columns: minmax(0, 1fr) minmax(390px, 440px);
+  align-items: center;
+  gap: 42px;
+  padding: 64px 0;
+  background: transparent;
   overflow-x: clip;
 }
 
 .register-visual {
-  min-height: 772px;
+  min-height: 560px;
   display: grid;
   align-content: end;
   gap: 22px;
   overflow: hidden;
-  border-radius: var(--ds-radius-card);
-  padding: 42px;
+  border: 1px solid var(--ds-border);
+  border-radius: 14px;
+  padding: 30px;
   background:
-    linear-gradient(180deg, rgba(16, 29, 51, 0.25), rgba(16, 29, 51, 0.62)),
+    linear-gradient(180deg, rgba(16, 17, 20, 0.08), rgba(16, 17, 20, 0.58)),
     url("/generated-ui/review-client-atelier.png") center / cover;
   color: #fffdf8;
+  box-shadow: 0 22px 70px rgba(34, 28, 18, 0.12);
 }
 
 .auth-brand {
@@ -238,13 +241,13 @@ async function submit() {
 }
 
 .register-visual__copy h1 {
-  max-width: 720px;
+  max-width: 11ch;
   margin: 0;
   color: #fffdf8;
   font-family: var(--luxury-display);
-  font-size: 48px;
+  font-size: clamp(36px, 3.6vw, 56px);
   font-weight: 700;
-  line-height: 1.16;
+  line-height: 1.05;
   letter-spacing: 0;
   overflow-wrap: anywhere;
 }
@@ -258,24 +261,26 @@ async function submit() {
 }
 
 .register-card {
-  align-self: stretch;
+  align-self: center;
   width: 100%;
-  max-width: 520px;
+  max-width: 440px;
   display: grid;
   align-content: start;
-  gap: 18px;
-  border: 1px solid #e8d7b3;
-  border-radius: var(--ds-radius-card);
-  padding: 38px;
-  background: rgba(255, 253, 248, 0.9);
-  box-shadow: 0 24px 60px rgba(16, 29, 51, 0.14);
+  gap: 14px;
+  border: 1px solid var(--ds-border);
+  border-radius: 14px;
+  padding: 28px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 98%, transparent), color-mix(in srgb, var(--ds-surface) 90%, transparent));
+  box-shadow: 0 24px 70px rgba(34, 28, 18, 0.11);
+  backdrop-filter: blur(16px);
 }
 
 .register-card h2 {
   margin: 0;
-  color: #15120e;
+  color: var(--ds-heading);
   font-family: var(--luxury-display);
-  font-size: 36px;
+  font-size: 28px;
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0;
@@ -286,19 +291,20 @@ async function submit() {
 .hint,
 .wechat-box p {
   margin: 0;
-  color: #8b8173;
-  font-size: 15px;
+  color: var(--ds-muted);
+  font-size: 14px;
   line-height: 1.65;
 }
 
 .auth-tabs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  height: 50px;
-  border-radius: var(--ds-radius-control);
-  padding: 6px;
-  background: #f8f1e7;
+  gap: 4px;
+  min-height: 42px;
+  border: 1px solid var(--ds-border);
+  border-radius: 10px;
+  padding: 4px;
+  background: var(--ds-surface-2);
 }
 
 .auth-tabs button,
@@ -311,15 +317,16 @@ async function submit() {
 }
 
 .auth-tabs button {
-  min-height: 38px;
+  min-height: 32px;
   background: transparent;
-  color: #8b8173;
-  font-weight: 600;
+  color: var(--ds-muted);
+  font-weight: 760;
 }
 
 .auth-tabs button.active {
-  background: #101d33;
-  color: #e8d7b3;
+  background: var(--ds-surface);
+  color: var(--ds-heading);
+  box-shadow: inset 0 0 0 1px var(--ds-border);
 }
 
 .auth-tabs button:disabled {
@@ -329,12 +336,12 @@ async function submit() {
 
 .field {
   width: 100%;
-  min-height: 58px;
-  border: 1px solid #e9ddcb;
-  border-radius: var(--ds-radius-control);
-  padding: 0 18px;
-  background: #fff;
-  color: #15120e;
+  min-height: 42px;
+  border: 1px solid var(--ds-border);
+  border-radius: 10px;
+  padding: 0 13px;
+  background: var(--ds-surface);
+  color: var(--ds-heading);
   font-weight: 700;
 }
 
@@ -380,11 +387,11 @@ async function submit() {
 
 .primary-btn {
   width: 100%;
-  min-height: 56px;
+  min-height: 42px;
   padding: 0 18px;
-  background: linear-gradient(90deg, #e8d7b3, #c9a45c);
-  color: #15120e;
-  box-shadow: 0 10px 24px rgba(201, 164, 92, 0.32);
+  background: var(--ds-primary);
+  color: var(--ds-primary-text);
+  box-shadow: var(--ds-shadow);
   font-size: 15px;
   font-weight: 800;
 }

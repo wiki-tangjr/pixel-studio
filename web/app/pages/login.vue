@@ -8,6 +8,11 @@
           <small>AI Commercial Visual Studio</small>
         </div>
       </div>
+      <div class="login-brand__mosaic" aria-hidden="true">
+        <img src="/generated-showcases/china-ecommerce-product-hero.png" alt="" />
+        <img src="/generated-showcases/china-fashion-seasonal-kv-hero.png" alt="" />
+        <img src="/generated-showcases/china-interior-soft-decor-hero.png" alt="" />
+      </div>
       <div class="login-brand__copy">
         <span>Secure Studio</span>
         <h1>登录后继续创作</h1>
@@ -198,19 +203,19 @@ async function forgotPassword() {
   min-height: 100vh;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(360px, 400px);
+  grid-template-columns: minmax(0, 1.04fr) minmax(380px, 420px);
   align-items: center;
-  gap: 56px;
-  padding: 64px 0;
+  gap: 42px;
+  padding: 42px 0;
   background: transparent;
   overflow-x: clip;
 }
 
 .login-brand {
-  min-height: 500px;
+  min-height: 560px;
   display: grid;
   align-content: space-between;
-  gap: 24px;
+  gap: 16px;
   overflow: hidden;
   border: 1px solid var(--ds-border);
   border-radius: 14px;
@@ -220,6 +225,39 @@ async function forgotPassword() {
     url("/generated-ui/final-cta-workstation.png") center / cover;
   color: #fffdf8;
   box-shadow: 0 22px 70px rgba(34, 28, 18, 0.12);
+}
+
+.login-brand__mosaic {
+  align-self: center;
+  display: grid;
+  grid-template-columns: 1.18fr .82fr;
+  grid-template-rows: 104px 104px;
+  gap: 10px;
+  max-width: 460px;
+  margin: 8px 0 0 auto;
+  width: min(68%, 460px);
+}
+
+.login-brand__mosaic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border: 1px solid rgba(255, 253, 248, 0.18);
+  border-radius: 13px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.22);
+}
+
+.login-brand__mosaic img:first-child {
+  grid-row: 1 / span 2;
+}
+
+.login-brand__mosaic img:nth-child(2) {
+  transform: translateY(12px);
+}
+
+.login-brand__mosaic img:nth-child(3) {
+  transform: translateY(-6px);
 }
 
 .auth-brand {
@@ -273,7 +311,7 @@ async function forgotPassword() {
   margin: 0;
   color: #fffdf8;
   font-family: var(--luxury-display);
-  font-size: clamp(34px, 3vw, 46px);
+  font-size: clamp(31px, 2.65vw, 40px);
   font-weight: 700;
   line-height: 1.08;
   letter-spacing: 0.01em;
@@ -298,7 +336,7 @@ async function forgotPassword() {
 
 .login-brand__copy p {
   max-width: 420px;
-  margin: 16px 0 0;
+  margin: 10px 0 0;
   color: #e8d7b3;
   font-size: 14px;
   line-height: 1.65;
@@ -307,15 +345,17 @@ async function forgotPassword() {
 .login-card {
   align-self: center;
   width: 100%;
-  max-width: 400px;
+  max-width: 420px;
   display: grid;
   align-content: start;
   gap: 13px;
   border: 1px solid var(--ds-border);
   border-radius: 14px;
-  padding: 24px;
-  background: var(--ds-surface);
-  box-shadow: 0 24px 70px rgba(34, 28, 18, 0.10);
+  padding: 28px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 98%, transparent), color-mix(in srgb, var(--ds-surface) 90%, transparent));
+  box-shadow: 0 24px 70px rgba(34, 28, 18, 0.11);
+  backdrop-filter: blur(16px);
 }
 
 .small-label {

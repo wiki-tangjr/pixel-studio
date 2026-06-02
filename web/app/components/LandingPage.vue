@@ -898,15 +898,15 @@ async function runCreatorAction() {
 .creator-hub {
   position: relative;
   display: grid;
-  gap: 22px;
+  gap: 26px;
   width: 100%;
-  min-height: clamp(720px, calc(100vh - 24px), 860px);
+  min-height: clamp(720px, calc(100vh - 24px), 880px);
   margin-top: -68px;
   overflow: hidden;
-  padding: 126px max(36px, calc((100vw - 1180px) / 2)) 66px;
+  padding: 128px max(36px, calc((100vw - 1180px) / 2)) 62px;
   background:
-    radial-gradient(circle at 50% 16%, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.14) 30%, transparent 58%),
-    linear-gradient(180deg, color-mix(in srgb, var(--ds-bg-soft) 95%, white), var(--ds-bg));
+    radial-gradient(circle at 48% 7%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.18) 34%, transparent 62%),
+    linear-gradient(180deg, color-mix(in srgb, var(--ds-bg-soft) 88%, #f8f8f5), color-mix(in srgb, var(--ds-bg) 92%, #eef0ed));
   box-shadow: inset 0 -1px rgba(109, 81, 37, 0.08);
 }
 
@@ -927,9 +927,9 @@ async function runCreatorAction() {
 .creator-hub::after {
   z-index: 0;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 38%, rgba(241, 239, 233, 0.72) 100%),
-    radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.56), rgba(255, 255, 255, 0.22) 26%, transparent 56%),
-    linear-gradient(90deg, rgba(241, 239, 233, 0.05), rgba(241, 239, 233, 0.01) 44%, rgba(241, 239, 233, 0.05));
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 38%, rgba(239, 238, 232, 0.68) 100%),
+    radial-gradient(circle at 50% 28%, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.18) 28%, transparent 58%),
+    linear-gradient(90deg, rgba(238, 237, 231, 0.10), rgba(238, 237, 231, 0.01) 46%, rgba(238, 237, 231, 0.10));
 }
 
 .creator-hub > * {
@@ -940,9 +940,9 @@ async function runCreatorAction() {
 .hero-shell {
   width: min(1180px, 100%);
   display: grid;
-  grid-template-columns: minmax(410px, 500px) minmax(0, 1fr);
+  grid-template-columns: minmax(390px, 0.86fr) minmax(560px, 1.14fr);
   align-items: start;
-  gap: 34px;
+  gap: 28px;
 }
 
 .hero-copy,
@@ -954,7 +954,7 @@ async function runCreatorAction() {
   display: grid;
   align-content: start;
   gap: 20px;
-  padding-top: 44px;
+  padding-top: 48px;
   text-align: left;
 }
 
@@ -997,11 +997,11 @@ async function runCreatorAction() {
 }
 
 .creator-hub h1 {
-  max-width: 780px;
+  max-width: 680px;
   margin: 0;
   color: var(--ds-heading);
-  font-size: clamp(54px, 5vw, 84px);
-  line-height: .96;
+  font-size: clamp(56px, 5vw, 82px);
+  line-height: .93;
   letter-spacing: .02em !important;
   text-indent: .02em;
 }
@@ -1087,6 +1087,15 @@ async function runCreatorAction() {
 .stage-frame {
   display: grid;
   gap: 12px;
+  border: 1px solid color-mix(in srgb, var(--ds-border) 78%, transparent);
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 84%, transparent), color-mix(in srgb, var(--ds-surface) 68%, transparent));
+  padding: 14px;
+  box-shadow:
+    0 26px 80px rgba(20, 24, 32, .10),
+    inset 0 1px rgba(255, 255, 255, .58);
+  backdrop-filter: blur(18px);
 }
 
 .stage-caption {
@@ -1094,7 +1103,7 @@ async function runCreatorAction() {
   align-items: end;
   justify-content: space-between;
   gap: 16px;
-  padding: 0 6px;
+  padding: 2px 4px 0;
 }
 
 .stage-caption span {
@@ -1126,14 +1135,14 @@ async function runCreatorAction() {
   width: 100%;
   display: grid;
   gap: 12px;
-  border: 1px solid var(--ds-border);
+  border: 1px solid color-mix(in srgb, var(--ds-border) 92%, transparent);
   border-radius: 14px;
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 94%, transparent), color-mix(in srgb, var(--ds-surface) 84%, transparent));
-  backdrop-filter: blur(22px);
+    linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 96%, transparent), color-mix(in srgb, var(--ds-surface) 90%, transparent));
+  backdrop-filter: blur(14px);
   padding: 14px;
   box-shadow:
-    0 32px 90px rgba(20, 24, 32, .12),
+    0 16px 48px rgba(20, 24, 32, .07),
     0 1px 0 rgba(255, 255, 255, .58) inset;
   transition:
     border-color var(--ds-motion) var(--ds-ease),
@@ -1144,7 +1153,7 @@ async function runCreatorAction() {
 .composer-panel:hover {
   border-color: color-mix(in srgb, var(--ds-accent) 20%, var(--ds-border));
   box-shadow:
-    0 36px 92px rgba(20, 24, 32, .14),
+    0 22px 58px rgba(20, 24, 32, .10),
     0 1px 0 rgba(255, 255, 255, .62) inset;
 }
 
@@ -1218,7 +1227,7 @@ async function runCreatorAction() {
 }
 
 .landing-page .creator-hub .composer-panel .composer-box textarea {
-  min-height: 182px !important;
+  min-height: 210px !important;
   padding: 18px !important;
   line-height: 1.7 !important;
   border: 1px solid color-mix(in srgb, var(--ds-border) 76%, transparent);

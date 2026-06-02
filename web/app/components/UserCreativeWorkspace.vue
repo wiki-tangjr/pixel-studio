@@ -820,11 +820,11 @@ function taskStatusLabel(value: string) {
   gap: 18px;
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-card);
-  padding: 22px 24px;
+  padding: 24px 26px;
   background:
-    radial-gradient(circle at 92% 0%, color-mix(in srgb, var(--ds-accent) 9%, transparent), transparent 36%),
-    linear-gradient(180deg, var(--ds-surface), color-mix(in srgb, var(--ds-surface) 74%, var(--ds-bg)));
-  box-shadow: var(--ds-shadow);
+    radial-gradient(circle at 92% 0%, color-mix(in srgb, var(--ds-accent) 10%, transparent), transparent 38%),
+    linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 98%, transparent), color-mix(in srgb, var(--ds-surface) 78%, var(--ds-bg)));
+  box-shadow: var(--ds-shadow-lg);
 }
 
 .studio-head h1 {
@@ -875,8 +875,8 @@ function taskStatusLabel(value: string) {
 
 .studio-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(256px, 288px);
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(248px, 286px);
+  gap: 18px;
   align-items: start;
 }
 
@@ -884,8 +884,10 @@ function taskStatusLabel(value: string) {
 .studio-panel {
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-card);
-  background: var(--ds-surface);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 98%, transparent), color-mix(in srgb, var(--ds-surface) 90%, transparent));
   box-shadow: var(--ds-shadow);
+  backdrop-filter: blur(12px);
   transition:
     border-color var(--ds-motion) var(--ds-ease),
     box-shadow var(--ds-motion) var(--ds-ease),
@@ -966,11 +968,12 @@ function taskStatusLabel(value: string) {
 
 .tool-workspace {
   display: grid;
-  grid-template-columns: minmax(320px, 0.74fr) minmax(420px, 1.26fr);
+  grid-template-columns: minmax(280px, 320px) minmax(0, 1fr);
   grid-template-areas:
     "input preview"
     "params preview";
-  gap: 16px;
+  gap: 18px;
+  min-width: 0;
 }
 
 .input-panel {
@@ -983,9 +986,13 @@ function taskStatusLabel(value: string) {
 
 .preview-panel {
   grid-area: preview;
-  min-height: 660px;
+  min-width: 0;
+  min-height: 700px;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
+  background:
+    radial-gradient(circle at 50% 10%, color-mix(in srgb, var(--ds-accent) 7%, transparent), transparent 34%),
+    linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 98%, transparent), color-mix(in srgb, var(--ds-bg-soft) 72%, var(--ds-surface)));
 }
 
 .studio-label {
@@ -1028,7 +1035,7 @@ function taskStatusLabel(value: string) {
 }
 
 .studio-textarea {
-  min-height: 176px;
+  min-height: 188px;
   padding: 13px 14px;
   line-height: 1.7;
   resize: vertical;
@@ -1260,7 +1267,7 @@ function taskStatusLabel(value: string) {
 
 .result-card img {
   width: 100%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
   display: block;
 }
@@ -1271,7 +1278,7 @@ function taskStatusLabel(value: string) {
 }
 
 .preview-empty {
-  min-height: 480px;
+  min-height: 560px;
   display: grid;
   place-items: center;
   align-content: center;
