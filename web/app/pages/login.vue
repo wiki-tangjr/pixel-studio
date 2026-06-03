@@ -8,18 +8,13 @@
       <div class="absolute inset-0 pointer-events-none opacity-[0.03]" :style="gridStyle" />
 
       <div class="relative">
-        <NuxtLink to="/" class="flex items-center gap-2.5 w-fit">
-          <span class="login-logo w-8 h-8 rounded-lg bg-gold-600 flex items-center justify-center">
-            <Sparkles class="w-4 h-4 text-white" />
-          </span>
-          <span class="font-semibold text-white">{{ publicConfig?.app_name || '像素工坊' }}</span>
-        </NuxtLink>
+        <AppBrand to="/" dark :name="publicConfig?.app_name || '像素工坊'" />
       </div>
 
       <div class="relative">
         <div class="w-8 h-0.5 bg-gold-600 mb-6 rounded-full" />
         <blockquote class="text-white/85 text-xl font-medium leading-[1.6] mb-8">
-          “像素工坊让我们的产品图制作效率提升了 8 倍，质量反而更好了。”
+          “像素工坊让我们的内容产出效率提升了 8 倍，质量反而更好了。”
         </blockquote>
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-full bg-gradient-to-br from-gold-600/40 to-gold-800/40 border border-gold-600/30 flex items-center justify-center">
@@ -27,7 +22,7 @@
           </div>
           <div>
             <div class="text-white text-sm font-medium">李总监</div>
-            <div class="text-white/40 text-xs mt-0.5">某知名电商品牌 · 视觉总监</div>
+            <div class="text-white/40 text-xs mt-0.5">某知名电商品牌 · 创意总监</div>
           </div>
         </div>
       </div>
@@ -41,11 +36,8 @@
           返回首页
         </NuxtLink>
 
-        <div class="lg:hidden flex items-center gap-2 mb-8">
-          <div class="w-7 h-7 rounded-lg bg-gold-600 flex items-center justify-center">
-            <Sparkles class="w-4 h-4 text-white" />
-          </div>
-          <span class="font-semibold text-foreground">{{ publicConfig?.app_name || '像素工坊' }}</span>
+        <div class="lg:hidden mb-8">
+          <AppBrand :name="publicConfig?.app_name || '像素工坊'" />
         </div>
 
         <h1 class="text-2xl font-bold text-foreground mb-1.5">欢迎回来</h1>
@@ -155,7 +147,7 @@
 </template>
 
 <script setup lang="ts">
-import { Sparkles, Eye, EyeOff, ArrowLeft, Loader2 } from 'lucide-vue-next'
+import { Eye, EyeOff, ArrowLeft, Loader2 } from 'lucide-vue-next'
 
 const router = useRouter()
 const { writeToken } = useAuthToken()

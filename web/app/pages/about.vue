@@ -12,8 +12,8 @@
       <section class="px-page-head">
         <div>
           <p class="px-eyebrow">ABOUT PIXEL ATELIER</p>
-          <h1>给中国商业团队用的 AI 视觉工作台</h1>
-          <p>像素工坊不是单纯的模型演示站，而是围绕行业、素材、提示词、扣点、代理商和后台运营搭建的商业视觉平台。</p>
+          <h1>给中国商业团队用的 AI 全能创作平台</h1>
+          <p>像素工坊不是单纯的模型演示站，而是围绕行业、素材、提示词、扣点、代理商和后台运营搭建的商业创作平台，覆盖图像、视频与网站代码生成。</p>
         </div>
         <NuxtLink class="px-btn-secondary" to="/workspace">进入用户中心</NuxtLink>
       </section>

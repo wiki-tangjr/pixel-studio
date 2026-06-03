@@ -5,7 +5,7 @@
         <img :src="logo" alt="" />
       </span>
       <span>
-        <strong>{{ title }}</strong>
+        <strong style="letter-spacing: 1.4px !important">{{ title }}</strong>
         <small>{{ subtitle }}</small>
       </span>
     </NuxtLink>

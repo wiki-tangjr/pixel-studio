@@ -213,9 +213,9 @@ export const studioScenes: StudioScene[] = [
         prompt: '中国品牌包装样机，纸张肌理、礼盒、手提袋，简洁高级。'
       },
       {
-        title: '电商大促',
-        image: '/generated-showcases/thumb/china-brand-shopping-festival-hero.jpg',
-        prompt: '中国电商购物节活动 KV，高级金色点缀，有促销氛围但不廉价。'
+        title: '美妆种草',
+        image: '/generated-showcases/thumb/china-fashion-xiaohongshu-beauty-hero.jpg',
+        prompt: '小红书风格美妆种草大片，金色丝绸质感，护肤彩妆产品与模特特写。'
       },
       {
         title: '茶饮餐饮视觉',

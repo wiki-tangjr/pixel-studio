@@ -15,12 +15,7 @@
     <div class="hidden lg:flex lg:w-1/2 bg-stone-900 dark:bg-stone-950 flex-col p-12 justify-between relative overflow-hidden">
       <div class="absolute inset-0 bg-gradient-to-br from-gold-900/20 to-transparent" />
       <div class="relative">
-        <NuxtLink to="/" class="flex items-center gap-2.5 w-fit">
-          <div class="w-8 h-8 rounded-lg bg-gold-600 flex items-center justify-center">
-            <Sparkles class="w-4 h-4 text-white" />
-          </div>
-          <span class="font-semibold text-white">{{ publicConfig?.app_name || '像素工坊' }}</span>
-        </NuxtLink>
+        <AppBrand to="/" dark :name="publicConfig?.app_name || '像素工坊'" />
       </div>
       <div class="relative space-y-5">
         <div class="text-white/80 text-lg font-medium">注册即可获得</div>
@@ -146,7 +141,7 @@
 </template>
 
 <script setup lang="ts">
-import { Sparkles, Eye, EyeOff, ArrowLeft, Loader2, Check } from 'lucide-vue-next'
+import { Eye, EyeOff, ArrowLeft, Loader2, Check } from 'lucide-vue-next'
 
 const router = useRouter()
 const { writeToken } = useAuthToken()
@@ -160,7 +155,7 @@ const { data: publicConfig } = await useFetch<any>(publicApiURL('/api/public/con
   transform: (response) => response.data
 })
 
-const benefits = ['100 积分免费体验', '6 大行业场景预设', '高质量商业图片生成', '完整工作台功能']
+const benefits = ['100 积分免费体验', '6 大行业场景预设', '图像 / 视频 / 代码生成', '完整工作台功能']
 
 const form = reactive({ name: '', email: '', phone: '', code: '', password: '', agree: false })
 const errors = ref<Record<string, string>>({})

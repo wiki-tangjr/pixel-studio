@@ -73,7 +73,7 @@ const works = [
   { id: 2, title: '女装模特大片', author: '李美妆', industry: '服饰美妆', likes: 176, img: show('china-fashion-model-campaign') },
   { id: 3, title: '北欧客厅效果图', author: '王空间', industry: '家装软装', likes: 142, img: show('china-interior-living-room') },
   { id: 4, title: '电商商品主图', author: '陈电商', industry: '电商品牌', likes: 203, img: show('china-ecommerce-product') },
-  { id: 5, title: '大促创意海报', author: '刘广告', industry: '广告营销', likes: 158, img: show('china-brand-shopping-festival') },
+  { id: 5, title: '美妆种草大片', author: '刘广告', industry: '广告营销', likes: 158, img: show('china-fashion-xiaohongshu-beauty') },
   { id: 6, title: '酒店大堂效果', author: '赵建筑', industry: '房旅空间', likes: 121, img: show('china-property-hotel-lobby') },
   { id: 7, title: '美妆人像精修', author: '孙影楼', industry: '服饰美妆', likes: 189, img: show('china-fashion-beauty') },
   { id: 8, title: '民宿氛围图', author: '周旅游', industry: '房旅空间', likes: 134, img: show('china-property-homestay') },
