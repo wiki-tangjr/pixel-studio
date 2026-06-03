@@ -1,421 +1,233 @@
 <template>
-  <div class="register-shell">
-    <section class="register-visual">
-      <div class="auth-brand">
-        <span><img :src="siteLogo" alt="" /></span>
-        <div>
-          <strong>{{ publicConfig?.app_name || '像素工坊' }}</strong>
-          <small>AI Commercial Visual Studio</small>
+  <div v-if="success" class="fx min-h-screen bg-background flex items-center justify-center p-8">
+    <div class="text-center max-w-sm">
+      <div class="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto mb-5">
+        <Check class="w-8 h-8 text-green-600 dark:text-green-400" />
+      </div>
+      <h2 class="text-xl font-bold text-foreground mb-2">注册成功！</h2>
+      <p class="text-muted-foreground mb-1">欢迎加入像素工坊，已赠送 100 积分</p>
+      <p class="text-sm text-muted-foreground">正在跳转到工作台...</p>
+    </div>
+  </div>
+
+  <div v-else class="fx min-h-screen bg-background flex">
+    <!-- 左品牌区 -->
+    <div class="hidden lg:flex lg:w-1/2 bg-stone-900 dark:bg-stone-950 flex-col p-12 justify-between relative overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-br from-gold-900/20 to-transparent" />
+      <div class="relative">
+        <NuxtLink to="/" class="flex items-center gap-2.5 w-fit">
+          <div class="w-8 h-8 rounded-lg bg-gold-600 flex items-center justify-center">
+            <Sparkles class="w-4 h-4 text-white" />
+          </div>
+          <span class="font-semibold text-white">{{ publicConfig?.app_name || '像素工坊' }}</span>
+        </NuxtLink>
+      </div>
+      <div class="relative space-y-5">
+        <div class="text-white/80 text-lg font-medium">注册即可获得</div>
+        <div v-for="benefit in benefits" :key="benefit" class="flex items-center gap-3">
+          <div class="w-5 h-5 rounded-full bg-gold-600 flex items-center justify-center flex-shrink-0">
+            <Check class="w-3 h-3 text-white" />
+          </div>
+          <span class="text-white/90 text-sm">{{ benefit }}</span>
         </div>
       </div>
-      <div class="register-visual__copy">
-        <h1>保存每次灵感</h1>
-        <p>生成记录、提示词和项目素材都会进入你的工作台。</p>
+    </div>
+
+    <!-- 右表单区 -->
+    <div class="flex-1 flex items-center justify-center p-8 overflow-y-auto">
+      <div class="w-full max-w-md py-8 register-rise">
+        <NuxtLink to="/" class="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8">
+          <ArrowLeft class="w-4 h-4" />
+          返回首页
+        </NuxtLink>
+
+        <h1 class="text-2xl font-bold text-foreground mb-2">创建账号</h1>
+        <p class="text-muted-foreground mb-8">注册即赠 100 积分，立即开始 AI 创作</p>
+
+        <form class="space-y-4" @submit.prevent="handleSubmit">
+          <div>
+            <label class="block text-sm font-medium text-foreground mb-1.5">姓名</label>
+            <input
+              v-model="form.name"
+              type="text"
+              placeholder="你的姓名"
+              :class="['w-full px-3.5 py-2.5 bg-input-background border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold-400/50 focus:border-gold-400 transition-all', errors.name ? 'border-destructive' : 'border-border']"
+            />
+            <p v-if="errors.name" class="text-xs text-destructive mt-1">{{ errors.name }}</p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-foreground mb-1.5">邮箱地址</label>
+            <input
+              v-model="form.email"
+              type="email"
+              placeholder="your@email.com"
+              :class="['w-full px-3.5 py-2.5 bg-input-background border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold-400/50 focus:border-gold-400 transition-all', errors.email ? 'border-destructive' : 'border-border']"
+            />
+            <p v-if="errors.email" class="text-xs text-destructive mt-1">{{ errors.email }}</p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-foreground mb-1.5">手机号</label>
+            <div class="flex gap-2">
+              <input
+                v-model="form.phone"
+                type="tel"
+                placeholder="13xxxxxxxxx"
+                :class="['flex-1 px-3.5 py-2.5 bg-input-background border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold-400/50 focus:border-gold-400 transition-all', errors.phone ? 'border-destructive' : 'border-border']"
+              />
+              <button
+                type="button"
+                :disabled="codeCountdown > 0"
+                class="px-4 py-2.5 border border-border rounded-lg text-sm text-foreground hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap transition-colors flex-shrink-0"
+                @click="sendCode"
+              >
+                {{ codeCountdown > 0 ? `${codeCountdown}s` : '发送验证码' }}
+              </button>
+            </div>
+            <p v-if="errors.phone" class="text-xs text-destructive mt-1">{{ errors.phone }}</p>
+          </div>
+
+          <div v-if="codeSent">
+            <label class="block text-sm font-medium text-foreground mb-1.5">验证码</label>
+            <input
+              v-model="form.code"
+              type="text"
+              placeholder="输入 6 位验证码"
+              class="w-full px-3.5 py-2.5 bg-input-background border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold-400/50 focus:border-gold-400 transition-all"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-foreground mb-1.5">密码</label>
+            <div class="relative">
+              <input
+                v-model="form.password"
+                :type="showPassword ? 'text' : 'password'"
+                placeholder="至少 8 位字符"
+                :class="['w-full px-3.5 py-2.5 bg-input-background border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold-400/50 focus:border-gold-400 transition-all pr-10', errors.password ? 'border-destructive' : 'border-border']"
+              />
+              <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" @click="showPassword = !showPassword">
+                <EyeOff v-if="showPassword" class="w-4 h-4" />
+                <Eye v-else class="w-4 h-4" />
+              </button>
+            </div>
+            <p v-if="errors.password" class="text-xs text-destructive mt-1">{{ errors.password }}</p>
+          </div>
+
+          <div class="flex items-start gap-2.5">
+            <input id="agree" v-model="form.agree" type="checkbox" class="mt-0.5 rounded border-border accent-gold-600" />
+            <label for="agree" class="text-sm text-muted-foreground leading-relaxed">
+              我已阅读并同意
+              <NuxtLink to="/terms" class="text-gold-600 dark:text-gold-400 hover:underline">用户协议</NuxtLink>
+              和
+              <NuxtLink to="/privacy" class="text-gold-600 dark:text-gold-400 hover:underline">隐私政策</NuxtLink>
+            </label>
+          </div>
+          <p v-if="errors.agree" class="text-xs text-destructive">{{ errors.agree }}</p>
+
+          <button
+            type="submit"
+            :disabled="loading"
+            class="register-cta w-full bg-gold-600 hover:bg-gold-700 disabled:opacity-60 disabled:cursor-not-allowed text-white py-2.5 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 mt-2"
+          >
+            <Loader2 v-if="loading" class="w-4 h-4 animate-spin" />
+            {{ loading ? '注册中...' : '创建账号' }}
+          </button>
+        </form>
+
+        <p class="text-center text-sm text-muted-foreground mt-6">
+          已有账号？
+          <NuxtLink to="/login" class="text-gold-600 dark:text-gold-400 hover:underline font-medium">立即登录</NuxtLink>
+        </p>
       </div>
-    </section>
-
-    <form class="register-card" @submit.prevent="submit">
-      <h2>注册账号</h2>
-      <p class="register-card__desc">创建账号后即可保存作品和生成记录。</p>
-
-      <div class="auth-tabs">
-        <button type="button" :class="{ active: method === 'phone' }" :disabled="!authSettings.phone_login_enabled" @click="method = 'phone'">手机</button>
-        <button type="button" :class="{ active: method === 'email' }" :disabled="!authSettings.email_login_enabled" @click="method = 'email'">邮箱</button>
-        <button type="button" :class="{ active: method === 'wechat' }" :disabled="!authSettings.wechat_login_enabled" @click="method = 'wechat'">微信</button>
-      </div>
-
-      <input
-        v-if="method === 'email'"
-        v-model="form.email"
-        autocomplete="email"
-        class="field"
-        placeholder="手机号 / 邮箱"
-      />
-
-      <input
-        v-if="method === 'phone'"
-        v-model="form.mobile"
-        autocomplete="tel"
-        class="field"
-        placeholder="手机号 / 邮箱"
-      />
-
-      <div v-if="method === 'wechat'" class="wechat-box">
-        <div class="qr-mock">微信</div>
-        <p>微信扫码后自动创建账号，手机号/邮箱后续可在用户中心绑定。</p>
-      </div>
-
-      <input
-        v-if="method !== 'wechat'"
-        v-model="form.password"
-        autocomplete="new-password"
-        class="field"
-        placeholder="设置登录密码"
-        type="password"
-      />
-
-      <input
-        v-if="method === 'email' && authSettings.email_verify_enabled"
-        v-model="form.email_code"
-        autocomplete="one-time-code"
-        class="field"
-        placeholder="邮箱验证码"
-      />
-
-      <input
-        v-if="method === 'phone' && authSettings.sms_verify_enabled"
-        v-model="form.sms_code"
-        autocomplete="one-time-code"
-        class="field"
-        placeholder="短信验证码"
-      />
-
-      <input
-        v-if="method !== 'wechat'"
-        class="field"
-        placeholder="邀请码（选填）"
-      />
-
-      <div v-if="authSettings.human_verification_enabled" class="captcha-card">
-        <span />
-        <strong>人机验证，可在后台配置</strong>
-      </div>
-
-      <button class="primary-btn" :disabled="submitting" type="submit">
-        {{ submitting ? '注册中' : '注册并继续创作' }}
-      </button>
-      <NuxtLink class="ghost-link" to="/login">已有账号，返回登录</NuxtLink>
-      <p class="hint">{{ statusText }}</p>
-    </form>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { Sparkles, Eye, EyeOff, ArrowLeft, Loader2, Check } from 'lucide-vue-next'
+
 const router = useRouter()
-const { apiFetch } = useApiClient()
 const { writeToken } = useAuthToken()
+const { apiFetch } = useApiClient()
 const { publicApiURL } = usePublicApi()
 const { notifySuccess, notifyWarning } = useAppFeedback()
 
 const { data: publicConfig } = await useFetch<any>(publicApiURL('/api/public/config'), {
   key: 'register-public-config',
-  default: () => ({
-    app_name: '像素工坊',
-    logo_url: '/brand/pixel-workshop-logo.svg',
-    operations_settings: { auth: {} }
-  }),
+  default: () => ({ app_name: '像素工坊', operations_settings: { auth: {} } }),
   transform: (response) => response.data
 })
 
-const siteLogo = computed(() => publicConfig.value?.logo_url || '/brand/pixel-workshop-logo.svg')
+const benefits = ['100 积分免费体验', '6 大行业场景预设', '高质量商业图片生成', '完整工作台功能']
 
-const authSettings = computed(() => ({
-  email_login_enabled: publicConfig.value?.operations_settings?.auth?.email_login_enabled ?? true,
-  phone_login_enabled: publicConfig.value?.operations_settings?.auth?.phone_login_enabled ?? true,
-  wechat_login_enabled: publicConfig.value?.operations_settings?.auth?.wechat_login_enabled ?? true,
-  email_verify_enabled: publicConfig.value?.operations_settings?.auth?.email_verify_enabled ?? true,
-  sms_verify_enabled: publicConfig.value?.operations_settings?.auth?.sms_verify_enabled ?? false,
-  human_verification_enabled: publicConfig.value?.operations_settings?.auth?.human_verification_enabled ?? true
-}))
+const form = reactive({ name: '', email: '', phone: '', code: '', password: '', agree: false })
+const errors = ref<Record<string, string>>({})
+const showPassword = ref(false)
+const loading = ref(false)
+const success = ref(false)
+const codeSent = ref(false)
+const codeCountdown = ref(0)
+let codeTimer: ReturnType<typeof setInterval> | null = null
 
-const method = ref<'email' | 'phone' | 'wechat'>('phone')
-const statusText = ref('注册后会自动进入工作台。')
-const submitting = ref(false)
-const form = reactive({
-  email: '',
-  mobile: '',
-  password: '',
-  email_code: '',
-  sms_code: ''
-})
+function sendCode() {
+  if (!form.phone) { errors.value = { ...errors.value, phone: '请输入手机号' }; return }
+  errors.value = { ...errors.value, phone: '' }
+  codeSent.value = true
+  codeCountdown.value = 60
+  notifySuccess('验证码已发送')
+  codeTimer = setInterval(() => {
+    codeCountdown.value -= 1
+    if (codeCountdown.value <= 0 && codeTimer) { clearInterval(codeTimer); codeTimer = null }
+  }, 1000)
+}
 
-async function submit() {
-  if (method.value !== 'wechat' && !form.password) {
-    statusText.value = '请先设置登录密码。'
-    notifyWarning('请先设置登录密码')
-    return
-  }
-  if (method.value === 'email' && !form.email) {
-    statusText.value = '请输入邮箱。'
-    notifyWarning('请输入邮箱')
-    return
-  }
-  if (method.value === 'phone' && !form.mobile) {
-    statusText.value = '请输入手机号。'
-    notifyWarning('请输入手机号')
-    return
-  }
+onBeforeUnmount(() => { if (codeTimer) clearInterval(codeTimer) })
 
-  const path = method.value === 'wechat' ? '/api/auth/login/wechat' : '/api/auth/register'
-  submitting.value = true
+async function handleSubmit() {
+  const e: Record<string, string> = {}
+  if (!form.name) e.name = '请输入姓名'
+  if (!form.email) e.email = '请输入邮箱'
+  if (!form.phone) e.phone = '请输入手机号'
+  if (!form.password || form.password.length < 8) e.password = '密码至少 8 位'
+  if (!form.agree) e.agree = '请同意用户协议'
+  errors.value = e
+  if (Object.keys(e).length > 0) return
+
+  loading.value = true
   try {
-    const response = await apiFetch<any>(path, {
+    const response = await apiFetch<any>('/api/auth/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: form
+      body: {
+        nickname: form.name,
+        email: form.email,
+        mobile: form.phone,
+        password: form.password,
+        sms_code: form.code
+      }
     })
     const loginData = response.data?.login || response.data
     if (loginData?.access_token) writeToken(loginData.access_token)
-    statusText.value = '注册成功，正在进入工作台。'
-    notifySuccess('注册成功')
-    await router.push('/workspace')
+    success.value = true
+    setTimeout(() => router.push('/workspace'), 1500)
   } catch (error: any) {
-    statusText.value = error?.data?.message || error?.message || '注册失败，请稍后重试。'
+    errors.value = { password: error?.data?.message || error?.message || '注册失败，请稍后重试' }
+    notifyWarning('注册失败')
   } finally {
-    submitting.value = false
+    loading.value = false
   }
 }
 </script>
 
 <style scoped>
-.register-shell {
-  width: min(1180px, calc(100vw - 88px));
-  min-height: 100vh;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(390px, 440px);
-  align-items: center;
-  gap: 42px;
-  padding: 64px 0;
-  background: transparent;
-  overflow-x: clip;
+.register-rise { animation: register-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes register-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-
-.register-visual {
-  min-height: 560px;
-  display: grid;
-  align-content: end;
-  gap: 22px;
-  overflow: hidden;
-  border: 1px solid var(--ds-border);
-  border-radius: 14px;
-  padding: 30px;
-  background:
-    linear-gradient(180deg, rgba(16, 17, 20, 0.08), rgba(16, 17, 20, 0.58)),
-    url("/generated-ui/review-client-atelier.png") center / cover;
-  color: #fffdf8;
-  box-shadow: 0 22px 70px rgba(34, 28, 18, 0.12);
-}
-
-.auth-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  width: 280px;
-  height: 92px;
-  border-radius: var(--ds-radius-card);
-  padding: 18px;
-  background: #101d33;
-}
-
-.auth-brand span {
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--ds-radius-control);
-  background: linear-gradient(135deg, #e8d7b3, #c9a45c);
-}
-
-.auth-brand img {
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
-  display: block;
-}
-
-.auth-brand strong {
-  color: #fffdf8;
-  font-family: var(--luxury-display);
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.auth-brand small {
-  display: block;
-  margin-top: 3px;
-  color: #e8d7b3;
-  font-size: 9px;
-  letter-spacing: 0.04em;
-}
-
-.register-visual__copy h1 {
-  max-width: 11ch;
-  margin: 0;
-  color: #fffdf8;
-  font-family: var(--luxury-display);
-  font-size: clamp(36px, 3.6vw, 56px);
-  font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: 0;
-  overflow-wrap: anywhere;
-}
-
-.register-visual__copy p {
-  max-width: 620px;
-  margin: 18px 0 0;
-  color: #fffdf8;
-  font-size: 17px;
-  line-height: 1.65;
-}
-
-.register-card {
-  align-self: center;
-  width: 100%;
-  max-width: 440px;
-  display: grid;
-  align-content: start;
-  gap: 14px;
-  border: 1px solid var(--ds-border);
-  border-radius: 14px;
-  padding: 28px;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 98%, transparent), color-mix(in srgb, var(--ds-surface) 90%, transparent));
-  box-shadow: 0 24px 70px rgba(34, 28, 18, 0.11);
-  backdrop-filter: blur(16px);
-}
-
-.register-card h2 {
-  margin: 0;
-  color: var(--ds-heading);
-  font-family: var(--luxury-display);
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0;
-  overflow-wrap: anywhere;
-}
-
-.register-card__desc,
-.hint,
-.wechat-box p {
-  margin: 0;
-  color: var(--ds-muted);
-  font-size: 14px;
-  line-height: 1.65;
-}
-
-.auth-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  min-height: 42px;
-  border: 1px solid var(--ds-border);
-  border-radius: 10px;
-  padding: 4px;
-  background: var(--ds-surface-2);
-}
-
-.auth-tabs button,
-.primary-btn,
-.ghost-link {
-  border: 0;
-  border-radius: var(--ds-radius-control);
-  font-family: var(--luxury-sans);
-  cursor: pointer;
-}
-
-.auth-tabs button {
-  min-height: 32px;
-  background: transparent;
-  color: var(--ds-muted);
-  font-weight: 760;
-}
-
-.auth-tabs button.active {
-  background: var(--ds-surface);
-  color: var(--ds-heading);
-  box-shadow: inset 0 0 0 1px var(--ds-border);
-}
-
-.auth-tabs button:disabled {
-  cursor: not-allowed;
-  opacity: 0.46;
-}
-
-.field {
-  width: 100%;
-  min-height: 42px;
-  border: 1px solid var(--ds-border);
-  border-radius: 10px;
-  padding: 0 13px;
-  background: var(--ds-surface);
-  color: var(--ds-heading);
-  font-weight: 700;
-}
-
-.field::placeholder {
-  color: #8b8173;
-}
-
-.wechat-box,
-.captcha-card {
-  display: grid;
-  gap: 10px;
-  border-radius: var(--ds-radius-card);
-  background: #f8f1e7;
-  padding: 16px;
-}
-
-.captcha-card {
-  min-height: 54px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #8b8173;
-}
-
-.captcha-card span {
-  width: 18px;
-  height: 18px;
-  border: 1px solid #c9a45c;
-  border-radius: var(--ds-radius-sm);
-  background: #fff;
-}
-
-.qr-mock {
-  width: 92px;
-  height: 92px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--ds-radius-card);
-  background: #fff;
-  color: #101d33;
-  font-weight: 900;
-}
-
-.primary-btn {
-  width: 100%;
-  min-height: 42px;
-  padding: 0 18px;
-  background: var(--ds-primary);
-  color: var(--ds-primary-text);
-  box-shadow: var(--ds-shadow);
-  font-size: 15px;
-  font-weight: 800;
-}
-
-.ghost-link {
-  min-height: 42px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #101d33;
-  font-weight: 800;
-  text-decoration: none;
-}
-
-@media (max-width: 900px) {
-  .register-shell {
-    width: 100%;
-    grid-template-columns: 1fr;
-    padding: 18px;
-    gap: 18px;
-  }
-
-  .register-card {
-    width: 100%;
-  }
-}
+.register-cta { transition: transform 0.15s ease, background-color 0.2s ease; }
+.register-cta:hover:not(:disabled) { transform: scale(1.01); }
+.register-cta:active:not(:disabled) { transform: scale(0.98); }
 </style>

@@ -1,0 +1,331 @@
+/* legacy 层（旧 main.css）：高于 preflight 保护旧页面 class，低于 utilities 让 Figma 类生效 */
+@layer theme, base, legacy, components, utilities;
+@import './main.css' layer(legacy);
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@source '../../**/*.{vue,js,ts}';
+
+/* dark 同时桥接 Figma 的 .dark 与本项目的 [data-theme="dark"] */
+@custom-variant dark (&:is(.dark *), &:is([data-theme='dark'] *));
+
+/* ===== 移植自 Figma 设计稿 src/styles/theme.css ===== */
+:root {
+  --font-size: 15px;
+
+  /* === Gold Brand System === */
+  --gold-50: #FDF8EE;
+  --gold-100: #FAF0D4;
+  --gold-200: #F3DEA4;
+  --gold-300: #E8C66C;
+  --gold-400: #D9AA3D;
+  --gold-500: #C49226;
+  --gold-600: #B07A1E;
+  --gold-700: #8E5F18;
+  --gold-800: #724C18;
+  --gold-900: #5E3F18;
+
+  /* === Neutral Stone System === */
+  --stone-50: #FAFAF8;
+  --stone-100: #F4F3EF;
+  --stone-200: #E8E6E0;
+  --stone-300: #D3D0C8;
+  --stone-400: #A9A59C;
+  --stone-500: #7B7770;
+  --stone-600: #5E5A54;
+  --stone-700: #46433E;
+  --stone-800: #2E2B27;
+  --stone-900: #1C1A17;
+  --stone-950: #0F0D0B;
+
+  /* === Theme Tokens === */
+  --background: var(--stone-50);
+  --foreground: var(--stone-900);
+  --card: #FFFFFF;
+  --card-foreground: var(--stone-900);
+  --popover: #FFFFFF;
+  --popover-foreground: var(--stone-900);
+  --primary: var(--gold-600);
+  --primary-foreground: #FFFFFF;
+  --secondary: var(--stone-100);
+  --secondary-foreground: var(--stone-800);
+  --muted: var(--stone-100);
+  --muted-foreground: var(--stone-500);
+  --accent: var(--gold-50);
+  --accent-foreground: var(--gold-700);
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFFFF;
+  --border: var(--stone-200);
+  --input: var(--stone-200);
+  --input-background: var(--stone-100);
+  --switch-background: var(--stone-300);
+  --ring: var(--gold-400);
+  --radius: 0.5rem;
+
+  --color-gold: var(--gold-600);
+  --color-gold-light: var(--gold-400);
+  --color-gold-subtle: var(--gold-50);
+
+  --chart-1: #C49226;
+  --chart-2: #2563EB;
+  --chart-3: #16A34A;
+  --chart-4: #7C3AED;
+  --chart-5: #DC2626;
+
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: var(--stone-800);
+  --sidebar-primary: var(--gold-600);
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: var(--stone-100);
+  --sidebar-accent-foreground: var(--stone-700);
+  --sidebar-border: var(--stone-200);
+  --sidebar-ring: var(--gold-400);
+
+  --font-weight-medium: 500;
+  --font-weight-normal: 400;
+}
+
+/* ===== 覆盖旧 main.css 的 --ds-* 为 Figma 配色（全站未迁移页面立即 Figma 暖金/近白）===== */
+:root {
+  --ds-bg: #FAFAF8;
+  --ds-bg-soft: #F4F3EF;
+  --ds-bg-glow: rgba(176, 122, 30, 0.06);
+  --ds-surface: #FFFFFF;
+  --ds-surface-alpha: rgba(255, 255, 255, 0.9);
+  --ds-surface-2: #F4F3EF;
+  --ds-surface-3: #E8E6E0;
+  --ds-floating: rgba(255, 255, 255, 0.92);
+  --ds-text: #1C1A17;
+  --ds-heading: #1C1A17;
+  --ds-muted: #7B7770;
+  --ds-subtle: #A9A59C;
+  --ds-placeholder: #A9A59C;
+  --ds-border: #E8E6E0;
+  --ds-border-strong: #D3D0C8;
+  --ds-border-focus: rgba(176, 122, 30, 0.5);
+  --ds-primary: #1C1A17;
+  --ds-primary-hover: #2E2B27;
+  --ds-secondary: #F4F3EF;
+  --ds-secondary-hover: #E8E6E0;
+  --ds-accent: #B07A1E;
+  --ds-accent-strong: #8E5F18;
+  --ds-accent-soft: rgba(176, 122, 30, 0.1);
+  --ds-accent-tint: #FAF0D4;
+  --ds-info: #B07A1E;
+  --ds-info-soft: rgba(176, 122, 30, 0.1);
+  --ds-warning: #C49226;
+  --ds-warning-soft: rgba(196, 146, 38, 0.12);
+  --ds-focus-ring: rgba(217, 170, 61, 0.4);
+  --ds-shadow: 0 1px 2px rgba(28, 24, 18, 0.04);
+  --ds-shadow-lg: 0 10px 28px rgba(28, 24, 18, 0.08);
+  --ds-shadow-xl: 0 18px 54px rgba(28, 24, 18, 0.1);
+  --ds-sidebar-bg: #FFFFFF;
+  --ds-sidebar-text: #2E2B27;
+  --ds-sidebar-muted: #7B7770;
+  --ds-sidebar-border: #E8E6E0;
+  --ds-sidebar-logo-bg: #FAFAF8;
+  --ds-sidebar-icon: #7B7770;
+  --ds-sidebar-active-bg: #FDF8EE;
+  --ds-sidebar-active-text: #1C1A17;
+  --ds-sidebar-active-icon: #B07A1E;
+  --ds-sidebar-active-icon-bg: #FAF0D4;
+  --ds-sidebar-note-bg: #FAFAF8;
+  --ds-sidebar-accent: #B07A1E;
+  --luxury-gold: #B07A1E;
+  --luxury-champagne: #B07A1E;
+}
+
+:root[data-theme='dark'] {
+  --ds-bg: #111110;
+  --ds-bg-soft: #1C1B18;
+  --ds-bg-glow: rgba(217, 170, 61, 0.08);
+  --ds-surface: #1C1B18;
+  --ds-surface-alpha: rgba(28, 27, 24, 0.9);
+  --ds-surface-2: #252422;
+  --ds-surface-3: #2A2926;
+  --ds-floating: rgba(28, 27, 24, 0.92);
+  --ds-text: #F5F4F0;
+  --ds-heading: #F5F4F0;
+  --ds-muted: #8A8780;
+  --ds-subtle: #6F6C66;
+  --ds-placeholder: #6F6C66;
+  --ds-border: rgba(255, 255, 255, 0.08);
+  --ds-border-strong: rgba(255, 255, 255, 0.16);
+  --ds-border-focus: rgba(217, 170, 61, 0.46);
+  --ds-primary: #F5F4F0;
+  --ds-primary-hover: #FFFFFF;
+  --ds-primary-text: #1C1A17;
+  --ds-secondary: #2A2926;
+  --ds-secondary-hover: #322F2B;
+  --ds-accent: #D9AA3D;
+  --ds-accent-strong: #E8C66C;
+  --ds-accent-soft: rgba(217, 170, 61, 0.14);
+  --ds-accent-tint: rgba(217, 170, 61, 0.18);
+  --ds-info: #D9AA3D;
+  --ds-focus-ring: rgba(217, 170, 61, 0.22);
+  --ds-sidebar-bg: #161614;
+  --ds-sidebar-text: #D4D0C8;
+  --ds-sidebar-muted: rgba(245, 244, 240, 0.6);
+  --ds-sidebar-border: rgba(255, 255, 255, 0.07);
+  --ds-sidebar-logo-bg: #1C1B18;
+  --ds-sidebar-icon: rgba(245, 244, 240, 0.72);
+  --ds-sidebar-active-bg: #252422;
+  --ds-sidebar-active-text: #FFFFFF;
+  --ds-sidebar-active-icon: #D9AA3D;
+  --ds-sidebar-accent: #D9AA3D;
+  --luxury-gold: #D9AA3D;
+  --luxury-champagne: #D9AA3D;
+}
+
+.dark,
+:root[data-theme='dark'] {
+  --background: #111110;
+  --foreground: #F5F4F0;
+  --card: #1C1B18;
+  --card-foreground: #F5F4F0;
+  --popover: #1C1B18;
+  --popover-foreground: #F5F4F0;
+  --primary: var(--gold-400);
+  --primary-foreground: var(--stone-900);
+  --secondary: #2A2926;
+  --secondary-foreground: #E0DED8;
+  --muted: #252422;
+  --muted-foreground: #8A8780;
+  --accent: #2A2620;
+  --accent-foreground: var(--gold-300);
+  --destructive: #991B1B;
+  --destructive-foreground: #FCA5A5;
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.08);
+  --input-background: #252422;
+  --switch-background: #3A3835;
+  --ring: var(--gold-600);
+
+  --chart-1: #D9AA3D;
+  --chart-2: #3B82F6;
+  --chart-3: #22C55E;
+  --chart-4: #A78BFA;
+  --chart-5: #EF4444;
+
+  --sidebar: #161614;
+  --sidebar-foreground: #D4D0C8;
+  --sidebar-primary: var(--gold-400);
+  --sidebar-primary-foreground: #0F0D0B;
+  --sidebar-accent: #252422;
+  --sidebar-accent-foreground: #D4D0C8;
+  --sidebar-border: rgba(255, 255, 255, 0.07);
+  --sidebar-ring: var(--gold-600);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-background: var(--input-background);
+  --color-switch-background: var(--switch-background);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 8px);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-gold-50: var(--gold-50);
+  --color-gold-100: var(--gold-100);
+  --color-gold-200: var(--gold-200);
+  --color-gold-300: var(--gold-300);
+  --color-gold-400: var(--gold-400);
+  --color-gold-500: var(--gold-500);
+  --color-gold-600: var(--gold-600);
+  --color-gold-700: var(--gold-700);
+  --color-gold-800: var(--gold-800);
+  --color-gold-900: var(--gold-900);
+
+  --color-stone-50: var(--stone-50);
+  --color-stone-100: var(--stone-100);
+  --color-stone-200: var(--stone-200);
+  --color-stone-300: var(--stone-300);
+  --color-stone-400: var(--stone-400);
+  --color-stone-500: var(--stone-500);
+  --color-stone-600: var(--stone-600);
+  --color-stone-700: var(--stone-700);
+  --color-stone-800: var(--stone-800);
+  --color-stone-900: var(--stone-900);
+  --color-stone-950: var(--stone-950);
+}
+
+/* 基础排版只作用于 Figma 体系容器(.fx)，避免污染尚未迁移的旧页面 */
+@layer base {
+  .fx,
+  .fx * {
+    border-color: var(--border);
+  }
+
+  .fx {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: 'Inter', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .fx h1 {
+    font-size: var(--text-2xl);
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+  }
+
+  .fx h2 {
+    font-size: var(--text-xl);
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+  }
+
+  .fx h3 {
+    font-size: var(--text-lg);
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .fx h4 {
+    font-size: var(--text-base);
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  /* 深色分区（恒为深底）标题需保持浅色：覆盖 legacy main.css 的
+     :where(h1..h4,strong){color:var(--ds-heading)!important}。
+     base 层早于 legacy 声明，important 规则下更早的 layer 优先，故此处生效；
+     渐变文字用子级 <span class="text-transparent"> 不在选择器内，不受影响。 */
+  .fx-dark :is(h1, h2, h3, h4, strong) {
+    color: #fff !important;
+  }
+}

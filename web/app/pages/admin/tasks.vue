@@ -1,212 +1,156 @@
 <template>
-  <AppAdminShell subtitle="任务记录">
-    <section class="px-page-head">
-      <div>
-        <p class="px-eyebrow">TASK LOGS</p>
-        <h1>生图记录</h1>
-        <p>查看生成、修复、放大和重试任务，辅助排查模型通道与用户消耗。</p>
-      </div>
-      <div class="px-actions">
-        <NuxtLink class="px-btn-ghost" to="/admin/dashboard">数据大盘</NuxtLink>
-        <NuxtLink class="px-btn-secondary" to="/admin/core-workflow">业务闭环</NuxtLink>
-        <button class="px-btn-ghost" :disabled="loading" @click="exportTasks">导出 CSV</button>
-        <button class="px-btn" :disabled="loading" @click="refresh">{{ loading ? '刷新中' : '刷新' }}</button>
-      </div>
-    </section>
-
-    <section class="px-kpi-grid">
-      <article class="px-kpi dark">
-        <span>任务数</span>
-        <strong>{{ tasks.length }}</strong>
-        <small>来自任务接口。</small>
-      </article>
-      <article class="px-kpi">
-        <span>成功</span>
-        <strong>{{ statusCount('succeeded') }}</strong>
-        <small>成功生成或处理的任务。</small>
-      </article>
-      <article class="px-kpi">
-        <span>处理中</span>
-        <strong>{{ statusCount('processing') }}</strong>
-        <small>排队、生成中或重试中。</small>
-      </article>
-      <article class="px-kpi">
-        <span>失败</span>
-        <strong>{{ statusCount('failed') }}</strong>
-        <small>用于排查供应商或参数问题。</small>
-      </article>
-    </section>
-
-    <section class="px-card">
-      <div class="px-section-head">
+  <PixelShell
+    :logo="siteLogo"
+    :nav-items="adminNavItems"
+    :note="adminShellNote"
+    brand-to="/admin"
+    subtitle="任务记录"
+    title="像素工坊"
+    variant="admin"
+  >
+    <div class="at">
+      <div class="at-head">
         <div>
-          <p class="px-eyebrow">RECENT TASKS</p>
-          <h2>最近任务</h2>
+          <h1>任务记录</h1>
+          <p>查看全平台生成任务与执行状态</p>
         </div>
-        <span class="px-tag">专用分页接口</span>
+        <button class="at-ghost" type="button" :disabled="loading" @click="refresh">{{ loading ? '刷新中…' : '刷新' }}</button>
       </div>
-      <div class="task-filters">
-        <select v-model="filters.status" class="px-select" @change="load(1)">
-          <option value="">全部状态</option>
-          <option value="queued">排队中</option>
-          <option value="processing">处理中</option>
-          <option value="succeeded">成功</option>
-          <option value="failed">失败</option>
+
+      <div class="at-stats">
+        <div class="at-stat"><div class="at-stat__label">任务总数</div><div class="at-stat__value">{{ formatNum(tasks.length) }}</div><div class="at-stat__sub">全部类型</div></div>
+        <div class="at-stat"><div class="at-stat__label">已完成</div><div class="at-stat__value">{{ formatNum(doneCount) }}</div><div class="at-stat__sub">{{ successRate }}% 成功率</div></div>
+        <div class="at-stat"><div class="at-stat__label">进行中</div><div class="at-stat__value">{{ formatNum(runningCount) }}</div><div class="at-stat__sub">排队 + 生成中</div></div>
+        <div class="at-stat"><div class="at-stat__label">失败</div><div class="at-stat__value">{{ formatNum(failedCount) }}</div><div class="at-stat__sub">可后台重试</div></div>
+      </div>
+
+      <div class="at-toolbar">
+        <label class="at-search"><Search :size="16" aria-hidden="true" /><input v-model="search" type="text" placeholder="搜索提示词、任务号..." /></label>
+        <select v-model="typeFilter" class="at-select">
+          <option value="all">全部类型</option>
+          <option v-for="t in typeOptions" :key="t" :value="t">{{ taskTypeLabel(t) }}</option>
         </select>
-        <select v-model="filters.task_type" class="px-select" @change="load(1)">
-          <option value="">全部类型</option>
-          <option value="image_generate">文生图</option>
-          <option value="image_edit">图像修复</option>
-          <option value="image_upscale">高清放大</option>
-          <option value="inpaint">局部重绘</option>
-          <option value="background_replace">换背景</option>
+        <select v-model="statusFilter" class="at-select">
+          <option value="all">全部状态</option><option value="succeeded">已完成</option><option value="running">生成中</option><option value="queued">排队中</option><option value="failed">失败</option>
         </select>
       </div>
-      <div class="px-data-table">
-        <article v-for="task in tasks" :key="task.id" class="px-data-row task-row">
-          <strong>#{{ task.id }} {{ taskTypeLabel(task.task_type) }}</strong>
-          <span>{{ task.resolution || '-' }}</span>
-          <span>{{ taskCost(task) }}</span>
-          <span class="px-status" :class="taskStatusClass(task.status)">{{ taskStatusLabel(task.status) }}</span>
-          <button class="mini-btn" :disabled="retryingTask === task.id" @click="retryTask(task)">
-            {{ retryingTask === task.id ? '重试中' : '重试' }}
-          </button>
-          <p>{{ task.prompt || '无提示词' }}</p>
-        </article>
-        <div v-if="tasks.length === 0" class="px-empty">
-          <strong>暂无任务</strong>
-          <span>当前筛选条件下没有生成记录。</span>
-        </div>
+
+      <div class="at-table-wrap">
+        <table class="at-table">
+          <thead>
+            <tr><th>任务</th><th>类型</th><th>模型节点</th><th class="c">张数</th><th>分辨率</th><th class="c">状态</th><th>时间</th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="t in visible" :key="t.id">
+              <td>
+                <div class="at-task"><span class="at-id">#{{ t.id }}</span><span class="at-prompt">{{ t.prompt || '—' }}</span></div>
+              </td>
+              <td class="at-muted">{{ taskTypeLabel(t.task_type) }}</td>
+              <td class="at-muted">{{ t.backend_name || t.backend_id || '—' }}</td>
+              <td class="c at-muted">{{ t.generate_count || 1 }}</td>
+              <td class="at-muted">{{ t.resolution || '—' }}</td>
+              <td class="c"><span class="at-badge" :class="statusClass(t.status)">{{ statusLabel(t.status) }}</span></td>
+              <td class="at-muted at-nowrap">{{ formatDate(t.created_at) }}</td>
+            </tr>
+            <tr v-if="filtered.length === 0"><td colspan="7" class="at-empty">暂无任务记录。</td></tr>
+          </tbody>
+        </table>
       </div>
-      <div class="pagination">
-        <button class="px-btn-ghost" :disabled="pagination.page <= 1 || loading" @click="load(pagination.page - 1)">上一页</button>
-        <span>第 {{ pagination.page }} 页 / 共 {{ totalPages }} 页</span>
-        <button class="px-btn-ghost" :disabled="pagination.page >= totalPages || loading" @click="load(pagination.page + 1)">下一页</button>
+      <div class="at-foot">
+        <span>共 {{ filtered.length }} 条记录</span>
+        <button v-if="filtered.length > pageSize" class="at-ghost" type="button" @click="showAll = !showAll">{{ showAll ? '收起' : `查看全部 ${filtered.length} 条` }}</button>
       </div>
-    </section>
-  </AppAdminShell>
+    </div>
+  </PixelShell>
 </template>
 
 <script setup lang="ts">
+import { Search } from 'lucide-vue-next'
+import { adminNavItems, adminShellNote } from '../../utils/pixelNav'
+
 definePageMeta({ middleware: ['admin'] })
 
 const { apiFetch } = useApiClient()
-const { notifySuccess } = useAppFeedback()
+const siteLogo = '/brand/pixel-workshop-logo.svg'
+
 const tasks = ref<any[]>([])
 const loading = ref(false)
-const retryingTask = ref(0)
-const filters = reactive({ status: '', task_type: '' })
-const pagination = reactive({ page: 1, page_size: 10, total: 0 })
-const totalPages = computed(() => Math.max(1, Math.ceil(pagination.total / pagination.page_size)))
+const search = ref('')
+const typeFilter = ref('all')
+const statusFilter = ref('all')
+const showAll = ref(false)
+const pageSize = 15
+
+const doneCount = computed(() => tasks.value.filter((t) => t.status === 'succeeded').length)
+const runningCount = computed(() => tasks.value.filter((t) => t.status === 'running' || t.status === 'queued').length)
+const failedCount = computed(() => tasks.value.filter((t) => t.status === 'failed').length)
+const successRate = computed(() => tasks.value.length ? Math.round((doneCount.value / tasks.value.length) * 100) : 0)
+const typeOptions = computed(() => Array.from(new Set(tasks.value.map((t) => t.task_type).filter(Boolean))))
+const filtered = computed(() => {
+  const kw = search.value.trim().toLowerCase()
+  return tasks.value.filter((t) => {
+    if (typeFilter.value !== 'all' && t.task_type !== typeFilter.value) return false
+    if (statusFilter.value !== 'all' && t.status !== statusFilter.value) return false
+    return !kw || `${t.prompt || ''} ${t.id}`.toLowerCase().includes(kw)
+  })
+})
+const visible = computed(() => showAll.value ? filtered.value : filtered.value.slice(0, pageSize))
+
+function formatNum(v: number) { return (Number(v) || 0).toLocaleString('zh-CN') }
+function taskTypeLabel(v: string) { return ({ image_generate: '文生图', image_to_image: '图生图', image_edit: '图像修复', image_upscale: '高清放大', background_replace: '背景移除', ecommerce_image: '电商图', video_generate: '视频生成', inpaint: '局部重绘', text_assist: '文本辅助' } as Record<string, string>)[v] || v || '—' }
+function statusLabel(v: string) { return ({ queued: '排队中', running: '生成中', succeeded: '已完成', failed: '失败', canceled: '已取消' } as Record<string, string>)[v] || v || '—' }
+function statusClass(v: string) { return v === 'succeeded' ? 'ok' : v === 'failed' || v === 'canceled' ? 'err' : 'warn' }
+function formatDate(v: string) { if (!v) return '—'; const d = new Date(v); return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) }
 
 onMounted(load)
-
-async function load(page = pagination.page) {
+async function load() {
   loading.value = true
   try {
-    const params = new URLSearchParams({
-      page: String(page),
-      page_size: String(pagination.page_size)
-    })
-    if (filters.status) params.set('status', filters.status)
-    if (filters.task_type) params.set('task_type', filters.task_type)
-    const response = await apiFetch<any>(`/api/admin/tasks?${params}`)
-    tasks.value = Array.isArray(response.data?.items) ? response.data.items : []
-    pagination.page = Number(response.data?.page || page)
-    pagination.page_size = Number(response.data?.page_size || pagination.page_size)
-    pagination.total = Number(response.data?.total || 0)
+    const response = await apiFetch<any>('/api/admin/tasks')
+    tasks.value = response.data?.items || response.data || []
   } finally {
     loading.value = false
   }
 }
-
-async function refresh() {
-  await load()
-  notifySuccess('任务记录已刷新')
-}
-
-async function exportTasks() {
-  await apiFetch('/api/admin/tasks/export')
-  notifySuccess('导出请求已通过', '接口已返回 CSV 数据。')
-}
-
-async function retryTask(task: any) {
-  retryingTask.value = task.id
-  try {
-    await apiFetch(`/api/admin/tasks/${task.id}/retry`, { method: 'POST' })
-    await load()
-    notifySuccess('任务已重试')
-  } finally {
-    retryingTask.value = 0
-  }
-}
-
-function statusCount(status: string) {
-  if (status === 'processing') {
-    return tasks.value.filter((task) => ['pending', 'queued', 'processing', 'retrying'].includes(task.status)).length
-  }
-  return tasks.value.filter((task) => task.status === status).length
-}
-
-function taskTypeLabel(value: string) {
-  return ({ image_generate: '文生图', image_edit: '图像修复', image_upscale: '高清放大', inpaint: '局部重绘', background_replace: '换背景', video_generate: '视频生成' } as Record<string, string>)[value] || value || '-'
-}
-
-function taskStatusLabel(value: string) {
-  return ({ pending: '待处理', queued: '排队中', processing: '处理中', retrying: '重试中', succeeded: '成功', failed: '失败', canceled: '已取消' } as Record<string, string>)[value] || value || '-'
-}
-
-function taskStatusClass(value: string) {
-  if (value === 'succeeded') return 'ok'
-  if (value === 'pending' || value === 'queued' || value === 'processing' || value === 'retrying') return 'warn'
-  return 'off'
-}
-
-function taskCost(task: any) {
-  const amount = Number(task?.metadata?.cost || task?.metadata?.estimated_cost?.amount || 0)
-  return amount ? `${amount} 积分` : `${task.generate_count || 1} 张`
-}
+async function refresh() { await load() }
 </script>
 
 <style scoped>
-.task-row {
-  grid-template-columns: minmax(0, 1fr) 120px 90px 90px 86px;
-}
-
-.task-row p {
-  grid-column: 1 / -1;
-}
-
-.task-filters,
-.pagination {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin: 14px 0;
-}
-
-.mini-btn {
-  min-height: 34px;
-  border: 0;
-  border-radius: var(--ds-radius-control);
-  padding: 0 12px;
-  background: var(--ds-primary);
-  color: var(--ds-primary-text);
-  font-size: 12px;
-  font-weight: 760;
-  cursor: pointer;
-}
-
-.pagination {
-  justify-content: flex-end;
-  color: var(--muted);
-  font-weight: 850;
-}
-
-@media (max-width: 900px) {
-  .task-row {
-    grid-template-columns: 1fr;
-  }
-}
+.at { min-width: 0; }
+.at-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.at-head h1 { margin: 0 0 4px; color: var(--ds-heading); font-size: 22px; font-weight: 760; line-height: 1.1; }
+.at-head p { margin: 0; color: var(--ds-muted); font-size: 13px; }
+.at-ghost { min-height: 38px; padding: 0 16px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); background: var(--ds-surface); color: var(--ds-text); font-size: 13px; font-weight: 720; cursor: pointer; }
+.at-ghost:hover { background: var(--ds-surface-2); }
+.at-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+.at-stat { border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); padding: 16px 18px; }
+.at-stat__label { color: var(--ds-muted); font-size: 12px; margin-bottom: 6px; }
+.at-stat__value { color: var(--ds-heading); font-size: 22px; font-weight: 800; }
+.at-stat__sub { color: var(--ds-subtle); font-size: 12px; margin-top: 3px; }
+.at-toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+.at-search { display: flex; align-items: center; gap: 8px; width: 280px; min-height: 40px; padding: 0 12px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); background: var(--ds-bg-soft); color: var(--ds-muted); }
+.at-search:focus-within { border-color: color-mix(in srgb, var(--ds-accent) 46%, var(--ds-border)); background: var(--ds-surface); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-accent) 10%, transparent); }
+.at-search input { flex: 1; min-width: 0; border: 0; background: transparent; outline: 0; color: var(--ds-text); font-size: 13px; font-weight: 600; }
+.at-select { min-height: 40px; padding: 0 12px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); background: var(--ds-surface); color: var(--ds-text); font-size: 13px; font-weight: 600; cursor: pointer; }
+.at-table-wrap { overflow: hidden; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); }
+.at-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.at-table thead tr { background: var(--ds-bg-soft); border-bottom: 1px solid var(--ds-border); }
+.at-table th { padding: 11px 16px; text-align: left; color: var(--ds-muted); font-size: 12px; font-weight: 760; }
+.at-table th:first-child { width: 38%; }
+.at-table th.c, .at-table td.c { text-align: center; }
+.at-table td { padding: 12px 16px; font-size: 13px; color: var(--ds-text); border-bottom: 1px solid var(--ds-border); }
+.at-table tbody tr:last-child td { border-bottom: 0; }
+.at-table tbody tr:hover { background: var(--ds-bg-soft); }
+.at-task { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.at-id { color: var(--ds-subtle); font-size: 12px; flex: 0 0 auto; }
+.at-prompt { color: var(--ds-heading); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.at-muted { color: var(--ds-muted); }
+.at-nowrap { white-space: nowrap; }
+.at-badge { display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.at-badge.ok { background: color-mix(in srgb, #16A34A 15%, transparent); color: #16A34A; }
+.at-badge.warn { background: var(--ds-accent-soft); color: var(--ds-accent-strong); }
+.at-badge.err { background: color-mix(in srgb, #DC2626 14%, transparent); color: #DC2626; }
+.at-empty { text-align: center; color: var(--ds-muted); padding: 36px; }
+.at-foot { display: flex; align-items: center; justify-content: space-between; padding: 12px 2px; color: var(--ds-muted); font-size: 13px; }
+@media (max-width: 1100px) { .at-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

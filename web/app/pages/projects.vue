@@ -134,7 +134,7 @@ function taskImage(task: any) {
   return task.metadata?.result_assets?.[0]?.url
     || task.metadata?.output_asset_url
     || task.metadata?.input_asset_url
-    || '/generated-showcases/china-ecommerce-product-hero.png'
+    || '/generated-showcases/thumb/china-ecommerce-product-hero.jpg'
 }
 
 function sceneLabel(code: string) {

@@ -163,218 +163,197 @@
         </template>
 
         <template v-else>
-          <section class="tool-workspace">
-            <section class="studio-panel input-panel">
-              <div class="studio-panel__head">
-                <div>
-                  <p class="px-eyebrow">INPUT</p>
-                  <h2>{{ activeTool?.label }}</h2>
+          <section class="ws-studio">
+            <!-- 左：参数面板（提示词 / 工具专属 / 行业 / 模型 / 画幅 / 数量 / 高级）-->
+            <div class="ws-panel ws-controls">
+              <div class="ws-controls__scroll">
+                <div class="ws-field">
+                  <div class="ws-flabel-row">
+                    <label class="ws-flabel">提示词</label>
+                    <span class="status-pill" :class="{ sandbox: activeTool?.sandbox }">{{ activeTool?.sandbox ? '沙箱' : '可用' }}</span>
+                  </div>
+                  <textarea v-model="toolForm.prompt" class="ws-textarea" :placeholder="promptPlaceholder" rows="5"></textarea>
+                  <div class="ws-charcount">{{ toolForm.prompt.length }} 字</div>
                 </div>
-                <span class="status-pill" :class="{ sandbox: activeTool?.sandbox }">
-                  {{ activeTool?.sandbox ? '沙箱' : '可用' }}
-                </span>
-              </div>
 
-              <label class="studio-label">
-                <span>提示词</span>
-                <textarea v-model="toolForm.prompt" class="studio-textarea" :placeholder="promptPlaceholder"></textarea>
-              </label>
-
-              <label v-if="toolNeedsUpload" class="upload-zone" :class="{ active: Boolean(toolForm.input_asset_url) }">
-                <input accept="image/*" type="file" @change="uploadAsset" />
-                <UploadCloud :size="22" aria-hidden="true" />
-                <strong>{{ toolForm.input_asset_url ? '已选择参考图' : '上传参考图' }}</strong>
-                <span>{{ uploadStatus }}</span>
-              </label>
-
-              <div v-if="activeToolId === 'ecommerce'" class="field-grid">
-                <label class="studio-label">
-                  <span>商品类目</span>
-                  <select v-model="toolForm.category" class="studio-select">
-                    <option>服饰鞋包</option>
-                    <option>美妆护肤</option>
-                    <option>数码家电</option>
-                    <option>家居百货</option>
-                    <option>食品生鲜</option>
-                  </select>
+                <label v-if="toolNeedsUpload" class="ws-upload" :class="{ active: Boolean(toolForm.input_asset_url) }">
+                  <input accept="image/*" type="file" @change="uploadAsset" />
+                  <UploadCloud :size="20" aria-hidden="true" />
+                  <strong>{{ toolForm.input_asset_url ? '已选择参考图' : '上传参考图' }}</strong>
+                  <span>{{ uploadStatus }}</span>
                 </label>
-                <label class="studio-label">
-                  <span>输出类型</span>
-                  <select v-model="toolForm.deliverable" class="studio-select">
-                    <option>淘宝主图</option>
-                    <option>详情页首屏</option>
-                    <option>活动海报</option>
-                    <option>直播封面</option>
-                    <option>小红书封面</option>
-                  </select>
-                </label>
-              </div>
 
-              <div v-if="activeToolId === 'video'" class="field-grid">
-                <label class="studio-label">
-                  <span>时长</span>
-                  <select v-model="toolForm.duration" class="studio-select">
-                    <option>4 秒</option>
-                    <option>6 秒</option>
-                    <option>8 秒</option>
-                  </select>
-                </label>
-                <label class="studio-label">
-                  <span>运镜</span>
-                  <select v-model="toolForm.camera" class="studio-select">
-                    <option>缓慢推进</option>
-                    <option>环绕展示</option>
-                    <option>轻微摇移</option>
-                    <option>静态质感</option>
-                  </select>
-                </label>
-              </div>
-
-              <label class="studio-label">
-                <span>负向提示词</span>
-                <input v-model="toolForm.negative_prompt" class="studio-input" placeholder="不要文字、水印、畸形手指、低清噪点" />
-              </label>
-            </section>
-
-            <section class="studio-panel parameter-workbench">
-              <div class="studio-panel__head">
-                <div>
-                  <p class="px-eyebrow">PARAMETER</p>
-                  <h2>生成设置</h2>
+                <div v-if="activeToolId === 'ecommerce'" class="ws-field-grid">
+                  <div class="ws-field">
+                    <label class="ws-flabel">商品类目</label>
+                    <select v-model="toolForm.category" class="ws-select">
+                      <option>服饰鞋包</option><option>美妆护肤</option><option>数码家电</option><option>家居百货</option><option>食品生鲜</option>
+                    </select>
+                  </div>
+                  <div class="ws-field">
+                    <label class="ws-flabel">输出类型</label>
+                    <select v-model="toolForm.deliverable" class="ws-select">
+                      <option>淘宝主图</option><option>详情页首屏</option><option>活动海报</option><option>直播封面</option><option>小红书封面</option>
+                    </select>
+                  </div>
                 </div>
-                <button class="px-btn-ghost mini" type="button" @click="loadPrompts">
-                  <RefreshCcw :size="14" aria-hidden="true" />
-                  模板
+
+                <div v-if="activeToolId === 'video'" class="ws-field-grid">
+                  <div class="ws-field">
+                    <label class="ws-flabel">时长</label>
+                    <select v-model="toolForm.duration" class="ws-select"><option>4 秒</option><option>6 秒</option><option>8 秒</option></select>
+                  </div>
+                  <div class="ws-field">
+                    <label class="ws-flabel">运镜</label>
+                    <select v-model="toolForm.camera" class="ws-select"><option>缓慢推进</option><option>环绕展示</option><option>轻微摇移</option><option>静态质感</option></select>
+                  </div>
+                </div>
+
+                <div class="ws-field">
+                  <label class="ws-flabel">行业场景</label>
+                  <div class="ws-chips">
+                    <button v-for="ind in industries" :key="ind" type="button" :class="{ active: toolForm.industry === ind }" @click="toolForm.industry = ind">{{ ind }}</button>
+                  </div>
+                </div>
+
+                <div class="ws-field">
+                  <label class="ws-flabel">负向提示词</label>
+                  <input v-model="toolForm.negative_prompt" class="ws-input" placeholder="不要文字、水印、畸形手指、低清噪点" />
+                </div>
+
+                <div class="ws-field">
+                  <label class="ws-flabel">模型</label>
+                  <div class="ws-models">
+                    <button v-for="model in quickModels" :key="model.id" type="button" class="ws-model" :class="{ active: selectedModelId === model.id }" @click="selectModel(model)">
+                      <span class="ws-model__info">
+                        <strong>{{ model.name }}</strong>
+                        <small>{{ model.vendor }} · {{ capabilityLabel(model.capability) }}</small>
+                      </span>
+                      <span class="ws-model__credit">{{ model.credit_label || '按量计费' }}</span>
+                    </button>
+                    <p v-if="!quickModels.length" class="ws-muted">模型加载中…</p>
+                  </div>
+                </div>
+
+                <div class="ws-field">
+                  <label class="ws-flabel">清晰度</label>
+                  <div class="ws-segrow">
+                    <button v-for="item in qualityOptions" :key="item" type="button" :class="{ active: quality === item }" @click="quality = item">{{ item }}</button>
+                  </div>
+                </div>
+
+                <div class="ws-field">
+                  <label class="ws-flabel">画幅比例</label>
+                  <div class="ws-segrow">
+                    <button v-for="item in aspectOptions" :key="item.value" type="button" :class="{ active: aspect === item.value }" @click="aspect = item.value">{{ item.label }}</button>
+                  </div>
+                </div>
+
+                <div class="ws-field">
+                  <label class="ws-flabel">生成数量</label>
+                  <div class="ws-segrow">
+                    <button v-for="n in countOptions" :key="n" type="button" :class="{ active: toolForm.generate_count === n }" @click="toolForm.generate_count = n">{{ n }}</button>
+                  </div>
+                </div>
+
+                <div class="ws-field">
+                  <label class="ws-flabel">风格</label>
+                  <select v-model="toolForm.style" class="ws-select">
+                    <option>商业摄影</option><option>真实人像</option><option>国货品牌</option><option>家居空间</option><option>低饱和高级</option>
+                  </select>
+                </div>
+
+                <div class="ws-field">
+                  <button type="button" class="ws-adv-toggle" @click="showAdvanced = !showAdvanced">
+                    <Sliders :size="14" aria-hidden="true" />
+                    高级参数
+                    <ChevronRight :size="14" class="ws-adv-caret" :class="{ open: showAdvanced }" aria-hidden="true" />
+                  </button>
+                  <div v-if="showAdvanced" class="ws-adv">
+                    <div class="ws-slider">
+                      <div class="ws-slider__top"><span>质量强度</span><strong>{{ advStrength }}</strong></div>
+                      <input type="range" min="20" max="100" v-model.number="advStrength" />
+                    </div>
+                    <div class="ws-slider">
+                      <div class="ws-slider__top"><span>推理步数</span><strong>{{ advSteps }}</strong></div>
+                      <input type="range" min="10" max="50" v-model.number="advSteps" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ws-controls__foot">
+                <div class="ws-foot-row"><span>预计消耗</span><strong>{{ estimatedCostLabel }}</strong></div>
+                <button class="ws-generate" type="button" :disabled="creatingTask" @click="submitTool">
+                  <Loader2 v-if="creatingTask" class="spin" :size="17" aria-hidden="true" />
+                  <Sparkles v-else :size="17" aria-hidden="true" />
+                  {{ creatingTask ? '任务创建中…' : submitLabel }}
+                </button>
+              </div>
+            </div>
+
+            <!-- 右：结果区 + 最近任务 -->
+            <div class="ws-panel ws-results">
+              <div class="ws-results__top">
+                <div class="ws-results__title">
+                  <span>结果预览</span>
+                  <strong v-if="lastTaskAssets.length">· {{ lastTaskAssets.length }} 张</strong>
+                </div>
+                <button class="ws-icon" type="button" :disabled="!lastTask" aria-label="刷新结果" title="刷新" @click="refreshStudioData">
+                  <RefreshCcw :size="16" aria-hidden="true" />
                 </button>
               </div>
 
-              <div class="control-group">
-                <span>模型</span>
-                <div class="model-picker">
-                  <button
-                    v-for="model in quickModels"
-                    :key="model.id"
-                    type="button"
-                    :class="{ active: selectedModelId === model.id }"
-                    @click="selectModel(model)"
-                  >
-                    <Cpu :size="14" aria-hidden="true" />
-                    {{ model.name }}
-                  </button>
+              <div class="ws-results__body">
+                <div v-if="creatingTask" class="ws-state">
+                  <div class="ws-state__icon is-active"><Loader2 :size="30" class="spin" aria-hidden="true" /></div>
+                  <strong>AI 正在创作中…</strong>
+                  <span>通常需要 10-30 秒，请稍等</span>
+                  <div class="ws-progress"><span :style="{ width: taskProgressWidth }"></span></div>
+                </div>
+                <div v-else-if="lastTaskAssets.length" class="ws-grid">
+                  <article v-for="asset in lastTaskAssets" :key="asset.url || asset.index" class="ws-result">
+                    <img :src="asset.url" :alt="`结果 ${asset.index || 1}`" />
+                    <div class="ws-result__hover">
+                      <button class="ws-rbtn" type="button" aria-label="查看图片" title="查看" @click="openAsset(asset.url)"><Eye :size="16" aria-hidden="true" /></button>
+                      <button class="ws-rbtn" type="button" aria-label="下载图片" title="下载" @click="openAsset(asset.url)"><Download :size="16" aria-hidden="true" /></button>
+                      <button class="ws-rbtn" type="button" aria-label="收藏作品" title="收藏" @click="favoriteTask(lastTask)"><Heart :size="16" aria-hidden="true" /></button>
+                      <button class="ws-rbtn" type="button" aria-label="复用参数" title="复用" @click="reuseTask(lastTask)"><Repeat2 :size="16" aria-hidden="true" /></button>
+                    </div>
+                    <span class="ws-result__idx">#{{ asset.index || 1 }}</span>
+                  </article>
+                </div>
+                <div v-else class="ws-state">
+                  <div class="ws-state__icon"><ImageIcon :size="30" aria-hidden="true" /></div>
+                  <strong>等待开始创作</strong>
+                  <span>在左侧输入提示词，选择模型和参数，点击「开始生成」。</span>
                 </div>
               </div>
 
-              <div class="control-group">
-                <span>清晰度</span>
-                <div class="segmented-control">
-                  <button v-for="item in qualityOptions" :key="item" :class="{ active: quality === item }" type="button" @click="quality = item">{{ item }}</button>
+              <div v-if="lastTaskAssets.length && !creatingTask" class="ws-actions">
+                <button class="px-btn-ghost" type="button" @click="submitTool"><RefreshCcw :size="15" aria-hidden="true" />重新生成</button>
+                <button class="px-btn" type="button" @click="openAsset(lastTaskAssets[0]?.url)"><Download :size="15" aria-hidden="true" />下载</button>
+                <button class="px-btn-ghost ws-actions__end" type="button" @click="jumpToTool('upscale')"><Maximize2 :size="15" aria-hidden="true" />高清放大</button>
+              </div>
+
+              <div class="ws-recent">
+                <div class="ws-recent__head">
+                  <span>最近任务</span>
+                  <NuxtLink to="/works">查看全部</NuxtLink>
+                </div>
+                <div class="ws-recent__list">
+                  <article v-for="task in tasks.slice(0, 5)" :key="task.id" class="ws-task">
+                    <span class="ws-dot" :class="taskDotClass(task.status)"></span>
+                    <span class="ws-task__name">#{{ task.id }} {{ capabilityLabel(task.task_type) }}</span>
+                    <span class="ws-task__meta">{{ taskStatusLabel(task.status) }}</span>
+                  </article>
+                  <p v-if="!tasks.length" class="ws-muted">创建一次生成后，任务会出现在这里。</p>
                 </div>
               </div>
-
-              <div class="control-group">
-                <span>画幅</span>
-                <div class="segmented-control">
-                  <button v-for="item in aspectOptions" :key="item.value" :class="{ active: aspect === item.value }" type="button" @click="aspect = item.value">{{ item.label }}</button>
-                </div>
-              </div>
-
-              <div class="field-grid">
-                <label class="studio-label">
-                  <span>数量</span>
-                  <input v-model.number="toolForm.generate_count" class="studio-input" min="1" max="4" type="number" />
-                </label>
-                <label class="studio-label">
-                  <span>风格</span>
-                  <select v-model="toolForm.style" class="studio-select">
-                    <option>商业摄影</option>
-                    <option>真实人像</option>
-                    <option>国货品牌</option>
-                    <option>家居空间</option>
-                    <option>低饱和高级</option>
-                  </select>
-                </label>
-              </div>
-
-              <div class="cost-summary">
-                <span>预计消耗</span>
-                <strong>{{ estimatedCostLabel }}</strong>
-              </div>
-
-              <button class="generate-button" type="button" :disabled="creatingTask" @click="submitTool">
-                <Loader2 v-if="creatingTask" class="spin" :size="17" aria-hidden="true" />
-                <Sparkles v-else :size="17" aria-hidden="true" />
-                {{ creatingTask ? '任务创建中' : submitLabel }}
-              </button>
-            </section>
-
-            <section class="studio-panel preview-panel">
-              <div class="studio-panel__head">
-                <div>
-                  <p class="px-eyebrow">PREVIEW</p>
-                  <h2>结果预览</h2>
-                </div>
-                <button class="px-btn-ghost mini" type="button" :disabled="!lastTask" @click="refreshStudioData">刷新</button>
-              </div>
-
-              <div v-if="lastTaskAssets.length" class="result-grid">
-                <article v-for="asset in lastTaskAssets" :key="asset.url || asset.index" class="result-card">
-                  <img :src="asset.url" :alt="`结果 ${asset.index || 1}`" />
-                  <div class="result-card__actions">
-                    <button class="icon-btn" type="button" aria-label="查看图片" title="查看" @click="openAsset(asset.url)">
-                      <Eye :size="14" aria-hidden="true" />
-                    </button>
-                    <button class="icon-btn" type="button" aria-label="下载图片" title="下载" @click="openAsset(asset.url)">
-                      <Download :size="14" aria-hidden="true" />
-                    </button>
-                    <button class="icon-btn" type="button" aria-label="收藏作品" title="收藏" @click="favoriteTask(lastTask)">
-                      <Heart :size="14" aria-hidden="true" />
-                    </button>
-                    <button class="icon-btn" type="button" aria-label="复用参数" title="复用" @click="reuseTask(lastTask)">
-                      <Repeat2 :size="14" aria-hidden="true" />
-                    </button>
-                  </div>
-                </article>
-              </div>
-              <div v-else class="preview-empty">
-                <ImageIcon :size="42" aria-hidden="true" />
-                <strong>生成后在这里看结果</strong>
-                <span>支持预览、收藏、下载和复用参数。</span>
-              </div>
-
-              <div class="task-progress">
-                <div class="task-progress__bar"><span :style="{ width: taskProgressWidth }"></span></div>
-                <p>{{ taskProgressText }}</p>
-              </div>
-            </section>
+            </div>
           </section>
         </template>
       </main>
-
-      <aside class="studio-context">
-        <section class="context-card">
-          <div class="context-card__head">
-            <Sparkles :size="16" aria-hidden="true" />
-            <strong>推荐提示词</strong>
-          </div>
-          <button v-for="prompt in visiblePrompts.slice(0, 4)" :key="prompt.id" class="context-prompt" type="button" @click="applyPrompt(prompt)">
-            <span>{{ prompt.category }}</span>
-            <strong>{{ prompt.title }}</strong>
-          </button>
-          <button v-if="visiblePrompts.length === 0" class="context-prompt empty" type="button" @click="loadPrompts">加载提示词</button>
-        </section>
-
-        <section class="context-card">
-          <div class="context-card__head">
-            <ListChecks :size="16" aria-hidden="true" />
-            <strong>最近任务</strong>
-          </div>
-          <article v-for="task in tasks.slice(0, 4)" :key="task.id" class="mini-task">
-            <span>#{{ task.id }} {{ capabilityLabel(task.task_type) }}</span>
-            <strong>{{ taskStatusLabel(task.status) }}</strong>
-          </article>
-          <p v-if="tasks.length === 0" class="context-muted">暂无任务。</p>
-        </section>
-      </aside>
     </section>
   </PixelShell>
 </template>
@@ -382,6 +361,7 @@
 <script setup lang="ts">
 import {
   ArrowUpRight,
+  ChevronRight,
   Copy,
   Cpu,
   CreditCard,
@@ -390,11 +370,12 @@ import {
   Heart,
   ImageIcon,
   Images,
-  ListChecks,
   Loader2,
+  Maximize2,
   RefreshCcw,
   Repeat2,
   Search,
+  Sliders,
   Sparkles,
   UploadCloud,
   WalletCards
@@ -458,18 +439,25 @@ const quality = ref('1K')
 const aspect = ref('1:1')
 const uploadStatus = ref('支持 JPG、PNG、WebP，上传后自动用于当前任务。')
 const creatingTask = ref(false)
+const showAdvanced = ref(false)
+const advStrength = ref(80)
+const advSteps = ref(30)
 
 const toolForm = reactive({
   prompt: '中国电商商品主图，真实棚拍质感，柔和侧光，主体清晰，背景干净，适合手机端首屏展示。',
   negative_prompt: '不要文字、水印、商标、畸形手指、低清噪点',
   generate_count: 1,
   input_asset_url: '',
+  industry: '不限',
   category: '服饰鞋包',
   deliverable: '淘宝主图',
   style: '商业摄影',
   duration: '4 秒',
   camera: '缓慢推进'
 })
+
+const industries = ['不限', '电商品牌', '服饰美妆', '影楼修图', '家装软装', '广告营销', '房旅空间']
+const countOptions = [1, 2, 4, 8]
 
 const qualityOptions = ['1K', '2K', '4K']
 const aspectOptions = [
@@ -715,6 +703,7 @@ function buildPrompt() {
   const extras = []
   if (activeToolId.value === 'ecommerce') extras.push(`商品类目：${toolForm.category}`, `输出类型：${toolForm.deliverable}`)
   if (activeToolId.value === 'video') extras.push(`时长：${toolForm.duration}`, `运镜：${toolForm.camera}`)
+  if (toolForm.industry && toolForm.industry !== '不限') extras.push(`行业场景：${toolForm.industry}`)
   extras.push(`风格：${toolForm.style}`)
   if (toolForm.negative_prompt) extras.push(`负向约束：${toolForm.negative_prompt}`)
   return [toolForm.prompt, ...extras].join('。')
@@ -799,6 +788,12 @@ function capabilityLabel(value: string) {
   return labels[value] || value || '任务'
 }
 
+function taskDotClass(value: string) {
+  if (value === 'succeeded') return 'is-done'
+  if (value === 'failed' || value === 'canceled') return 'is-failed'
+  return 'is-running'
+}
+
 function taskStatusLabel(value: string) {
   const labels: Record<string, string> = {
     queued: '排队中',
@@ -830,8 +825,9 @@ function taskStatusLabel(value: string) {
 .studio-head h1 {
   margin: 0;
   color: var(--ds-heading);
-  font-size: clamp(30px, 3vw, 48px);
-  line-height: 1.05;
+  font-size: clamp(23px, 2.1vw, 30px);
+  line-height: 1.1;
+  letter-spacing: -.01em;
 }
 
 .studio-head p:not(.px-eyebrow) {
@@ -874,10 +870,8 @@ function taskStatusLabel(value: string) {
 }
 
 .studio-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(248px, 286px);
-  gap: 18px;
-  align-items: start;
+  display: block;
+  min-width: 0;
 }
 
 .studio-context,
@@ -1560,5 +1554,394 @@ function taskStatusLabel(value: string) {
   .preview-panel {
     grid-area: auto;
   }
+}
+
+/* ===== 工作台 generate 视图（Figma 2 栏）===== */
+.ws-studio {
+  display: grid;
+  grid-template-columns: minmax(300px, 340px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+  min-height: clamp(600px, calc(100vh - 220px), 940px);
+  min-width: 0;
+}
+
+.ws-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-card);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 98%, transparent), color-mix(in srgb, var(--ds-surface) 92%, transparent));
+  box-shadow: var(--ds-shadow);
+  overflow: hidden;
+}
+
+.ws-controls__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 18px;
+}
+
+.ws-field { display: grid; gap: 8px; }
+
+.ws-flabel {
+  color: var(--ds-muted);
+  font-size: 11px;
+  font-weight: 820;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.ws-flabel-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ws-charcount {
+  justify-self: end;
+  color: var(--ds-subtle);
+  font-size: 11px;
+}
+
+.ws-textarea,
+.ws-input,
+.ws-select {
+  width: 100%;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-bg-soft);
+  color: var(--ds-text);
+  outline: 0;
+  font: inherit;
+  font-weight: 600;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.ws-input,
+.ws-select { min-height: 40px; padding: 0 12px; }
+
+.ws-textarea {
+  min-height: 132px;
+  padding: 12px 13px;
+  line-height: 1.7;
+  resize: vertical;
+}
+
+.ws-textarea:focus,
+.ws-input:focus,
+.ws-select:focus {
+  border-color: color-mix(in srgb, var(--ds-accent) 46%, var(--ds-border));
+  background: var(--ds-surface);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-accent) 10%, transparent);
+}
+
+.ws-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ws-upload {
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  min-height: 104px;
+  border: 1px dashed var(--ds-border-strong);
+  border-radius: var(--ds-radius-card);
+  padding: 16px;
+  background: var(--ds-bg-soft);
+  color: var(--ds-muted);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
+}
+.ws-upload input { display: none; }
+.ws-upload strong { color: var(--ds-heading); font-size: 13px; }
+.ws-upload span { font-size: 11px; line-height: 1.4; }
+.ws-upload:hover { border-color: color-mix(in srgb, var(--ds-accent) 40%, var(--ds-border)); color: var(--ds-heading); }
+.ws-upload.active { border-style: solid; color: var(--ds-accent); background: var(--ds-accent-soft); }
+
+.ws-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ws-chips button {
+  min-height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ds-surface-2);
+  color: var(--ds-muted);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+}
+.ws-chips button:hover { color: var(--ds-heading); transform: translateY(-1px); }
+.ws-chips button.active { background: var(--ds-accent); color: #fff; }
+
+.ws-models { display: grid; gap: 8px; }
+.ws-model {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  padding: 10px 12px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-surface);
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+.ws-model:hover { transform: translateY(-1px); border-color: var(--ds-border-strong); }
+.ws-model.active { border-color: color-mix(in srgb, var(--ds-accent) 55%, var(--ds-border)); background: var(--ds-accent-soft); }
+.ws-model__info { display: grid; gap: 2px; min-width: 0; }
+.ws-model__info strong { color: var(--ds-heading); font-size: 13px; }
+.ws-model.active .ws-model__info strong { color: var(--ds-accent-strong); }
+.ws-model__info small { color: var(--ds-muted); font-size: 11px; }
+.ws-model__credit {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ds-muted);
+  background: var(--ds-surface-2);
+  border-radius: 999px;
+  padding: 3px 9px;
+}
+
+.ws-segrow { display: flex; gap: 8px; flex-wrap: wrap; }
+.ws-segrow button {
+  flex: 1;
+  min-width: 48px;
+  min-height: 38px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-surface);
+  color: var(--ds-muted);
+  font-size: 13px;
+  font-weight: 720;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease, transform 160ms ease;
+}
+.ws-segrow button:hover { color: var(--ds-heading); transform: translateY(-1px); }
+.ws-segrow button.active {
+  border-color: color-mix(in srgb, var(--ds-accent) 55%, var(--ds-border));
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent-strong);
+}
+
+.ws-adv-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--ds-muted);
+  font-size: 12px;
+  font-weight: 720;
+  cursor: pointer;
+  padding: 2px 0;
+}
+.ws-adv-toggle:hover { color: var(--ds-heading); }
+.ws-adv-caret { transition: transform 200ms ease; }
+.ws-adv-caret.open { transform: rotate(90deg); }
+.ws-adv { display: grid; gap: 12px; margin-top: 10px; }
+.ws-slider { display: grid; gap: 6px; }
+.ws-slider__top { display: flex; justify-content: space-between; font-size: 12px; color: var(--ds-muted); }
+.ws-slider__top strong { color: var(--ds-heading); }
+.ws-slider input[type='range'] { width: 100%; accent-color: var(--ds-accent); }
+
+.ws-muted { color: var(--ds-muted); font-size: 12px; }
+
+.ws-controls__foot {
+  border-top: 1px solid var(--ds-border);
+  background: color-mix(in srgb, var(--ds-surface) 92%, transparent);
+  padding: 14px 16px;
+  display: grid;
+  gap: 10px;
+}
+.ws-foot-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.ws-foot-row span { color: var(--ds-muted); }
+.ws-foot-row strong { color: var(--ds-accent-strong); font-size: 15px; }
+.ws-generate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  border: 0;
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 820;
+  cursor: pointer;
+  transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+.ws-generate:hover:not(:disabled) {
+  background: var(--ds-accent-strong);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--ds-accent) 40%, transparent);
+}
+.ws-generate:active:not(:disabled) { transform: translateY(0); }
+.ws-generate:disabled { opacity: .55; cursor: not-allowed; }
+
+.ws-results__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--ds-border);
+}
+.ws-results__title { display: flex; align-items: baseline; gap: 6px; color: var(--ds-muted); font-size: 13px; }
+.ws-results__title strong { color: var(--ds-heading); font-weight: 760; }
+.ws-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--ds-border);
+  border-radius: 9px;
+  background: var(--ds-surface);
+  color: var(--ds-muted);
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+.ws-icon:hover:not(:disabled) { background: var(--ds-surface-2); color: var(--ds-heading); }
+.ws-icon:disabled { opacity: .5; cursor: not-allowed; }
+
+.ws-results__body {
+  flex: 1;
+  min-height: 320px;
+  padding: 18px;
+  overflow-y: auto;
+}
+
+.ws-state {
+  height: 100%;
+  min-height: 300px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.ws-state__icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: var(--ds-surface-2);
+  color: var(--ds-muted);
+}
+.ws-state__icon.is-active { background: var(--ds-accent-soft); color: var(--ds-accent); }
+.ws-state strong { color: var(--ds-heading); font-size: 15px; }
+.ws-state span { color: var(--ds-muted); font-size: 13px; max-width: 280px; line-height: 1.6; }
+.ws-progress {
+  width: 200px;
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: var(--ds-surface-2);
+  overflow: hidden;
+}
+.ws-progress span { display: block; height: 100%; border-radius: 999px; background: var(--ds-accent); transition: width 400ms ease; }
+
+.ws-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.ws-result {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-card);
+  overflow: hidden;
+  background: var(--ds-surface-2);
+}
+.ws-result img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ws-result__hover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(0, 0, 0, .42);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+.ws-result:hover .ws-result__hover { opacity: 1; }
+.ws-rbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .2);
+  color: #fff;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+.ws-rbtn:hover { background: rgba(255, 255, 255, .32); }
+.ws-result__idx {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, .85);
+  background: rgba(0, 0, 0, .42);
+  padding: 2px 8px;
+  border-radius: 999px;
+  backdrop-filter: blur(4px);
+}
+
+.ws-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px 16px;
+  flex-wrap: wrap;
+}
+.ws-actions__end { margin-left: auto; }
+
+.ws-recent { border-top: 1px solid var(--ds-border); }
+.ws-recent__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px 6px;
+}
+.ws-recent__head span { color: var(--ds-muted); font-size: 11px; font-weight: 820; letter-spacing: .08em; text-transform: uppercase; }
+.ws-recent__head a { color: var(--ds-accent); font-size: 12px; font-weight: 720; text-decoration: none; }
+.ws-recent__head a:hover { text-decoration: underline; }
+.ws-recent__list { padding: 0 18px 16px; display: grid; }
+.ws-task {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--ds-border);
+}
+.ws-task:last-child { border-bottom: 0; }
+.ws-dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 999px; background: var(--ds-muted); }
+.ws-dot.is-done { background: #16A34A; }
+.ws-dot.is-running { background: var(--ds-accent); animation: ws-pulse 1.6s ease-in-out infinite; }
+.ws-dot.is-failed { background: #DC2626; }
+.ws-task__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ds-text); font-size: 13px; }
+.ws-task__meta { flex: 0 0 auto; color: var(--ds-muted); font-size: 12px; }
+@keyframes ws-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+
+@media (max-width: 1080px) {
+  .ws-studio { grid-template-columns: 1fr; min-height: 0; }
 }
 </style>

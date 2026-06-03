@@ -7,176 +7,152 @@
     title="像素工坊"
     variant="agent"
   >
-    <section class="px-page-head agent-head">
-      <div>
-        <p class="px-eyebrow">AGENT STUDIO</p>
-        <h1>代理工作台</h1>
-        <p>客户、邀请、收益和渠道设置集中在一个视图里，日常运营不用跳来跳去。</p>
+    <div class="ag">
+      <div class="ag-head">
+        <div>
+          <h1>业务概览</h1>
+          <p>查看代理业务的整体运营情况</p>
+        </div>
+        <button class="ag-cta" type="button" :disabled="saving" @click="save">{{ saving ? '同步中…' : '同步设置' }}</button>
       </div>
-      <div class="px-actions">
-        <NuxtLink class="px-btn-ghost" to="/agent/invites">邀请链接</NuxtLink>
-        <NuxtLink class="px-btn-ghost" to="/agent/assets">推广素材</NuxtLink>
-        <button class="px-btn" :disabled="saving" @click="save">{{ saving ? '同步中' : '同步设置' }}</button>
+
+      <!-- Stats -->
+      <div class="ag-stats">
+        <div v-for="s in stats" :key="s.label" class="ag-stat">
+          <div class="ag-stat__top"><span>{{ s.label }}</span><component :is="s.icon" :size="16" :style="{ color: s.color }" aria-hidden="true" /></div>
+          <div class="ag-stat__value">{{ s.value }}</div>
+          <div class="ag-stat__chg" :class="s.up === true ? 'up' : s.up === false ? 'down' : ''">
+            <component v-if="s.up === true" :is="ArrowUpRight" :size="13" aria-hidden="true" />
+            <component v-else-if="s.up === false" :is="ArrowDownRight" :size="13" aria-hidden="true" />
+            {{ s.change }}
+          </div>
+        </div>
       </div>
-    </section>
 
-    <section class="agent-stat-row">
-      <article v-for="item in agentStats" :key="item.label">
-        <span>{{ item.label }}</span>
-        <strong>{{ item.value }}</strong>
-        <small>{{ item.note }}</small>
-      </article>
-    </section>
-
-    <section class="agent-dashboard-grid">
-      <main class="agent-left-stack">
-        <article class="agent-chart-card">
-          <header>
-            <div>
-              <strong>渠道增长</strong>
-              <span>近 7 日客户充值与佣金趋势</span>
-            </div>
-            <NuxtLink to="/agent/industry-data">行业数据</NuxtLink>
-          </header>
-          <div class="agent-bars">
-            <i
-              v-for="(bar, index) in agentBars"
-              :key="`${bar.height}-${index}`"
-              :style="{ height: `${bar.height}px` }"
-            >
-              <span>{{ index + 1 }}</span>
-            </i>
+      <!-- Charts row -->
+      <div class="ag-charts">
+        <div class="ag-card ag-chart">
+          <div class="ag-card__head">
+            <div><strong>收益趋势</strong><span>近 6 个月每月佣金收益</span></div>
+            <NuxtLink to="/agent/earnings" class="ag-link">查看详情<ChevronRight :size="13" aria-hidden="true" /></NuxtLink>
           </div>
-        </article>
+          <svg class="ag-area" viewBox="0 0 320 140" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="agGold" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--ds-accent)" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="var(--ds-accent)" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path :d="areaPath" fill="url(#agGold)" />
+            <path :d="linePath" fill="none" stroke="var(--ds-accent)" stroke-width="2" />
+            <circle v-for="(pt, i) in chartPoints" :key="i" :cx="pt.x" :cy="pt.y" r="2.5" fill="var(--ds-accent)" />
+          </svg>
+          <div class="ag-area__labels"><span v-for="d in earningsData" :key="d.month">{{ d.month }}</span></div>
+        </div>
 
-        <article class="agent-customer-card">
-          <div class="agent-section-head">
-            <div>
-              <h2>最近客户</h2>
-              <p>优先看充值和任务活跃度。</p>
-            </div>
-            <NuxtLink to="/agent/customers">全部客户</NuxtLink>
-          </div>
-          <div class="agent-customer-table">
-            <div class="agent-customer-head">
-              <span>客户</span>
-              <span>充值</span>
-              <span>任务</span>
-            </div>
-            <div v-for="customer in customers.slice(0, 4)" :key="customer.id" class="agent-customer-row">
-              <strong>{{ customer.nickname }}</strong>
-              <span>¥{{ customer.recharge_amount }}</span>
-              <span>{{ customer.task_count }}</span>
+        <div class="ag-card">
+          <strong class="ag-block-title">推广绩效</strong>
+          <div class="ag-metrics">
+            <div v-for="m in metrics" :key="m.label">
+              <div class="ag-metric__top"><span>{{ m.label }}</span><strong>{{ m.value }}%</strong></div>
+              <div class="ag-metric__bar"><span :style="{ width: m.value + '%', background: m.color }" /></div>
             </div>
           </div>
-          <p v-if="customers.length === 0" class="agent-empty">暂无名下客户。</p>
-        </article>
-      </main>
+        </div>
+      </div>
 
-      <aside class="agent-right-stack">
-        <article class="agent-white-card">
-          <h2>渠道站点</h2>
-          <strong>{{ form.brand_name }}</strong>
-          <p>{{ domainLabel }}</p>
-          <div class="agent-status-line">
-            <span>品牌</span>
-            <b>已配置</b>
-          </div>
-          <div class="agent-status-line">
-            <span>零售价</span>
-            <b>{{ Math.round((form.retail_markup_rate || 0) * 100) }}%</b>
-          </div>
-          <button :disabled="saving" @click="save">{{ saving ? '同步中' : '保存站点' }}</button>
-        </article>
+      <!-- Recent clients -->
+      <div class="ag-card ag-table-card">
+        <div class="ag-card__head pad">
+          <strong>最新客户</strong>
+          <NuxtLink to="/agent/customers" class="ag-link">查看全部<ChevronRight :size="13" aria-hidden="true" /></NuxtLink>
+        </div>
+        <table class="ag-table">
+          <thead>
+            <tr><th>客户名称</th><th class="r">充值</th><th class="r">任务量</th><th class="c">状态</th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="c in recentClients" :key="c.id">
+              <td>
+                <div class="ag-client"><span class="ag-avatar">{{ (c.nickname || '客')[0] }}</span><strong>{{ c.nickname || '未命名客户' }}</strong></div>
+              </td>
+              <td class="r ag-gold">¥{{ formatNum(c.recharge_amount) }}</td>
+              <td class="r ag-muted">{{ c.task_count || 0 }}</td>
+              <td class="c"><span class="ag-badge" :class="c.active === false ? 'off' : 'ok'">{{ c.active === false ? '待激活' : '活跃' }}</span></td>
+            </tr>
+            <tr v-if="recentClients.length === 0"><td colspan="4" class="ag-empty">暂无名下客户。</td></tr>
+          </tbody>
+        </table>
+      </div>
 
-        <article class="agent-todo-card">
-          <h2>权限边界</h2>
-          <div class="todo-row">
-            <span>自定义域名</span>
-            <strong>{{ policy.custom_domain_enabled ? '允许' : '关闭' }}</strong>
-          </div>
-          <div class="todo-row">
-            <span>隐藏主品牌</span>
-            <strong>{{ policy.whitelabel_enabled ? '允许' : '关闭' }}</strong>
-          </div>
-          <div class="todo-row">
-            <span>查看客户图片</span>
-            <strong>{{ policy.allow_agent_view_customer_images ? '允许' : '关闭' }}</strong>
-          </div>
-        </article>
-
-        <article class="agent-income-card">
-          <h2>收益概览</h2>
-          <div>
-            <span>本月佣金</span>
-            <strong>¥{{ profile.commission_month || 38760 }}</strong>
-          </div>
-          <div>
-            <span>零售加价</span>
-            <strong>{{ Math.round((form.retail_markup_rate || 0) * 100) }}%</strong>
-          </div>
-          <div class="light">
-            <span>月代理费</span>
-            <strong>{{ profile.monthly_agency_fee || 0 }}</strong>
-          </div>
-          <p>改价、客户图和导出权限由总后台控制。</p>
-        </article>
-      </aside>
-    </section>
-
+      <!-- Quick actions -->
+      <div class="ag-quick">
+        <NuxtLink v-for="a in quickActions" :key="a.label" :to="a.to">{{ a.label }}</NuxtLink>
+      </div>
+    </div>
   </PixelShell>
 </template>
 
 <script setup lang="ts">
+import { TrendingUp, Users, Wallet, Link2, ArrowUpRight, ArrowDownRight, ChevronRight } from 'lucide-vue-next'
 import { agentNavItems, agentShellNote } from '../../utils/pixelNav'
 
-definePageMeta({
-  middleware: ['auth']
-})
+definePageMeta({ middleware: ['auth'] })
 
 const { apiFetch } = useApiClient()
 const { notifySuccess, notifyWarning } = useAppFeedback()
-
 const siteLogo = '/brand/pixel-workshop-logo.svg'
+
 const profile = ref<any>({})
 const policy = ref<any>({})
 const customers = ref<any[]>([])
-const domains = ref<any[]>([])
-const statusText = ref('代理商可配置品牌、域名和零售价格，敏感能力会受到总后台策略控制。')
 const saving = ref(false)
+const form = reactive({ brand_name: '', subdomain: '', custom_domain: '', whitelabel_enabled: false, retail_markup_rate: 0 })
 
-const form = reactive({
-  brand_name: '',
-  subdomain: '',
-  custom_domain: '',
-  whitelabel_enabled: false,
-  retail_markup_rate: 0
-})
-const domainForm = reactive({
-  domain: '',
-  type: 'custom'
-})
-
-const domainLabel = computed(() =>
-  form.custom_domain || `${form.subdomain || 'agent'}.brand-domain.cn`
-)
-
-const agentStats = computed(() => [
-  { label: '本月佣金', value: `¥${profile.value.commission_month || 38760}`, note: '待结算 ¥12,430' },
-  { label: '客户数', value: customers.value.length || 2814, note: '新增 184' },
-  { label: '客户充值', value: `¥${profile.value.customer_recharge || 215900}`, note: '一级返佣 18%' },
-  { label: '生成图量', value: profile.value.image_count || '128k', note: `客户图权限：${policy.value.allow_agent_view_customer_images ? '开启' : '关闭'}` }
-])
-
-const agentBars = [
-  { height: 112 },
-  { height: 168 },
-  { height: 136 },
-  { height: 236 },
-  { height: 194 },
-  { height: 218 },
-  { height: 176 }
+const earningsData = [
+  { month: '1月', earnings: 1200 }, { month: '2月', earnings: 2100 }, { month: '3月', earnings: 1800 },
+  { month: '4月', earnings: 3200 }, { month: '5月', earnings: 4100 }, { month: '6月', earnings: 8420 }
 ]
+const metrics = [
+  { label: '邀请点击率', value: 68, color: 'var(--ds-accent)' },
+  { label: '注册转化率', value: 42, color: '#2563EB' },
+  { label: '付费转化率', value: 31, color: '#16A34A' },
+  { label: '30 日留存率', value: 85, color: '#7C3AED' }
+]
+const quickActions = [
+  { label: '复制邀请链接', to: '/agent/invites' },
+  { label: '查看收益明细', to: '/agent/earnings' },
+  { label: '发起结算申请', to: '/agent/settlements' },
+  { label: '下载推广素材', to: '/agent/assets' }
+]
+
+const stats = computed(() => [
+  { label: '本月收益', value: `¥${formatNum(profile.value.commission_month || 8420)}`, change: '+18%', up: true, color: 'var(--ds-accent)', icon: TrendingUp },
+  { label: '客户总数', value: String(customers.value.length || 0), change: `${customers.value.length ? '名下客户' : '暂无客户'}`, up: null, color: '#2563EB', icon: Users },
+  { label: '待结算', value: `¥${formatNum(profile.value.pending_settlement || 2840)}`, change: '本周结算', up: null, color: '#EA9A2E', icon: Wallet },
+  { label: '客户充值', value: `¥${formatNum(profile.value.customer_recharge || 215900)}`, change: '一级返佣 18%', up: true, color: '#7C3AED', icon: Link2 }
+])
+const recentClients = computed(() => customers.value.slice(0, 5))
+
+const chartPoints = computed(() => {
+  const vals = earningsData.map((d) => d.earnings)
+  const max = Math.max(...vals, 1)
+  const w = 320, h = 140, pad = 8
+  return earningsData.map((d, i) => ({
+    x: pad + (i * (w - pad * 2)) / (earningsData.length - 1),
+    y: h - pad - (d.earnings / max) * (h - pad * 2)
+  }))
+})
+const linePath = computed(() => chartPoints.value.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' '))
+const areaPath = computed(() => {
+  const pts = chartPoints.value
+  if (!pts.length) return ''
+  return `${linePath.value} L${pts[pts.length - 1].x.toFixed(1)} 132 L${pts[0].x.toFixed(1)} 132 Z`
+})
+
+function formatNum(value: number | string) {
+  return (Number(value) || 0).toLocaleString('zh-CN', { maximumFractionDigits: 0 })
+}
 
 onMounted(load)
 
@@ -185,7 +161,6 @@ async function load() {
   profile.value = response.data?.profile || {}
   policy.value = response.data?.policy || {}
   customers.value = response.data?.customers || []
-  domains.value = response.data?.domains || []
   Object.assign(form, {
     brand_name: profile.value.brand_name || '高级视觉代理',
     subdomain: profile.value.subdomain || 'agent',
@@ -195,338 +170,88 @@ async function load() {
   })
 }
 
-async function addDomain() {
-  if (!domainForm.domain.trim()) {
-    notifyWarning('请填写域名')
-    return
-  }
-  await apiFetch('/api/agent/domains', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: domainForm
-  })
-  statusText.value = '域名已提交，请按 TXT 记录完成验证。'
-  notifySuccess('域名已提交')
-  domainForm.domain = ''
-  await load()
-}
-
 async function save() {
-  if (!form.brand_name.trim()) {
-    notifyWarning('请填写品牌名称')
-    return
-  }
-
+  if (!form.brand_name.trim()) { notifyWarning('请填写品牌名称'); return }
   saving.value = true
   try {
-    const response = await apiFetch<any>('/api/agent/profile', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: form
-    })
+    const response = await apiFetch<any>('/api/agent/profile', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: form })
     profile.value = response.data || profile.value
-    statusText.value = '代理设置已保存'
     notifySuccess('代理设置已保存')
     await load()
   } finally {
     saving.value = false
   }
 }
-
 </script>
 
 <style scoped>
-.agent-white-card button,
-.agent-settings-drawer button {
-  min-height: 44px;
-  border: 1px solid var(--ds-primary);
-  border-radius: var(--ds-radius-control);
-  padding: 0 18px;
-  background: var(--ds-primary);
-  color: var(--ds-primary-text);
-  font-weight: 720;
-  cursor: pointer;
-}
+.ag { min-width: 0; }
+.ag-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.ag-head h1 { margin: 0 0 4px; color: var(--ds-heading); font-size: 22px; font-weight: 760; line-height: 1.1; }
+.ag-head p { margin: 0; color: var(--ds-muted); font-size: 13px; }
+.ag-cta { min-height: 40px; padding: 0 18px; border: 0; border-radius: var(--ds-radius-control); background: var(--ds-accent); color: #fff; font-size: 14px; font-weight: 760; cursor: pointer; transition: background 160ms ease, transform 160ms ease; }
+.ag-cta:hover:not(:disabled) { background: var(--ds-accent-strong); transform: translateY(-1px); }
+.ag-cta:disabled { opacity: .6; cursor: not-allowed; }
 
-.agent-head {
-  align-items: center !important;
-}
+.ag-card { border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); padding: 18px; }
+.ag-card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.ag-card__head.pad { margin: 0; padding: 16px 18px; border-bottom: 1px solid var(--ds-border); }
+.ag-card__head strong { color: var(--ds-heading); font-size: 15px; font-weight: 740; }
+.ag-card__head span { display: block; margin-top: 4px; color: var(--ds-muted); font-size: 12px; }
+.ag-link { display: inline-flex; align-items: center; gap: 3px; color: var(--ds-accent); font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.ag-link:hover { text-decoration: underline; }
 
-.agent-stat-row {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-}
+.ag-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+.ag-stat { border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); padding: 18px; }
+.ag-stat__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.ag-stat__top span { color: var(--ds-muted); font-size: 12px; }
+.ag-stat__value { color: var(--ds-heading); font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+.ag-stat__chg { display: inline-flex; align-items: center; gap: 3px; color: var(--ds-muted); font-size: 12px; }
+.ag-stat__chg.up { color: #16A34A; }
+.ag-stat__chg.down { color: #DC2626; }
 
-.agent-stat-row article {
-  min-height: 108px;
-  display: grid;
-  gap: 8px;
-  align-content: center;
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-card);
-  padding: 16px;
-  background: var(--ds-surface);
-}
+.ag-charts { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 18px; }
+.ag-chart { display: grid; grid-template-rows: auto 1fr auto; }
+.ag-area { width: 100%; height: 150px; display: block; }
+.ag-area__labels { display: flex; justify-content: space-between; margin-top: 6px; }
+.ag-area__labels span { color: var(--ds-subtle); font-size: 11px; }
+.ag-block-title { display: block; color: var(--ds-heading); font-size: 15px; font-weight: 740; margin-bottom: 16px; }
+.ag-metrics { display: grid; gap: 16px; }
+.ag-metric__top { display: flex; justify-content: space-between; margin-bottom: 6px; }
+.ag-metric__top span { color: var(--ds-muted); font-size: 13px; }
+.ag-metric__top strong { color: var(--ds-heading); font-size: 13px; font-weight: 700; }
+.ag-metric__bar { height: 6px; border-radius: 999px; background: var(--ds-surface-2); overflow: hidden; }
+.ag-metric__bar span { display: block; height: 100%; border-radius: 999px; }
 
-.agent-stat-row span,
-.agent-customer-row span,
-.todo-row span,
-.agent-income-card span {
-  color: var(--ds-muted);
-  font-size: 13px;
-}
+.ag-table-card { padding: 0; overflow: hidden; }
+.ag-table { width: 100%; border-collapse: collapse; }
+.ag-table thead tr { background: var(--ds-bg-soft); border-bottom: 1px solid var(--ds-border); }
+.ag-table th { padding: 11px 18px; text-align: left; color: var(--ds-muted); font-size: 12px; font-weight: 760; }
+.ag-table th.r, .ag-table td.r { text-align: right; }
+.ag-table th.c, .ag-table td.c { text-align: center; }
+.ag-table td { padding: 12px 18px; font-size: 13px; color: var(--ds-text); border-bottom: 1px solid var(--ds-border); }
+.ag-table tbody tr:last-child td { border-bottom: 0; }
+.ag-table tbody tr:hover { background: var(--ds-bg-soft); }
+.ag-client { display: flex; align-items: center; gap: 10px; }
+.ag-avatar { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 999px; background: var(--ds-accent-soft); color: var(--ds-accent-strong); font-size: 12px; font-weight: 700; }
+.ag-client strong { color: var(--ds-heading); font-weight: 700; }
+.ag-gold { color: var(--ds-accent-strong); font-weight: 700; }
+.ag-muted { color: var(--ds-muted); }
+.ag-badge { display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.ag-badge.ok { background: color-mix(in srgb, #16A34A 15%, transparent); color: #16A34A; }
+.ag-badge.off { background: var(--ds-surface-2); color: var(--ds-muted); }
+.ag-empty { text-align: center; color: var(--ds-muted); padding: 28px; }
 
-.agent-stat-row strong {
-  color: var(--ds-heading);
-  font-family: var(--luxury-display);
-  font-size: clamp(22px, 1.8vw, 30px);
-  line-height: 1;
-  overflow-wrap: anywhere;
+.ag-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.ag-quick a {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 46px; border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-control); background: var(--ds-surface); color: var(--ds-text); font-size: 13px; font-weight: 700; text-decoration: none;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
 }
-
-.agent-stat-row small {
-  color: var(--ds-accent);
-  font-family: var(--luxury-mono);
-  font-size: 11px;
-}
-
-.agent-dashboard-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
-  gap: 14px;
-}
-
-.agent-left-stack,
-.agent-right-stack {
-  display: grid;
-  gap: 14px;
-}
-
-.agent-chart-card,
-.agent-customer-card,
-.agent-todo-card {
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-card);
-  padding: 18px;
-  background: var(--ds-surface);
-}
-
-.agent-chart-card {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  gap: 16px;
-  min-height: 292px;
-}
-
-.agent-chart-card header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.agent-chart-card strong,
-.agent-customer-card h2,
-.agent-white-card h2,
-.agent-todo-card h2,
-.agent-income-card h2 {
-  margin: 0;
-  color: var(--ds-heading);
-  font-size: 17px;
-  font-weight: 740;
-}
-
-.agent-chart-card header span {
-  display: block;
-  margin-top: 6px;
-  color: var(--ds-muted);
-  font-size: 13px;
-}
-
-.agent-chart-card a {
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-control);
-  padding: 8px 10px;
-  background: var(--ds-surface-2);
-  color: var(--ds-heading);
-  font-size: 12px;
-  font-weight: 720;
-  text-decoration: none;
-}
-
-.agent-bars {
-  display: flex;
-  align-items: end;
-  gap: 8px;
-  min-height: 216px;
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-card);
-  padding: 18px 16px 12px;
-  background:
-    linear-gradient(var(--ds-border) 1px, transparent 1px),
-    var(--ds-surface-2);
-  background-size: 100% 44px;
-}
-
-.agent-bars i {
-  position: relative;
-  flex: 1;
-  min-width: 24px;
-  border-radius: 5px 5px 2px 2px;
-  background: linear-gradient(180deg, var(--ds-accent), var(--ds-heading));
-}
-
-.agent-bars i span {
-  position: absolute;
-  left: 50%;
-  bottom: -22px;
-  translate: -50% 0;
-  color: var(--ds-subtle);
-  font-size: 11px;
-}
-
-.agent-customer-card,
-.agent-todo-card,
-.agent-income-card {
-  display: grid;
-  gap: 12px;
-}
-
-.agent-section-head {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 14px;
-}
-
-.agent-section-head p {
-  margin: 5px 0 0;
-  color: var(--ds-muted);
-  font-size: 13px;
-}
-
-.agent-section-head a {
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-control);
-  padding: 8px 10px;
-  color: var(--ds-heading);
-  font-size: 12px;
-  font-weight: 720;
-  text-decoration: none;
-}
-
-.agent-customer-table {
-  display: grid;
-  gap: 6px;
-}
-
-.agent-customer-head,
-.agent-customer-row,
-.todo-row {
-  min-height: 46px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(70px, auto) minmax(70px, auto);
-  align-items: center;
-  gap: 12px;
-  border: 1px solid transparent;
-  border-radius: var(--ds-radius-control);
-  padding: 0 12px;
-  background: var(--ds-surface-2);
-}
-
-.agent-customer-head {
-  min-height: 32px;
-  background: transparent;
-  color: var(--ds-subtle);
-  font-size: 12px;
-  font-weight: 720;
-}
-
-.agent-customer-row > *,
-.todo-row > * {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.agent-empty {
-  margin: 0;
-  color: var(--ds-muted);
-  font-size: 13px;
-}
-
-.agent-white-card,
-.agent-income-card {
-  display: grid;
-  gap: 14px;
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-card);
-  padding: 18px;
-  background: var(--ds-surface);
-  color: var(--ds-text);
-}
-
-.agent-white-card h2,
-.agent-income-card h2,
-.agent-white-card strong {
-  color: var(--ds-heading);
-}
-
-.agent-white-card strong {
-  font-family: var(--luxury-display);
-  font-size: 24px;
-}
-
-.agent-white-card p,
-.agent-income-card p {
-  margin: 0;
-  color: var(--ds-muted);
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.agent-income-card div {
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-control);
-  padding: 12px;
-  background: var(--ds-surface-2);
-}
-
-.agent-status-line {
-  min-height: 42px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-control);
-  padding: 0 12px;
-  background: var(--ds-surface-2);
-}
-
-.agent-status-line b {
-  color: var(--ds-heading);
-  font-size: 13px;
-}
-
-.agent-income-card div.light {
-  background: var(--ds-surface-2);
-}
-
-.agent-income-card div.light strong {
-  color: var(--ds-heading);
-}
-
-.agent-income-card strong {
-  display: block;
-  margin-top: 4px;
-  color: var(--ds-heading);
-  font-family: var(--luxury-mono);
-  font-size: 20px;
-}
+.ag-quick a:hover { border-color: color-mix(in srgb, var(--ds-accent) 40%, var(--ds-border)); background: var(--ds-accent-soft); color: var(--ds-accent-strong); }
 
 @media (max-width: 1100px) {
-  .agent-stat-row,
-  .agent-dashboard-grid {
-    grid-template-columns: 1fr;
-  }
+  .ag-stats, .ag-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ag-charts { grid-template-columns: 1fr; }
 }
 </style>

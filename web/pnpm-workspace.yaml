@@ -1,3 +1,7 @@
+# pnpm 11 构建脚本白名单（pnpm 自身管理的键 allowBuilds，pkg → true/false）。
+# 原生包必须允许其安装期构建脚本；oxide 此前是占位符 "set this to true or false"
+# 导致 pnpm install 以 ERR_PNPM_IGNORED_BUILDS 退出码 1，preview/install 失败。
 allowBuilds:
   '@parcel/watcher': true
+  '@tailwindcss/oxide': true
   esbuild: true
