@@ -1,31 +1,17 @@
 package app
 
 import (
+	"errors"
 	"net/http"
 	"strings"
-	"time"
 
 	"github.com/gin-gonic/gin"
 )
 
-func RegisterAuthRoutes(r *gin.Engine, store *ConfigStore) {
+func RegisterAuthRoutes(r *gin.Engine, store *ConfigStore, business *BusinessStateStore) {
 	auth := r.Group("/api/auth")
-	requireLocalAuth := func(c *gin.Context) bool {
-		if LocalDevAuthEnabled() {
-			return true
-		}
-		c.JSON(http.StatusServiceUnavailable, APIResponse{
-			Code:      5039,
-			Message:   "登录服务未配置",
-			RequestID: "auth-provider-not-configured",
-		})
-		return false
-	}
 
 	auth.POST("/login/email", func(c *gin.Context) {
-		if !requireLocalAuth(c) {
-			return
-		}
 		config, err := store.LoadPublicSiteConfig()
 		if err == nil && !config.OperationsSettings.Auth.EmailLoginEnabled {
 			c.JSON(http.StatusForbidden, APIResponse{Code: 4036, Message: "邮箱登录已关闭", RequestID: "login-email-disabled"})
@@ -49,15 +35,25 @@ func RegisterAuthRoutes(r *gin.Engine, store *ConfigStore) {
 			return
 		}
 
-		result := LocalLoginResult(payload)
-		c.SetCookie("image_site_token", result.AccessToken, int((2 * time.Hour).Seconds()), "/", "", false, true)
+		account := normalizeAccount(payload.Email)
+		// 开发态保留管理员/演示账号快捷登录
+		if LocalDevAuthEnabled() && (account == "admin@example.com" || account == "admin@local.test") {
+			result := MockLoginResult()
+			c.SetCookie("image_site_token", result.AccessToken, result.ExpiresIn, "/", "", false, true)
+			c.JSON(http.StatusOK, SuccessResponse("local-login-email", result))
+			return
+		}
+		user, ok := business.FindAuthUserByAccount(account, "")
+		if !ok || !verifyPassword(user.PasswordHash, payload.Password) {
+			c.JSON(http.StatusUnauthorized, APIResponse{Code: 4013, Message: "邮箱或密码错误", RequestID: "login-email-failed"})
+			return
+		}
+		result := userLoginResult(user)
+		c.SetCookie("image_site_token", result.AccessToken, result.ExpiresIn, "/", "", false, true)
 		c.JSON(http.StatusOK, SuccessResponse("local-login-email", result))
 	})
 
 	auth.POST("/login/phone", func(c *gin.Context) {
-		if !requireLocalAuth(c) {
-			return
-		}
 		config, err := store.LoadPublicSiteConfig()
 		if err == nil && !config.OperationsSettings.Auth.PhoneLoginEnabled {
 			c.JSON(http.StatusForbidden, APIResponse{Code: 4037, Message: "手机号登录已关闭", RequestID: "login-phone-disabled"})
@@ -81,32 +77,38 @@ func RegisterAuthRoutes(r *gin.Engine, store *ConfigStore) {
 			return
 		}
 
-		result := LocalLoginResult(payload)
-		c.SetCookie("image_site_token", result.AccessToken, int((2 * time.Hour).Seconds()), "/", "", false, true)
+		mobile := strings.TrimSpace(payload.Mobile)
+		// 开发态保留管理员演示手机号快捷登录
+		if LocalDevAuthEnabled() && mobile == "13800000000" {
+			result := MockLoginResult()
+			c.SetCookie("image_site_token", result.AccessToken, result.ExpiresIn, "/", "", false, true)
+			c.JSON(http.StatusOK, SuccessResponse("local-login-phone", result))
+			return
+		}
+		user, ok := business.FindAuthUserByAccount("", mobile)
+		if !ok || !verifyPassword(user.PasswordHash, payload.Password) {
+			c.JSON(http.StatusUnauthorized, APIResponse{Code: 4013, Message: "手机号或密码错误", RequestID: "login-phone-failed"})
+			return
+		}
+		result := userLoginResult(user)
+		c.SetCookie("image_site_token", result.AccessToken, result.ExpiresIn, "/", "", false, true)
 		c.JSON(http.StatusOK, SuccessResponse("local-login-phone", result))
 	})
 
 	auth.POST("/login/wechat", func(c *gin.Context) {
-		if !requireLocalAuth(c) {
-			return
-		}
 		config, err := store.LoadPublicSiteConfig()
 		if err == nil && !config.OperationsSettings.Auth.WechatLoginEnabled {
 			c.JSON(http.StatusForbidden, APIResponse{Code: 4038, Message: "微信登录已关闭", RequestID: "login-wechat-disabled"})
 			return
 		}
-		result := MockUserLoginResult()
-		c.SetCookie("image_site_token", result.AccessToken, int((2 * time.Hour).Seconds()), "/", "", false, true)
-		c.JSON(http.StatusOK, SuccessResponse("local-login-wechat", gin.H{
-			"qr_status": "mock-confirmed",
-			"login":     result,
-		}))
+		c.JSON(http.StatusServiceUnavailable, APIResponse{
+			Code:      5040,
+			Message:   "微信登录暂未接入，请使用邮箱或手机号注册登录",
+			RequestID: "login-wechat-not-configured",
+		})
 	})
 
 	auth.POST("/register", func(c *gin.Context) {
-		if !requireLocalAuth(c) {
-			return
-		}
 		config, err := store.LoadPublicSiteConfig()
 		if err == nil && !config.OperationsSettings.Auth.RegistrationEnabled {
 			c.JSON(http.StatusForbidden, APIResponse{Code: 4039, Message: "注册已关闭", RequestID: "register-disabled"})
@@ -129,8 +131,28 @@ func RegisterAuthRoutes(r *gin.Engine, store *ConfigStore) {
 			c.JSON(http.StatusBadRequest, APIResponse{Code: 4008, Message: "密码长度不足", RequestID: "register-password-too-short"})
 			return
 		}
-		result := MockUserLoginResult()
-		c.SetCookie("image_site_token", result.AccessToken, int((2 * time.Hour).Seconds()), "/", "", false, true)
+		account := normalizeAccount(payload.Email)
+		mobile := strings.TrimSpace(payload.Mobile)
+		if _, exists := business.FindAuthUserByAccount(account, mobile); exists {
+			c.JSON(http.StatusConflict, APIResponse{Code: 4090, Message: "该邮箱或手机号已注册", RequestID: "register-account-exists"})
+			return
+		}
+		passwordHash, hashErr := hashPassword(payload.Password)
+		if hashErr != nil {
+			c.JSON(http.StatusInternalServerError, APIResponse{Code: 5001, Message: "注册失败，请稍后重试", RequestID: "register-hash-failed"})
+			return
+		}
+		user, createErr := business.CreateAuthUser(account, mobile, passwordHash, "")
+		if createErr != nil {
+			if errors.Is(createErr, ErrAccountExists) {
+				c.JSON(http.StatusConflict, APIResponse{Code: 4090, Message: "该邮箱或手机号已注册", RequestID: "register-account-exists"})
+				return
+			}
+			c.JSON(http.StatusInternalServerError, APIResponse{Code: 5002, Message: "注册失败，请稍后重试", RequestID: "register-create-failed"})
+			return
+		}
+		result := userLoginResult(user)
+		c.SetCookie("image_site_token", result.AccessToken, result.ExpiresIn, "/", "", false, true)
 		c.JSON(http.StatusOK, SuccessResponse("local-register", result))
 	})
 

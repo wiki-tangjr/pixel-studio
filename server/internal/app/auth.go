@@ -78,6 +78,16 @@ func AuthContextFromToken(token string) (AuthContext, bool) {
 		return AuthContext{}, false
 	}
 
+	// 优先校验真实签名 token（生产与开发都生效）。
+	if claims, err := parseUserToken(token); err == nil {
+		roles := claims.Roles
+		if len(roles) == 0 {
+			roles = []string{"user"}
+		}
+		return AuthContext{UserID: claims.UserID, Nickname: claims.Nickname, Roles: roles}, true
+	}
+
+	// 开发态保留固定 token，便于本地联调（生产 LocalDevAuthEnabled=false 时不生效）。
 	if LocalDevAuthEnabled() {
 		switch token {
 		case adminAccessToken():

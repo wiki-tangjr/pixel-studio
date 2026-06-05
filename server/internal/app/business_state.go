@@ -27,6 +27,94 @@ type UpdateUserProfileRequest struct {
 	Theme     string `json:"theme"`
 }
 
+// AuthUserRecord 真实注册用户（含密码哈希），是生产鉴权的账号来源。
+type AuthUserRecord struct {
+	ID           int64     `json:"id"`
+	Email        string    `json:"email"`
+	Mobile       string    `json:"mobile"`
+	PasswordHash string    `json:"password_hash"`
+	Nickname     string    `json:"nickname"`
+	Roles        []string  `json:"roles"`
+	Status       string    `json:"status"`
+	CreatedAt    time.Time `json:"created_at"`
+	UpdatedAt    time.Time `json:"updated_at"`
+}
+
+// FindAuthUserByAccount 按邮箱或手机号查找真实注册用户。
+func (s *BusinessStateStore) FindAuthUserByAccount(email, mobile string) (AuthUserRecord, bool) {
+	email = strings.ToLower(strings.TrimSpace(email))
+	mobile = strings.TrimSpace(mobile)
+	if email == "" && mobile == "" {
+		return AuthUserRecord{}, false
+	}
+	state, err := s.stateStore.Load()
+	if err != nil {
+		return AuthUserRecord{}, false
+	}
+	for _, item := range state.AuthUsers {
+		if email != "" && strings.ToLower(item.Email) == email {
+			return item, true
+		}
+		if mobile != "" && item.Mobile == mobile {
+			return item, true
+		}
+	}
+	return AuthUserRecord{}, false
+}
+
+// CreateAuthUser 创建真实用户，并同步初始化用户资料与赠送 100 积分钱包。
+// 唯一性在事务内二次校验，防并发重复注册。
+func (s *BusinessStateStore) CreateAuthUser(email, mobile, passwordHash, nickname string) (AuthUserRecord, error) {
+	email = strings.ToLower(strings.TrimSpace(email))
+	mobile = strings.TrimSpace(mobile)
+	if nickname == "" {
+		nickname = defaultNicknameFor(email, mobile)
+	}
+	now := time.Now()
+	var created AuthUserRecord
+	var dupErr error
+	err := s.stateStore.Update(func(state *RuntimeState) {
+		for _, item := range state.AuthUsers {
+			if (email != "" && strings.ToLower(item.Email) == email) || (mobile != "" && item.Mobile == mobile) {
+				dupErr = ErrAccountExists
+				return
+			}
+		}
+		nextID := int64(100)
+		for _, item := range state.AuthUsers {
+			if item.ID >= nextID {
+				nextID = item.ID + 1
+			}
+		}
+		created = AuthUserRecord{
+			ID:           nextID,
+			Email:        email,
+			Mobile:       mobile,
+			PasswordHash: passwordHash,
+			Nickname:     nickname,
+			Roles:        []string{"user"},
+			Status:       "active",
+			CreatedAt:    now,
+			UpdatedAt:    now,
+		}
+		state.AuthUsers = append(state.AuthUsers, created)
+		state.UserProfiles = append(state.UserProfiles, UserProfileRecord{
+			ID: nextID, Email: email, Mobile: mobile, Nickname: nickname,
+			Locale: "zh-CN", Theme: "light", CreatedAt: now, UpdatedAt: now,
+		})
+		state.Wallets = append(state.Wallets, WalletRecord{
+			UserID: nextID, Balance: 100, FrozenBalance: 0, Currency: "CNY", UpdatedAt: now,
+		})
+	})
+	if dupErr != nil {
+		return AuthUserRecord{}, dupErr
+	}
+	if err != nil {
+		return AuthUserRecord{}, err
+	}
+	return created, nil
+}
+
 type WalletRecord struct {
 	UserID        int64     `json:"user_id"`
 	Balance       float64   `json:"balance"`

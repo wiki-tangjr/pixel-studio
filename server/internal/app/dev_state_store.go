@@ -53,6 +53,7 @@ type RuntimeState struct {
 	ModelCalls                []ModelCallRecord           `json:"model_calls"`
 	Notifications             []NotificationRecord        `json:"notifications"`
 	FavoriteTaskIDs           map[string]bool             `json:"favorite_task_ids"`
+	AuthUsers                 []AuthUserRecord            `json:"auth_users"`
 }
 
 type RuntimeStateStore struct {

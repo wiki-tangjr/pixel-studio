@@ -34,7 +34,7 @@ func main() {
 	app.RegisterCreatorHubRoutes(r, store, repos)
 	app.RegisterShowcaseRoutes(r)
 	app.RegisterCatalogRoutes(r, repos.Business)
-	app.RegisterAuthRoutes(r, store)
+	app.RegisterAuthRoutes(r, store, repos.Business)
 	app.RegisterAdminRoutes(r, store, repos.Business)
 	app.RegisterAdminOpsRoutes(r, store, repos.StateStore, repos.Task)
 	app.RegisterBusinessRoutes(r, store, repos.Business, repos.Task)
