@@ -80,7 +80,7 @@ function toastIcon(type: 'success' | 'error' | 'info' | 'warning') {
   gap: 12px;
   align-items: start;
   border: 1px solid var(--ds-border);
-  border-radius: 14px;
+  border-radius: 12px;
   padding: 12px;
   background: var(--ds-floating);
   color: var(--ds-text);

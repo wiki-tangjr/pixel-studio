@@ -1285,7 +1285,7 @@ function normalizeOps(input: any) {
 
   .toggle-row {
     width: 100%;
-    border-radius: 18px;
+    border-radius: 12px;
   }
 }
 </style>

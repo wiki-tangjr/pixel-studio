@@ -1840,7 +1840,7 @@ function taskStatusLabel(value: string) {
   place-items: center;
   width: 64px;
   height: 64px;
-  border-radius: 18px;
+  border-radius: 12px;
   background: var(--ds-surface-2);
   color: var(--ds-muted);
 }

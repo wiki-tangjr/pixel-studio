@@ -319,7 +319,7 @@ body,
 .px-textarea {
   width: 100%;
   border: 1px solid rgba(16, 29, 51, 0.1);
-  border-radius: 18px;
+  border-radius: 12px;
   background: rgba(255, 253, 248, 0.88);
   color: var(--luxury-ink);
   padding: 0 15px;
@@ -1276,7 +1276,7 @@ body:has(.pixel-shell) {
 .template-item,
 .asset-thumb {
   border: 0 !important;
-  border-radius: 18px !important;
+  border-radius: 12px !important;
   background: #fbf7ef !important;
   box-shadow: none !important;
 }
@@ -1395,7 +1395,7 @@ body:has(.pixel-shell) {
   display: grid;
   gap: 12px;
   align-items: center;
-  border-radius: 18px;
+  border-radius: 12px;
   padding: 14px;
   background: #fbf7ef;
   min-width: 0;
@@ -1900,7 +1900,7 @@ body:has(.pixel-shell) {
   width: 46px;
   height: 46px;
   border: 1px solid var(--ds-border);
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--ds-surface-2);
 }
 
@@ -2271,7 +2271,7 @@ body:has(.pixel-shell) {
   width: 36px;
   height: 36px;
   border: 1px solid var(--ds-border);
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--ds-surface-2);
 }
 
@@ -4136,7 +4136,7 @@ body:has(.pencil-home) {
 }
 
 .home-metrics article {
-  border-radius: 15px !important;
+  border-radius: 12px !important;
   padding: 10px 11px !important;
 }
 
@@ -4165,12 +4165,12 @@ body:has(.pencil-home) {
 }
 
 .home-generator__tabs {
-  border-radius: 18px !important;
+  border-radius: 12px !important;
 }
 
 .home-generator__tabs button {
   min-height: 36px !important;
-  border-radius: 14px !important;
+  border-radius: 12px !important;
 }
 
 .home-generator__body {
@@ -4263,7 +4263,7 @@ body:has(.pencil-home) {
   grid-template-columns: 58px minmax(0, 1fr) !important;
   gap: 14px !important;
   border: 1px solid var(--ds-border) !important;
-  border-radius: 16px !important;
+  border-radius: 12px !important;
   padding: 11px 12px !important;
   background: color-mix(in srgb, var(--ds-surface) 92%, var(--ds-bg)) !important;
 }
@@ -4334,7 +4334,7 @@ body:has(.pencil-home) {
 }
 
 .case-card {
-  border-radius: 16px !important;
+  border-radius: 12px !important;
 }
 
 .case-card__meta {
@@ -7901,7 +7901,7 @@ html body .composer-card {
   gap: 10px 12px !important;
   padding: 12px !important;
   transform: translateX(-50%) !important;
-  border-radius: 14px !important;
+  border-radius: 12px !important;
   background: color-mix(in srgb, var(--ds-surface) 88%, transparent) !important;
   box-shadow: var(--ds-shadow-xl) !important;
   backdrop-filter: blur(16px) saturate(1.05) !important;
@@ -8024,7 +8024,7 @@ html body .home-nav {
   top: 18px !important;
   z-index: 40 !important;
   min-height: 64px !important;
-  border-radius: 14px !important;
+  border-radius: 12px !important;
   padding: 10px 18px !important;
   background: color-mix(in srgb, var(--ds-surface) 84%, transparent) !important;
   border: 1px solid color-mix(in srgb, var(--ds-border) 78%, transparent) !important;
@@ -8107,7 +8107,7 @@ html body .home-hero__trust span {
 
 html body .home-generator {
   width: min(980px, 100%) !important;
-  border-radius: 18px !important;
+  border-radius: 12px !important;
   padding: 10px !important;
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 92%, transparent), color-mix(in srgb, var(--ds-bg-soft) 74%, transparent)) !important;
@@ -8165,14 +8165,14 @@ html body .home-generator__body {
 
 html body .chat-panel,
 html body .preview-panel {
-  border-radius: 14px !important;
+  border-radius: 12px !important;
   border-color: color-mix(in srgb, var(--ds-border) 84%, transparent) !important;
   background: color-mix(in srgb, var(--ds-surface) 92%, transparent) !important;
 }
 
 html body .prompt-box {
   min-height: 228px !important;
-  border-radius: 13px !important;
+  border-radius: 12px !important;
   background: color-mix(in srgb, var(--ds-bg-soft) 66%, var(--ds-surface)) !important;
 }
 
@@ -8190,7 +8190,7 @@ html body .prompt-box__footer button:last-child {
 }
 
 html body .control-box {
-  border-radius: 13px !important;
+  border-radius: 12px !important;
   background: color-mix(in srgb, var(--ds-bg-soft) 74%, var(--ds-surface)) !important;
 }
 
@@ -8213,11 +8213,11 @@ html body .control-segment button.active {
 
 html body .preview-panel__stage {
   min-height: 302px !important;
-  border-radius: 13px !important;
+  border-radius: 12px !important;
 }
 
 html body .preview-card {
-  border-radius: 16px !important;
+  border-radius: 12px !important;
   overflow: hidden !important;
 }
 
@@ -8242,7 +8242,7 @@ html body .home-start-panel {
   grid-template-columns: minmax(190px, .42fr) minmax(0, 1fr) !important;
   gap: 10px !important;
   padding: 10px !important;
-  border-radius: 14px !important;
+  border-radius: 12px !important;
   border: 1px solid color-mix(in srgb, var(--ds-border) 82%, transparent) !important;
   background: color-mix(in srgb, var(--ds-surface) 80%, transparent) !important;
   box-shadow: 0 18px 48px rgba(27, 23, 17, 0.07) !important;
@@ -8277,7 +8277,7 @@ html body .home-creation-options button {
   align-content: center !important;
   justify-items: start !important;
   gap: 8px !important;
-  border-radius: 13px !important;
+  border-radius: 12px !important;
   padding: 14px !important;
   border: 1px solid color-mix(in srgb, var(--ds-border) 82%, transparent) !important;
   background: color-mix(in srgb, var(--ds-surface) 78%, transparent) !important;
@@ -8334,13 +8334,13 @@ html body .home-features {
 
 html body .home-features article {
   min-height: 128px !important;
-  border-radius: 14px !important;
+  border-radius: 12px !important;
   padding: 18px !important;
   background: color-mix(in srgb, var(--ds-surface) 76%, transparent) !important;
 }
 
 html body .case-gallery {
-  border-radius: 16px !important;
+  border-radius: 12px !important;
   padding: clamp(22px, 2.2vw, 34px) !important;
   background: color-mix(in srgb, var(--ds-surface) 78%, transparent) !important;
 }
@@ -8369,7 +8369,7 @@ html body .case-gallery__filter-row {
   gap: 10px !important;
   padding: 8px !important;
   border: 1px solid color-mix(in srgb, var(--ds-border) 82%, transparent) !important;
-  border-radius: 13px !important;
+  border-radius: 12px !important;
   background: color-mix(in srgb, var(--ds-bg-soft) 68%, transparent) !important;
 }
 
@@ -8445,7 +8445,7 @@ html body .case-gallery__grid--landscape {
 }
 
 html body .case-card {
-  border-radius: 14px !important;
+  border-radius: 12px !important;
   overflow: hidden !important;
   background: color-mix(in srgb, var(--ds-surface) 90%, transparent) !important;
 }
@@ -8465,7 +8465,7 @@ html body .case-card:hover .case-card__media img {
 }
 
 html body .home-footer {
-  border-radius: 16px !important;
+  border-radius: 12px !important;
 }
 
 @media (min-width: 1700px) {
@@ -8648,7 +8648,7 @@ html body .home-hero__trust {
 html body .home-generator {
   width: var(--mcpx-hub-width) !important;
   padding: 8px !important;
-  border-radius: 14px !important;
+  border-radius: 12px !important;
   box-shadow:
     0 24px 70px rgba(27, 23, 17, 0.11),
     inset 0 1px 0 rgba(255,255,255,.58) !important;
@@ -8991,7 +8991,7 @@ html body .home-generator {
   width: var(--mcpx-hub-width) !important;
   max-width: var(--mcpx-hub-width) !important;
   padding: 10px !important;
-  border-radius: 16px !important;
+  border-radius: 12px !important;
 }
 
 html body .home-generator__body {
@@ -9083,7 +9083,7 @@ html body .register-shell {
 html body .login-brand::before,
 html body .register-visual::before {
   height: clamp(260px, 24vw, 360px) !important;
-  border-radius: 14px !important;
+  border-radius: 12px !important;
 }
 
 html body .login-brand,
@@ -9100,7 +9100,7 @@ html body .register-visual__copy h1 {
 html body .login-card,
 html body .register-card {
   max-width: 430px !important;
-  border-radius: 14px !important;
+  border-radius: 12px !important;
   padding: 28px !important;
 }
 
@@ -9267,7 +9267,7 @@ html body .project-grid > .empty-card {
   align-content: center !important;
   justify-items: center !important;
   gap: 12px !important;
-  border-radius: 14px !important;
+  border-radius: 12px !important;
   text-align: center !important;
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 92%, transparent), color-mix(in srgb, var(--ds-bg-soft) 88%, var(--ds-surface))),
@@ -9292,7 +9292,7 @@ html body .balance-card {
   min-height: 218px !important;
   align-content: space-between !important;
   padding: 22px !important;
-  border-radius: 14px !important;
+  border-radius: 12px !important;
   background:
     radial-gradient(circle at 16% 14%, rgba(166, 112, 43, .14), transparent 34%),
     linear-gradient(180deg, rgba(255, 255, 255, .86), rgba(247, 242, 232, .74)) !important;
@@ -9477,7 +9477,7 @@ html body .studio-task-panel {
   grid-template-columns: minmax(220px, .32fr) minmax(0, 1fr) !important;
   gap: 18px !important;
   padding: 20px !important;
-  border-radius: 14px !important;
+  border-radius: 12px !important;
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 92%, transparent), color-mix(in srgb, var(--ds-bg-soft) 78%, var(--ds-surface))) !important;
 }

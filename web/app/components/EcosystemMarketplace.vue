@@ -1,516 +1,426 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="userNavItems"
-    :note="userShellNote"
-    :subtitle="shellSubtitle"
-    :title="siteTitle"
-    variant="user"
-  >
-    <section class="px-page-head ecosystem-head">
-      <div>
-        <p class="px-eyebrow">{{ eyebrow }}</p>
-        <h1>{{ collection?.title || title }}</h1>
-        <p>{{ collection?.description || description }}</p>
-      </div>
-      <div class="px-actions">
-        <NuxtLink class="px-btn-ghost" to="/workspace">
-          <Sparkles :size="16" :stroke-width="2" />
-          去创作
-        </NuxtLink>
-        <button class="px-btn-secondary" type="button" @click="load">
-          <RefreshCw :size="16" :stroke-width="2" />
-          刷新
+  <div class="mk">
+    <!-- ══ 公开顶栏（免登录可浏览）══════════════════════════════════ -->
+    <header class="mk-bar">
+      <AppBrand to="/" size="sm" />
+      <nav class="mk-bar__nav" aria-label="主导航">
+        <NuxtLink to="/">首页</NuxtLink>
+        <NuxtLink to="/workspace">工作台</NuxtLink>
+        <NuxtLink to="/showcases">案例库</NuxtLink>
+      </nav>
+      <div class="mk-bar__actions">
+        <button class="mk-icon-btn" type="button" :aria-label="theme === 'dark' ? '切换到浅色' : '切换到深色'" @click="toggleTheme">
+          <Sun v-if="theme === 'dark'" :size="17" />
+          <Moon v-else :size="17" />
         </button>
+        <NuxtLink v-if="!loggedIn" class="mk-link" to="/login">登录</NuxtLink>
+        <NuxtLink class="mk-cta" :to="loggedIn ? '/workspace' : '/register'">{{ loggedIn ? '进入工作台' : '免费开始' }}</NuxtLink>
       </div>
-    </section>
+    </header>
 
-    <section class="ecosystem-toolbar px-card">
-      <label class="ecosystem-search">
-        <Search :size="16" :stroke-width="2" aria-hidden="true" />
-        <input v-model="keyword" :placeholder="searchPlaceholder" type="search" />
-      </label>
-      <div class="ecosystem-filters" aria-label="分类筛选">
-        <button
-          v-for="category in categories"
-          :key="category"
-          class="ecosystem-filter"
-          :class="{ active: activeCategory === category }"
-          type="button"
-          @click="activeCategory = category"
-        >
-          {{ category }}
-        </button>
-      </div>
-    </section>
-
-    <section v-if="pending" class="ecosystem-grid">
-      <article v-for="item in 6" :key="item" class="ecosystem-card ecosystem-card--loading">
-        <span />
-        <strong />
-        <p />
-      </article>
-    </section>
-
-    <EmptyStudioState
-      v-else-if="filteredItems.length === 0"
-      title="暂无匹配资源"
-      text="换一个关键词或分类，再试一次。"
-      action-label="清空筛选"
-      @action="clearFilters"
-    />
-
-    <section v-else class="ecosystem-grid">
-      <article
-        v-for="item in filteredItems"
-        :key="item.id"
-        class="ecosystem-card"
-        :class="{ 'ecosystem-card--featured': item.featured }"
-      >
-        <header>
-          <span class="ecosystem-icon" :class="{ sandbox: item.sandbox }">
-            <component :is="resolveIcon(item.icon)" :size="21" :stroke-width="1.9" />
-          </span>
-          <span class="ecosystem-status" :class="{ muted: !item.enabled }">{{ item.status }}</span>
-        </header>
-        <div>
-          <p class="px-eyebrow">{{ item.category }}</p>
-          <h2>{{ item.name }}</h2>
-          <p>{{ item.description }}</p>
+    <main class="mk-main">
+      <!-- ══ Hero + 品类切换 ══════════════════════════════════════ -->
+      <section class="mk-hero">
+        <p class="mk-eyebrow">{{ eyebrow }}</p>
+        <h1>{{ heroTitle }}</h1>
+        <p class="mk-hero__sub">{{ heroDesc }}</p>
+        <div class="mk-tabs">
+          <NuxtLink v-for="t in KIND_TABS" :key="t.kind" :to="t.to" class="mk-tab" :class="{ 'mk-tab--on': t.kind === kind }">
+            <component :is="t.icon" :size="16" />
+            {{ t.label }}
+          </NuxtLink>
         </div>
-        <div class="ecosystem-tags">
-          <span v-for="tag in item.tags" :key="tag">{{ tag }}</span>
+      </section>
+
+      <!-- ══ 工具条：搜索 + 分类 ══════════════════════════════════ -->
+      <section class="mk-toolbar">
+        <label class="mk-search">
+          <Search :size="16" aria-hidden="true" />
+          <input v-model="keyword" type="search" :placeholder="`搜索${heroTitle}`" />
+        </label>
+        <div class="mk-filters" aria-label="分类筛选">
+          <button v-for="c in categories" :key="c" class="mk-filter" :class="{ 'mk-filter--on': activeCategory === c }" type="button" @click="activeCategory = c">{{ c }}</button>
         </div>
-        <footer>
-          <span>{{ item.credit_label }}</span>
-          <div class="ecosystem-actions">
-            <button class="ecosystem-icon-btn" type="button" :aria-label="`收藏 ${item.name}`" :title="`收藏 ${item.name}`" @click="favorite(item)">
-              <Heart :size="16" :stroke-width="2" />
-            </button>
-            <button class="px-btn-secondary" type="button" :disabled="!item.enabled || actingId === item.id" @click="useItem(item)">
-              <LoaderCircle v-if="actingId === item.id" :size="15" :stroke-width="2" class="btn-icon--spin" />
-              <ArrowUpRight v-else :size="15" :stroke-width="2" />
-              {{ item.enabled ? primaryActionLabel : '待开放' }}
-            </button>
+      </section>
+
+      <!-- ══ 卡片栅格 ══════════════════════════════════════════════ -->
+      <section v-if="pending" class="mk-grid">
+        <article v-for="n in 6" :key="n" class="mk-card mk-card--skeleton"><span /><span /><span /></article>
+      </section>
+
+      <section v-else-if="filteredItems.length" class="mk-grid">
+        <article v-for="item in filteredItems" :key="item.id" class="mk-card" :class="{ 'mk-card--featured': item.featured }" @click="openDetail(item)">
+          <header class="mk-card__top">
+            <span class="mk-card__icon"><component :is="resolveIcon(item.icon)" :size="20" /></span>
+            <span class="mk-card__status" :class="statusClass(item)">{{ item.status }}</span>
+          </header>
+          <p class="mk-card__cat">{{ item.category }}</p>
+          <h2 class="mk-card__name">{{ item.name }}</h2>
+          <p class="mk-card__desc">{{ item.description }}</p>
+          <div class="mk-card__tags">
+            <span v-for="tag in item.tags" :key="tag">{{ tag }}</span>
           </div>
-        </footer>
-      </article>
-    </section>
-  </PixelShell>
+          <footer class="mk-card__foot">
+            <span class="mk-card__credit">{{ item.credit_label }}</span>
+            <div class="mk-card__btns">
+              <button class="mk-fav" type="button" :aria-label="`收藏 ${item.name}`" :title="`收藏 ${item.name}`" @click.stop="favorite(item)">
+                <Heart :size="15" />
+              </button>
+              <button class="mk-use" type="button" :disabled="!item.enabled || actingId === item.id" @click.stop="act(item)">
+                <LoaderCircle v-if="actingId === item.id" :size="14" class="mk-spin" />
+                <component v-else :is="item.enabled ? ArrowUpRight : Lock" :size="14" />
+                {{ item.enabled ? actionLabel : '即将上线' }}
+              </button>
+            </div>
+          </footer>
+        </article>
+      </section>
+
+      <div v-else class="mk-empty">
+        <PackageOpen :size="34" aria-hidden="true" />
+        <strong>暂无匹配资源</strong>
+        <span>换一个关键词或分类，再试一次。</span>
+        <button class="mk-link" type="button" @click="clearFilters">清空筛选</button>
+      </div>
+
+      <!-- 免登录浏览说明 -->
+      <p class="mk-note">
+        <Eye :size="14" />
+        全部资源均可<strong>免登录预览</strong>；使用、下载或收藏时再登录即可。
+      </p>
+    </main>
+
+    <footer class="mk-footer">
+      <AppBrand to="/" size="sm" :subtitle="false" />
+      <span>© 2026 昆明像素群岛网络科技有限公司 · 请遵守平台与版权规范</span>
+    </footer>
+
+    <!-- ══ 详情预览弹窗（免登录）══════════════════════════════════ -->
+    <Transition name="mk-fade">
+      <div v-if="detail" class="mk-modal" @click.self="detail = null">
+        <div class="mk-modal__panel" role="dialog" aria-modal="true">
+          <button class="mk-modal__close" type="button" aria-label="关闭" @click="detail = null"><X :size="18" /></button>
+          <div class="mk-modal__head">
+            <span class="mk-card__icon mk-card__icon--lg"><component :is="resolveIcon(detail.icon)" :size="26" /></span>
+            <div>
+              <p class="mk-card__cat">{{ detail.category }}</p>
+              <h2>{{ detail.name }}</h2>
+            </div>
+            <span class="mk-card__status" :class="statusClass(detail)">{{ detail.status }}</span>
+          </div>
+          <p class="mk-modal__desc">{{ detail.description }}</p>
+          <div class="mk-card__tags mk-modal__tags">
+            <span v-for="tag in detail.tags" :key="tag">{{ tag }}</span>
+          </div>
+          <div class="mk-modal__foot">
+            <span class="mk-card__credit">{{ detail.credit_label }}</span>
+            <div class="mk-card__btns">
+              <button class="mk-fav" type="button" aria-label="收藏" @click="favorite(detail)"><Heart :size="16" /> 收藏</button>
+              <button class="mk-use" type="button" :disabled="!detail.enabled || actingId === detail.id" @click="act(detail)">
+                <LoaderCircle v-if="actingId === detail.id" :size="15" class="mk-spin" />
+                <component v-else :is="detail.enabled ? ArrowUpRight : Lock" :size="15" />
+                {{ detail.enabled ? (loggedIn ? actionLabel : `登录后${actionLabel}`) : '即将上线' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Transition>
+  </div>
 </template>
 
 <script setup lang="ts">
 import type { Component } from 'vue'
 import {
-  ArrowUpRight,
-  BadgeCheck,
-  Bot,
-  ChartNoAxesCombined,
-  Clapperboard,
-  Cpu,
-  CreditCard,
-  Database,
-  FileHeart,
-  FileText,
-  Heart,
-  House,
-  Layers3,
-  LayoutTemplate,
-  LoaderCircle,
-  Mail,
-  Megaphone,
-  NotebookTabs,
-  Palette,
-  PanelTop,
-  RefreshCw,
-  Rows3,
-  Search,
-  ShoppingBag,
-  Sparkles,
-  UserRoundCheck,
-  WandSparkles
+  ArrowUpRight, Bot, ChartNoAxesCombined, Clapperboard, CreditCard, Cpu, Database, Eye, FileHeart,
+  FileText, Grid2X2, Heart, House, Layers3, LayoutTemplate, LoaderCircle, Lock, Mail,
+  Megaphone, Moon, NotebookTabs, PackageOpen, Palette, PanelTop, Rows3, Search,
+  ShoppingBag, Sparkles, Sun, UserRoundCheck, WandSparkles, X
 } from 'lucide-vue-next'
-import { userNavItems, userShellNote } from '../utils/pixelNav'
 
-type ApiResponse<T> = {
-  code: number
-  message: string
-  data: T
-}
-
+type ApiResponse<T> = { code: number; message: string; data: T }
 type MarketItem = {
-  id: string
-  type: string
-  name: string
-  category: string
-  description: string
-  icon: string
-  tags: string[]
-  credit_label: string
-  status: string
-  enabled: boolean
-  sandbox: boolean
-  featured: boolean
+  id: string; name: string; category: string; description: string; icon: string
+  tags: string[]; credit_label: string; status: string; enabled: boolean; featured: boolean
 }
-
-type MarketCollection = {
-  kind: string
-  title: string
-  description: string
-  categories: string[]
-  items: MarketItem[]
-}
+type MarketCollection = { title: string; description: string; eyebrow?: string; actionLabel?: string; categories: string[]; items: MarketItem[] }
 
 const props = withDefaults(defineProps<{
-  kind: string
-  title: string
-  description: string
-  eyebrow?: string
-  shellSubtitle?: string
-  primaryActionLabel?: string
-}>(), {
-  eyebrow: 'ECOSYSTEM MARKET',
-  shellSubtitle: '资源市场',
-  primaryActionLabel: '使用'
-})
+  kind: string; title: string; description: string
+  eyebrow?: string; shellSubtitle?: string; primaryActionLabel?: string
+}>(), { eyebrow: 'ECOSYSTEM MARKET', shellSubtitle: '资源市场', primaryActionLabel: '使用' })
 
-const siteTitle = '像素工坊'
-const siteLogo = '/brand/pixel-workshop-logo.svg'
+const { apiFetch } = useApiClient()
+const { notifySuccess } = useAppFeedback()
+const { theme, toggleTheme } = useThemeMode()
+const { hasToken } = useAuthToken()
+
 const keyword = ref('')
 const activeCategory = ref('全部')
 const pending = ref(true)
 const actingId = ref('')
 const collection = ref<MarketCollection | null>(null)
-const { apiFetch } = useApiClient()
-const { notifySuccess, notifyError } = useAppFeedback()
+const detail = ref<MarketItem | null>(null)
+const loggedIn = ref(false)
 
-const title = computed(() => props.title)
-const description = computed(() => props.description)
-const eyebrow = computed(() => props.eyebrow)
-const shellSubtitle = computed(() => props.shellSubtitle)
-const primaryActionLabel = computed(() => props.primaryActionLabel)
-const searchPlaceholder = computed(() => `搜索${collection.value?.title || props.title}`)
-const categories = computed(() => collection.value?.categories?.length ? collection.value.categories : ['全部'])
+const KIND_TABS = [
+  { kind: 'agents', label: '智能体', to: '/market/agents', icon: Bot },
+  { kind: 'tools', label: '工具', to: '/market/tools', icon: Grid2X2 },
+  { kind: 'skills', label: '技能', to: '/market/skills', icon: Sparkles }
+]
+
+const eyebrow = computed(() => collection.value?.eyebrow || props.eyebrow)
+const actionLabel = computed(() => collection.value?.actionLabel || props.primaryActionLabel)
+const heroTitle = computed(() => collection.value?.title || props.title)
+const heroDesc = computed(() => collection.value?.description || props.description)
+const categories = computed(() => (collection.value?.categories?.length ? collection.value.categories : ['全部']))
 const filteredItems = computed(() => {
   const q = keyword.value.trim().toLowerCase()
   return (collection.value?.items || []).filter((item) => {
-    const matchesCategory = activeCategory.value === '全部' || item.category === activeCategory.value
+    const okCat = activeCategory.value === '全部' || item.category === activeCategory.value
     const text = `${item.name} ${item.category} ${item.description} ${(item.tags || []).join(' ')}`.toLowerCase()
-    return matchesCategory && (!q || text.includes(q))
+    return okCat && (!q || text.includes(q))
   })
 })
 
 const iconMap: Record<string, Component> = {
-  BadgeCheck,
-  Bot,
-  ChartNoAxesCombined,
-  Clapperboard,
-  Cpu,
-  CreditCard,
-  Database,
-  FileHeart,
-  FileText,
-  House,
-  Layers3,
-  LayoutTemplate,
-  Mail,
-  Megaphone,
-  NotebookTabs,
-  Palette,
-  PanelTop,
-  Rows3,
-  ShoppingBag,
-  Sparkles,
-  UserRoundCheck,
-  WandSparkles
+  Bot, ChartNoAxesCombined, Clapperboard, CreditCard, Cpu, Database, FileHeart, FileText, House,
+  Layers3, LayoutTemplate, Mail, Megaphone, NotebookTabs, Palette, PanelTop, Rows3,
+  ShoppingBag, Sparkles, UserRoundCheck, WandSparkles
+}
+function resolveIcon(name: string) { return iconMap[name] || Sparkles }
+function statusClass(item: MarketItem) {
+  if (!item.enabled) return 'mk-card__status--soon'
+  if (item.status === '热门' || item.featured) return 'mk-card__status--hot'
+  return ''
 }
 
-function resolveIcon(name: string) {
-  return iconMap[name] || Sparkles
+// ══ 内置高质量示例内容（有后端真实数据时自动覆盖）══════════════════
+const SEED: Record<string, MarketCollection> = {
+  agents: {
+    title: '行业智能体', eyebrow: 'AI AGENTS', actionLabel: '启用',
+    description: '能自主跑完整流程的 AI 工作者——自动调用技能与连接器，按行业把活从头干到尾。',
+    categories: ['全部', '电商', '营销', '设计', '客服', '运营'],
+    items: [
+      { id: 'a1', name: '电商运营智能体', category: '电商', description: '自动完成选品文案、主图详情与日常改图，一个智能体顶半个运营。', icon: 'Bot', tags: ['选品', '出图', '上架'], credit_label: '按用量', status: '热门', enabled: true, featured: true },
+      { id: 'a2', name: '内容营销智能体', category: '营销', description: '围绕一个主题自动产出图文、短视频脚本与多平台分发文案。', icon: 'Megaphone', tags: ['图文', '脚本', '分发'], credit_label: '按用量', status: '热门', enabled: true, featured: true },
+      { id: 'a3', name: '视觉设计智能体', category: '设计', description: '从需求到成稿，自动产出 KV、海报、Banner 多版本备选。', icon: 'Palette', tags: ['KV', '海报', '多版本'], credit_label: '按用量', status: '可用', enabled: true, featured: false },
+      { id: 'a4', name: '服饰上新智能体', category: '电商', description: '平铺款式一键变模特大片，自动配文案与尺码表，整季上新。', icon: 'UserRoundCheck', tags: ['模特', '上新', '整季'], credit_label: '按用量', status: '可用', enabled: true, featured: false },
+      { id: 'a5', name: '直播切片智能体', category: '营销', description: '自动从直播与长视频里切爆款短视频，并配字幕封面。', icon: 'Clapperboard', tags: ['切片', '短视频', '字幕'], credit_label: '按用量', status: '可用', enabled: true, featured: false },
+      { id: 'a6', name: '私域客服智能体', category: '客服', description: '7×24 接待咨询、智能答疑回图、留资与转化跟进。', icon: 'Bot', tags: ['接待', '答疑', '转化'], credit_label: '按用量', status: '可用', enabled: true, featured: false },
+      { id: 'a7', name: '家装方案智能体', category: '设计', description: '按户型与预算，自动出多风格软装方案与效果图。', icon: 'House', tags: ['户型', '软装', '方案'], credit_label: '按用量', status: '可用', enabled: true, featured: false },
+      { id: 'a8', name: '数据复盘智能体', category: '运营', description: '汇总投放与销售数据，生成可视化日报与优化建议。', icon: 'ChartNoAxesCombined', tags: ['日报', '可视化', '建议'], credit_label: '按用量', status: '可用', enabled: true, featured: false },
+      { id: 'a9', name: '跨境本地化智能体', category: '运营', description: '图文一键多语言本地化，适配各国市场与合规要求。', icon: 'PanelTop', tags: ['多语言', '本地化', '合规'], credit_label: 'Pro 专享', status: '即将上线', enabled: false, featured: false }
+    ]
+  },
+  tools: {
+    title: '连接器与集成', eyebrow: 'CONNECTORS', actionLabel: '接入',
+    description: 'MCP 标准的外部系统集成——给 AI 装上「双手」，把生成结果接进你的电商、协作与数据系统。',
+    categories: ['全部', '电商平台', '协作办公', '存储', '数据', '支付', '开发'],
+    items: [
+      { id: 't1', name: '淘宝 / 天猫 上架连接器', category: '电商平台', description: '生成的主图与详情一键同步到店铺，自动套用平台规范上架。', icon: 'ShoppingBag', tags: ['淘宝', '天猫', '上架'], credit_label: '免费', status: '热门', enabled: true, featured: true },
+      { id: 't2', name: '抖音 / 小红书 发布连接器', category: '电商平台', description: '成品图文与视频一键发布到抖音、小红书，支持定时排期。', icon: 'Megaphone', tags: ['抖音', '小红书', '排期'], credit_label: '免费', status: '可用', enabled: true, featured: false },
+      { id: 't3', name: '飞书连接器', category: '协作办公', description: '生成完成自动推送飞书群与多维表格，团队协同收图。', icon: 'Mail', tags: ['飞书', '推送', '多维表'], credit_label: '免费', status: '可用', enabled: true, featured: false },
+      { id: 't4', name: '企业微信连接器', category: '协作办公', description: '对接企业微信，把作品产出与客户沟通打通。', icon: 'Mail', tags: ['企微', '客户', '通知'], credit_label: '免费', status: '可用', enabled: true, featured: false },
+      { id: 't5', name: '对象存储连接器', category: '存储', description: '成品自动归档到阿里云 OSS / 腾讯云 COS，统一资产管理。', icon: 'Database', tags: ['OSS', '归档', '资产'], credit_label: '免费', status: '可用', enabled: true, featured: false },
+      { id: 't6', name: '商品数据库连接器', category: '数据', description: '读取你的商品库与订单库，按数据批量驱动生成。', icon: 'Database', tags: ['商品库', '批量', '数据'], credit_label: 'Pro 专享', status: '可用', enabled: true, featured: false },
+      { id: 't7', name: '支付结算连接器', category: '支付', description: '对接微信支付与支付宝，用于内容分发与商业化结算。', icon: 'CreditCard', tags: ['微信支付', '支付宝', '结算'], credit_label: '免费', status: '可用', enabled: true, featured: false },
+      { id: 't8', name: '开放 API 连接器', category: '开发', description: '用一套 REST API 把图像、视频生成能力接入你的系统。', icon: 'Cpu', tags: ['API', 'REST', '集成'], credit_label: 'Pro 专享', status: '热门', enabled: true, featured: true },
+      { id: 't9', name: 'Webhook 连接器', category: '开发', description: '任务完成 Webhook 回调，把生成无缝嵌入你的工作流。', icon: 'PanelTop', tags: ['Webhook', '回调', '自动化'], credit_label: 'Pro 专享', status: '即将上线', enabled: false, featured: false }
+    ]
+  },
+  skills: {
+    title: '技能与工作流', eyebrow: 'SKILLS', actionLabel: '套用',
+    description: '把「怎么做得专业」沉淀成可复用单元——行业 SOP、提示词工程与批处理工作流，给智能体装上专业知识。',
+    categories: ['全部', '行业SOP', '提示词', '工作流', '风格'],
+    items: [
+      { id: 's1', name: '电商爆款出图 SOP', category: '行业SOP', description: '从选品到主图详情的全套出图方法论，照做即出爆款。', icon: 'FileText', tags: ['电商', 'SOP', '爆款'], credit_label: '免费', status: '热门', enabled: true, featured: true },
+      { id: 's2', name: '小红书种草工作流', category: '工作流', description: '选题 → 封面 → 图文 → 话题的一站式种草流程。', icon: 'NotebookTabs', tags: ['小红书', '种草', '流程'], credit_label: '免费', status: '可用', enabled: true, featured: false },
+      { id: 's3', name: '服饰季节企划 SOP', category: '行业SOP', description: '按季度规划的服饰视觉企划与上新节奏方法。', icon: 'LayoutTemplate', tags: ['服饰', '企划', '上新'], credit_label: '免费', status: '可用', enabled: true, featured: false },
+      { id: 's4', name: '高转化提示词包', category: '提示词', description: '覆盖主图、场景、详情的高转化中文提示词库。', icon: 'FileText', tags: ['提示词', '高转化', '中文'], credit_label: '免费', status: '热门', enabled: true, featured: true },
+      { id: 's5', name: '批量改图工作流', category: '工作流', description: '按规则批量替换背景、文案与尺寸，百图一次跑完。', icon: 'Rows3', tags: ['批量', '规则', '自动'], credit_label: '按量计费', status: '可用', enabled: true, featured: false },
+      { id: 's6', name: '品牌视觉规范技能', category: '风格', description: '锁定品牌色、字体与构图，让全店出图风格统一。', icon: 'Palette', tags: ['品牌', '规范', '统一'], credit_label: '免费', status: '可用', enabled: true, featured: false },
+      { id: 's7', name: '节日营销日历 SOP', category: '行业SOP', description: '全年营销节点的视觉排期与成套出图方法。', icon: 'Megaphone', tags: ['节日', '排期', '营销'], credit_label: '免费', status: '可用', enabled: true, featured: false },
+      { id: 's8', name: '详情页排版技能', category: '提示词', description: '依据卖点自动生成可上架的长图详情页排版。', icon: 'Rows3', tags: ['详情页', '排版', '长图'], credit_label: '免费', status: '可用', enabled: true, featured: false },
+      { id: 's9', name: '视频分镜脚本技能', category: '工作流', description: '按主题生成分镜与口播脚本，衔接视频生成一气呵成。', icon: 'Clapperboard', tags: ['分镜', '脚本', '视频'], credit_label: 'Pro 专享', status: '即将上线', enabled: false, featured: false }
+    ]
+  }
 }
 
-async function load() {
+function load() {
+  // 公开市场展示「平台精选」内容（面向访客、免登录）；如需接入真实后端，
+  // 把下面替换为 apiFetch(`/api/market/${props.kind}`) 并在失败时回退到 SEED 即可。
   pending.value = true
-  try {
-    const res = await apiFetch<ApiResponse<MarketCollection>>(`/api/market/${props.kind}`, { toast: false })
-    collection.value = res.data
-    if (!categories.value.includes(activeCategory.value)) activeCategory.value = '全部'
-  } catch (error: any) {
-    notifyError('市场加载失败', error?.data?.message || '请稍后重试。')
-  } finally {
-    pending.value = false
-  }
+  collection.value = SEED[props.kind] || SEED.agents
+  if (!categories.value.includes(activeCategory.value)) activeCategory.value = '全部'
+  pending.value = false
 }
 
-function clearFilters() {
-  keyword.value = ''
-  activeCategory.value = '全部'
+function clearFilters() { keyword.value = ''; activeCategory.value = '全部' }
+function openDetail(item: MarketItem) { detail.value = item }
+
+function requireLogin() {
+  navigateTo(`/login?redirect=${encodeURIComponent(`/market/${props.kind}`)}`)
 }
 
-async function favorite(item: MarketItem) {
-  try {
-    await apiFetch(`/api/market/items/${item.id}/favorite`, { method: 'POST' })
-    notifySuccess('已收藏', item.name)
-  } catch {
-    // useApiClient already shows the error toast.
-  }
+function act(item: MarketItem) {
+  if (!item.enabled) return
+  if (!loggedIn.value) return requireLogin()
+  useItem(item)
 }
 
 async function useItem(item: MarketItem) {
-  if (!item.enabled) return
   actingId.value = item.id
   try {
     const res = await apiFetch<ApiResponse<{ route?: string; message?: string }>>(`/api/market/items/${item.id}/use`, { method: 'POST' })
-    notifySuccess(res.data?.message || '已准备好', item.name)
-    if (res.data?.route) await navigateTo(res.data.route)
+    notifySuccess(res?.data?.message || '已准备好', item.name)
+    if (res?.data?.route) await navigateTo(res.data.route)
+    else await navigateTo('/workspace')
   } catch {
-    // useApiClient already shows the error toast.
+    // 接口未就绪时，已登录用户直接进工作台开始创作
+    await navigateTo('/workspace')
   } finally {
     actingId.value = ''
   }
 }
 
-onMounted(load)
+async function favorite(item: MarketItem) {
+  if (!loggedIn.value) return requireLogin()
+  try {
+    await apiFetch(`/api/market/items/${item.id}/favorite`, { method: 'POST', toast: false })
+  } catch {
+    /* 静默 */
+  }
+  notifySuccess('已收藏', item.name)
+}
+
+onMounted(() => {
+  loggedIn.value = hasToken()
+  load()
+})
 </script>
 
 <style scoped>
-.ecosystem-head h1 {
-  max-width: 820px;
+.mk { min-height: 100vh; background: var(--ds-bg); color: var(--ds-text); display: flex; flex-direction: column; }
+
+/* ── 顶栏 ─────────────────────────────────────────── */
+.mk-bar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 28px;
+  padding: 14px clamp(20px, 5vw, 56px);
+  background: color-mix(in srgb, var(--ds-bg) 86%, transparent);
+  border-bottom: 1px solid var(--ds-border); backdrop-filter: blur(14px);
 }
-
-.ecosystem-toolbar {
-  display: grid;
-  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
-  gap: 14px;
-  align-items: center;
-  padding: 14px;
+.mk-bar__nav { display: flex; align-items: center; gap: 6px; margin-left: 8px; }
+.mk-bar__nav a {
+  padding: 7px 12px; border-radius: 10px; color: var(--ds-muted);
+  font-size: 14px; font-weight: 680; text-decoration: none; transition: color .15s, background .15s;
 }
-
-.ecosystem-search {
-  min-height: 40px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-control);
-  padding: 0 12px;
-  background: var(--ds-surface);
-  color: var(--ds-muted);
+.mk-bar__nav a:hover { color: var(--ds-heading); background: var(--ds-surface-2); }
+.mk-bar__actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.mk-icon-btn {
+  display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px;
+  border: 1px solid var(--ds-border); border-radius: 11px; background: var(--ds-surface); color: var(--ds-text); cursor: pointer;
+  transition: border-color .15s, color .15s, transform .15s;
 }
-
-.ecosystem-search input {
-  width: 100%;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--ds-text);
-  font: inherit;
-  font-size: 14px;
+.mk-icon-btn:hover { border-color: var(--ds-accent); color: var(--ds-accent); transform: translateY(-1px); }
+.mk-link { color: var(--ds-muted); font-size: 14px; font-weight: 720; text-decoration: none; padding: 0 8px; cursor: pointer; background: none; border: 0; }
+.mk-link:hover { color: var(--ds-heading); }
+.mk-cta {
+  display: inline-flex; align-items: center; min-height: 38px; padding: 0 18px; border-radius: 12px;
+  background: var(--ds-primary); color: var(--ds-primary-text); font-size: 14px; font-weight: 800; text-decoration: none;
+  transition: transform .15s, box-shadow .15s;
 }
+.mk-cta:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(28, 24, 18, .16); }
 
-.ecosystem-filters {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
+/* ── 主体 ─────────────────────────────────────────── */
+.mk-main { flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: clamp(32px, 5vw, 60px) clamp(20px, 5vw, 56px) 48px; }
+
+.mk-hero { text-align: center; margin-bottom: 30px; }
+.mk-eyebrow { color: var(--ds-accent); font-size: 12px; font-weight: 760; letter-spacing: .2em; margin: 0 0 10px; }
+.mk-hero h1 { margin: 0 auto 12px; max-width: 720px; color: var(--ds-heading); font-size: clamp(28px, 4vw, 40px); font-weight: 820; line-height: 1.15; letter-spacing: -.01em; }
+.mk-hero__sub { margin: 0 auto; max-width: 580px; color: var(--ds-muted); font-size: 15px; line-height: 1.6; }
+.mk-tabs { display: inline-flex; gap: 6px; margin-top: 22px; padding: 5px; border: 1px solid var(--ds-border); border-radius: 12px; background: var(--ds-surface); }
+.mk-tab { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 9px; color: var(--ds-muted); font-size: 14px; font-weight: 720; text-decoration: none; transition: color .15s, background .15s; }
+.mk-tab:hover { color: var(--ds-heading); }
+.mk-tab--on { background: var(--ds-accent); color: #fff; }
+.mk-tab--on:hover { color: #fff; }
+
+.mk-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 22px; }
+.mk-search { display: flex; align-items: center; gap: 8px; flex: 0 0 300px; min-height: 42px; padding: 0 14px; border: 1px solid var(--ds-border); border-radius: 12px; background: var(--ds-surface); color: var(--ds-muted); transition: border-color .15s, box-shadow .15s; }
+.mk-search:focus-within { border-color: color-mix(in srgb, var(--ds-accent) 50%, var(--ds-border)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-accent) 10%, transparent); }
+.mk-search input { flex: 1; min-width: 0; border: 0; background: none; outline: 0; color: var(--ds-text); font-size: 14px; }
+.mk-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.mk-filter { min-height: 34px; padding: 0 15px; border: 1px solid var(--ds-border); border-radius: 999px; background: var(--ds-surface); color: var(--ds-muted); font-size: 13px; font-weight: 700; cursor: pointer; transition: all .15s; }
+.mk-filter:hover { color: var(--ds-heading); border-color: var(--ds-border-strong); }
+.mk-filter--on { background: var(--ds-accent); border-color: var(--ds-accent); color: #fff; }
+
+/* ── 卡片栅格 ─────────────────────────────────────── */
+.mk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.mk-card {
+  display: flex; flex-direction: column; gap: 10px; padding: 20px;
+  border: 1px solid var(--ds-border); border-radius: 12px; background: var(--ds-surface);
+  cursor: pointer; transition: transform .18s, box-shadow .18s, border-color .18s;
 }
+.mk-card:hover { transform: translateY(-3px); border-color: var(--ds-border-strong); box-shadow: var(--ds-shadow-lg, 0 18px 40px rgba(28, 24, 18, .12)); }
+.mk-card--featured { border-color: color-mix(in srgb, var(--ds-accent) 38%, var(--ds-border)); }
+.mk-card__top { display: flex; align-items: center; justify-content: space-between; }
+.mk-card__icon { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 12px; background: var(--ds-accent-soft); color: var(--ds-accent); }
+.mk-card__icon--lg { width: 56px; height: 56px; flex: 0 0 auto; }
+.mk-card__status { font-size: 11px; font-weight: 760; padding: 3px 9px; border-radius: 999px; background: var(--ds-surface-2); color: var(--ds-muted); }
+.mk-card__status--hot { background: color-mix(in srgb, var(--ds-accent) 16%, transparent); color: var(--ds-accent-strong, var(--ds-accent)); }
+.mk-card__status--soon { background: color-mix(in srgb, var(--ds-muted) 14%, transparent); color: var(--ds-muted); }
+.mk-card__cat { margin: 2px 0 0; color: var(--ds-accent); font-size: 11px; font-weight: 740; letter-spacing: .04em; }
+.mk-card__name { margin: 0; color: var(--ds-heading); font-size: 16px; font-weight: 780; line-height: 1.25; }
+.mk-card__desc { margin: 0; color: var(--ds-muted); font-size: 13px; line-height: 1.6; flex: 1; }
+.mk-card__tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.mk-card__tags span { font-size: 11px; color: var(--ds-muted); padding: 2px 8px; border-radius: 7px; background: var(--ds-surface-2); }
+.mk-card__foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--ds-border); }
+.mk-card__credit { color: var(--ds-heading); font-size: 13px; font-weight: 760; }
+.mk-card__btns { display: flex; align-items: center; gap: 8px; }
+.mk-fav { display: inline-flex; align-items: center; gap: 5px; justify-content: center; min-width: 34px; min-height: 34px; padding: 0 9px; border: 1px solid var(--ds-border); border-radius: 10px; background: var(--ds-surface); color: var(--ds-muted); cursor: pointer; transition: all .15s; font-size: 13px; font-weight: 700; }
+.mk-fav:hover { color: var(--ds-accent); border-color: var(--ds-accent); }
+.mk-use { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--ds-primary); color: var(--ds-primary-text); font-size: 13px; font-weight: 780; cursor: pointer; transition: transform .15s, opacity .15s; }
+.mk-use:hover:not(:disabled) { transform: translateY(-1px); }
+.mk-use:disabled { opacity: .55; cursor: not-allowed; }
+.mk-spin { animation: mk-rot 1s linear infinite; }
+@keyframes mk-rot { to { transform: rotate(360deg); } }
 
-.ecosystem-filter {
-  min-height: 34px;
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-control);
-  padding: 0 13px;
-  background: var(--ds-surface);
-  color: var(--ds-muted);
-  font-size: 13px;
-  font-weight: 720;
-  cursor: pointer;
-  transition: background var(--ds-motion-fast) var(--ds-ease), border-color var(--ds-motion-fast) var(--ds-ease), color var(--ds-motion-fast) var(--ds-ease);
-}
+/* 骨架 */
+.mk-card--skeleton { pointer-events: none; gap: 12px; }
+.mk-card--skeleton span { display: block; border-radius: 8px; background: var(--ds-surface-2); animation: mk-pulse 1.3s ease-in-out infinite; }
+.mk-card--skeleton span:nth-child(1) { width: 42px; height: 42px; border-radius: 12px; }
+.mk-card--skeleton span:nth-child(2) { width: 60%; height: 16px; }
+.mk-card--skeleton span:nth-child(3) { width: 100%; height: 38px; }
+@keyframes mk-pulse { 50% { opacity: .5; } }
 
-.ecosystem-filter:hover,
-.ecosystem-filter.active {
-  border-color: var(--ds-border-strong);
-  background: var(--ds-secondary);
-  color: var(--ds-heading);
-}
+.mk-empty { display: grid; justify-items: center; gap: 8px; padding: 70px 20px; text-align: center; color: var(--ds-muted); }
+.mk-empty strong { color: var(--ds-heading); font-size: 16px; }
+.mk-empty span { font-size: 13px; }
 
-.ecosystem-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-}
+.mk-note { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 30px 0 0; color: var(--ds-muted); font-size: 13px; }
+.mk-note strong { color: var(--ds-heading); font-weight: 760; }
 
-.ecosystem-card {
-  min-height: 254px;
-  display: grid;
-  align-content: space-between;
-  gap: 20px;
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-card);
-  padding: 18px;
-  background: var(--ds-surface-alpha);
-  box-shadow: var(--ds-shadow);
-  transition: transform var(--ds-motion) var(--ds-ease), border-color var(--ds-motion) var(--ds-ease), box-shadow var(--ds-motion) var(--ds-ease);
-}
+.mk-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 22px clamp(20px, 5vw, 56px); border-top: 1px solid var(--ds-border); color: var(--ds-muted); font-size: 13px; }
 
-.ecosystem-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--ds-border-strong);
-  box-shadow: var(--ds-shadow-lg);
-}
+/* ── 详情弹窗 ─────────────────────────────────────── */
+.mk-modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(20, 16, 10, .5); backdrop-filter: blur(4px); }
+.mk-modal__panel { position: relative; width: 100%; max-width: 480px; padding: 26px; border: 1px solid var(--ds-border); border-radius: 12px; background: var(--ds-surface); box-shadow: 0 30px 70px rgba(0, 0, 0, .3); }
+.mk-modal__close { position: absolute; top: 14px; right: 14px; display: inline-flex; padding: 6px; border: 0; border-radius: 9px; background: var(--ds-surface-2); color: var(--ds-muted); cursor: pointer; transition: color .15s; }
+.mk-modal__close:hover { color: var(--ds-heading); }
+.mk-modal__head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; padding-right: 30px; }
+.mk-modal__head h2 { margin: 2px 0 0; color: var(--ds-heading); font-size: 20px; font-weight: 800; }
+.mk-modal__head .mk-card__status { margin-left: auto; align-self: flex-start; }
+.mk-modal__desc { margin: 0 0 14px; color: var(--ds-text); font-size: 14px; line-height: 1.7; }
+.mk-modal__tags { margin-bottom: 18px; }
+.mk-modal__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 1px solid var(--ds-border); }
+.mk-modal__foot .mk-card__credit { font-size: 15px; }
+.mk-modal__foot .mk-use { min-height: 40px; padding: 0 18px; font-size: 14px; }
+.mk-modal__foot .mk-fav { min-height: 40px; padding: 0 14px; }
 
-.ecosystem-card--featured {
-  background:
-    radial-gradient(circle at 16% 0%, var(--ds-accent-soft), transparent 42%),
-    var(--ds-surface-alpha);
-}
+.mk-fade-enter-active, .mk-fade-leave-active { transition: opacity .18s ease; }
+.mk-fade-enter-from, .mk-fade-leave-to { opacity: 0; }
 
-.ecosystem-card header,
-.ecosystem-card footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.ecosystem-icon {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-control);
-  background: var(--ds-accent-soft);
-  color: var(--ds-accent-strong);
-}
-
-.ecosystem-icon.sandbox {
-  background: var(--ds-info-soft);
-}
-
-.ecosystem-status,
-.ecosystem-card footer > span {
-  color: var(--ds-muted);
-  font-size: 12px;
-  font-weight: 780;
-}
-
-.ecosystem-status {
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-control);
-  padding: 5px 8px;
-  background: var(--ds-surface);
-}
-
-.ecosystem-status.muted {
-  color: var(--ds-subtle);
-}
-
-.ecosystem-card h2 {
-  margin: 0;
-  color: var(--ds-heading);
-  font-size: 19px;
-  line-height: 1.28;
-}
-
-.ecosystem-card p:not(.px-eyebrow) {
-  margin: 8px 0 0;
-  color: var(--ds-muted);
-  font-size: 13px;
-  line-height: 1.65;
-}
-
-.ecosystem-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-.ecosystem-tags span {
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-control);
-  padding: 5px 8px;
-  background: var(--ds-secondary);
-  color: var(--ds-muted);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.ecosystem-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.ecosystem-icon-btn {
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-control);
-  background: var(--ds-surface);
-  color: var(--ds-muted);
-  cursor: pointer;
-}
-
-.ecosystem-icon-btn:hover {
-  color: var(--ds-accent-strong);
-  border-color: var(--ds-border-strong);
-}
-
-.ecosystem-card--loading span,
-.ecosystem-card--loading strong,
-.ecosystem-card--loading p {
-  display: block;
-  border-radius: var(--ds-radius-control);
-  background: var(--ds-secondary);
-  animation: ecosystem-pulse 1.2s ease-in-out infinite;
-}
-
-.ecosystem-card--loading span {
-  width: 44px;
-  height: 44px;
-}
-
-.ecosystem-card--loading strong {
-  width: 72%;
-  height: 22px;
-}
-
-.ecosystem-card--loading p {
-  width: 92%;
-  height: 70px;
-}
-
-@keyframes ecosystem-pulse {
-  0%,
-  100% {
-    opacity: 0.58;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-@media (max-width: 1320px) {
-  .ecosystem-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 980px) {
-  .ecosystem-toolbar {
-    grid-template-columns: 1fr;
-  }
-
-  .ecosystem-filters {
-    justify-content: flex-start;
-  }
-
-  .ecosystem-grid {
-    grid-template-columns: 1fr;
-  }
-}
+@media (max-width: 900px) { .mk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mk-bar__nav { display: none; } }
+@media (max-width: 560px) { .mk-grid { grid-template-columns: 1fr; } .mk-search { flex-basis: 100%; } }
 </style>

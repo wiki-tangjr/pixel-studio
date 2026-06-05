@@ -623,7 +623,7 @@ function formatDate(value: string) {
   display: grid;
   place-items: center;
   width: 64px; height: 64px;
-  border-radius: 18px;
+  border-radius: 12px;
   background: var(--ds-surface-2);
   color: var(--ds-muted);
   margin-bottom: 4px;

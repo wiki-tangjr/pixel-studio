@@ -709,7 +709,7 @@ function compactFieldName(value: string) {
   gap: 10px;
   min-width: 0;
   border: 1px solid var(--ds-border);
-  border-radius: 16px;
+  border-radius: 12px;
   padding: 12px;
   background: var(--ds-surface-2);
   color: var(--ds-muted);
@@ -731,7 +731,7 @@ function compactFieldName(value: string) {
   gap: 12px;
   min-width: 0;
   border: 1px solid var(--ds-warning-soft);
-  border-radius: 16px;
+  border-radius: 12px;
   padding: 12px;
   background: var(--ds-warning-soft);
 }

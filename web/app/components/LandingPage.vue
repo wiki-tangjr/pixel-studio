@@ -13,10 +13,50 @@
           </span>
         </div>
         <div class="proto-nav__links">
-          <NuxtLink to="/workspace">
-            <LayoutDashboard :size="15" aria-hidden="true" />
-            工作台
-          </NuxtLink>
+          <div class="proto-nav__dropdown">
+            <NuxtLink class="proto-market-trigger" to="/workspace" aria-haspopup="true">
+              <LayoutDashboard :size="15" aria-hidden="true" />
+              工作台
+              <ChevronDown class="proto-market-caret" :size="14" aria-hidden="true" />
+            </NuxtLink>
+            <div class="proto-market-menu proto-market-menu--tools" role="menu" aria-label="工作台子菜单">
+              <div class="proto-market-menu__eyebrow">创作工具</div>
+              <div class="proto-market-grid">
+                <NuxtLink class="proto-market-card" to="/workspace?tool=text-generate" role="menuitem">
+                  <span class="proto-market-card__icon"><MessageSquareText :size="20" aria-hidden="true" /></span>
+                  <span class="proto-market-card__body">
+                    <strong class="proto-market-card__title">文字工作台</strong>
+                    <small class="proto-market-card__desc">对话生成文章、代码</small>
+                  </span>
+                </NuxtLink>
+                <NuxtLink class="proto-market-card" to="/workspace" role="menuitem">
+                  <span class="proto-market-card__icon"><ImagePlus :size="20" aria-hidden="true" /></span>
+                  <span class="proto-market-card__body">
+                    <strong class="proto-market-card__title">图形工作台</strong>
+                    <small class="proto-market-card__desc">文生图、图生图、编辑</small>
+                  </span>
+                </NuxtLink>
+                <NuxtLink class="proto-market-card" to="/workspace?tool=video" role="menuitem">
+                  <span class="proto-market-card__icon"><Clapperboard :size="20" aria-hidden="true" /></span>
+                  <span class="proto-market-card__body">
+                    <strong class="proto-market-card__title">视频工作台</strong>
+                    <small class="proto-market-card__desc">剧本到成片，全流程</small>
+                  </span>
+                </NuxtLink>
+                <NuxtLink class="proto-market-card" to="/workspace?tool=site-builder" role="menuitem">
+                  <span class="proto-market-card__icon"><Globe :size="20" aria-hidden="true" /></span>
+                  <span class="proto-market-card__body">
+                    <strong class="proto-market-card__title">一句话建站</strong>
+                    <small class="proto-market-card__desc">自然语言生成完整网站</small>
+                  </span>
+                </NuxtLink>
+              </div>
+              <div class="proto-market-menu__foot">
+                <span>全流程 AI 创作能力</span>
+                <NuxtLink class="proto-market-menu__more" to="/workspace">进入工作台 <ArrowRight :size="14" aria-hidden="true" /></NuxtLink>
+              </div>
+            </div>
+          </div>
           <div class="proto-nav__dropdown">
             <NuxtLink class="proto-market-trigger" to="/market" aria-haspopup="true">
               <Store :size="15" aria-hidden="true" />
@@ -39,7 +79,7 @@
                 <NuxtLink class="proto-market-card" to="/market/skills" role="menuitem">
                   <span class="proto-market-card__icon"><Sparkles :size="20" aria-hidden="true" /></span>
                   <strong class="proto-market-card__title">技能</strong>
-                  <small class="proto-market-card__desc">提示词，批量修图</small>
+                  <small class="proto-market-card__desc">提示词，工作流</small>
                 </NuxtLink>
               </div>
               <div class="proto-market-menu__foot">
@@ -113,8 +153,8 @@
           </p>
 
           <div class="lp-fade-4 flex items-center gap-4 mb-12">
-            <NuxtLink to="/register" class="lp-glow-md group flex items-center gap-2 bg-gold-600 hover:bg-gold-500 text-white px-7 py-3.5 rounded-full text-sm font-semibold transition-colors">
-              免费开始使用
+            <NuxtLink to="/register" class="lp-glow-md group flex items-center gap-2 bg-gold-600 hover:bg-gold-500 text-white px-7 py-3.5 rounded-xl text-sm font-semibold transition-colors">
+              即刻点亮创意
               <ArrowRight class="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </NuxtLink>
             <NuxtLink to="/showcases" class="group flex items-center gap-2.5 text-muted-foreground hover:text-foreground text-sm transition-colors">
@@ -401,7 +441,7 @@
           </div>
         </div>
         <div class="pt-7 border-t border-border flex flex-col md:flex-row items-center justify-between gap-3">
-          <div class="text-sm text-foreground">© 2026 昆明像素群岛网络科技有限公司 · 平台内容均由 AI 生成，请遵守平台与版权规范</div>
+          <div class="text-sm text-foreground">© 2026 昆明像素群岛网络科技有限公司 · 请遵守平台与版权规范</div>
           <!-- 备案号请替换为实际取得的号码 -->
           <div class="text-sm text-foreground md:mr-10">京ICP备 XXXXXXXX 号　·　让创意秒级落地</div>
         </div>
@@ -434,7 +474,9 @@ import {
   ShieldCheck,
   Cpu,
   Sun,
-  Moon
+  Moon,
+  MessageSquareText,
+  Globe
 } from 'lucide-vue-next'
 
 const { publicApiURL } = usePublicApi()
@@ -538,7 +580,7 @@ const CAPABILITIES = [
   { title: '图像修复', copy: '旧照 / 商品 / 人像', icon: Eraser, to: '/repair' },
   { title: '高清放大', copy: '1K / 2K / 4K', icon: Maximize, to: '/upscale' },
   { title: '项目库', copy: '任务与素材沉淀', icon: Layers3, to: '/projects' },
-  { title: '作品资产', copy: '复用与收藏', icon: Images, to: '/works' }
+  { title: '网站生成', copy: '自然语言 / 写代码', icon: Globe, to: '/workspace?tool=site-builder' }
 ]
 
 // Bento 行业大图轮播：每个行业一张代表图，自动切换 + 标签同步高亮
@@ -792,7 +834,7 @@ onBeforeUnmount(() => {
 .proto-market-trigger { z-index: 3; }
 .proto-market-menu {
   position: absolute; top: calc(100% + 12px); left: 50%; z-index: 30; width: 428px;
-  border: 1px solid color-mix(in srgb, var(--ds-accent) 14%, var(--ds-border)); border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--ds-accent) 14%, var(--ds-border)); border-radius: 12px;
   background: color-mix(in srgb, var(--ds-surface) 92%, transparent);
   box-shadow: 0 22px 50px -20px rgba(60, 44, 16, 0.34), 0 3px 9px rgba(28, 24, 18, 0.07), inset 0 1px rgba(255, 255, 255, 0.55);
   opacity: 0; padding: 12px; pointer-events: none; transform: translate(-50%, 8px) scale(0.985); transform-origin: top center;
@@ -803,7 +845,7 @@ onBeforeUnmount(() => {
 .proto-market-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
 .proto-market-menu .proto-market-card {
   display: flex; flex-direction: column; align-items: center; gap: 0;
-  border: 1px solid var(--ds-border); border-radius: 13px;
+  border: 1px solid var(--ds-border); border-radius: 10px;
   background: color-mix(in srgb, var(--ds-surface-2) 50%, transparent);
   padding: 16px 9px 13px; text-align: center; text-decoration: none;
   transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
@@ -842,20 +884,26 @@ onBeforeUnmount(() => {
 :global(:root[data-theme='dark'] .proto-market-menu) { background: color-mix(in srgb, var(--ds-surface) 90%, transparent); border-color: color-mix(in srgb, var(--ds-accent) 20%, var(--ds-border)); box-shadow: 0 28px 64px rgba(0, 0, 0, 0.55), inset 0 1px rgba(255, 255, 255, 0.06); }
 :global(:root[data-theme='dark'] .proto-market-card) { background: var(--ds-surface-2); }
 :global(:root[data-theme='dark'] .proto-market-card:hover), :global(:root[data-theme='dark'] .proto-market-card:focus-visible) { background: #332d1e; border-color: color-mix(in srgb, var(--ds-accent) 50%, var(--ds-border)); }
+/* ── 「工作台」二级菜单：复用市场全部样式，仅改为 2×2 横向卡片 ───────────── */
+.proto-market-menu--tools { width: 440px; }
+.proto-market-menu--tools .proto-market-grid { grid-template-columns: 1fr 1fr; gap: 9px; }
+.proto-market-menu--tools .proto-market-card { flex-direction: row; align-items: center; gap: 11px; text-align: left; padding: 12px 12px; }
+.proto-market-menu--tools .proto-market-card__icon { margin-bottom: 0; flex: 0 0 auto; }
+.proto-market-card__body { display: flex; flex-direction: column; min-width: 0; }
 .proto-nav__actions { display: flex; align-items: center; gap: 10px; }
 .proto-theme {
   display: inline-flex; align-items: center; justify-content: center;
   width: 38px; height: 38px; flex: 0 0 auto;
-  border: 1px solid var(--ds-border); border-radius: 11px;
+  border: 1px solid var(--ds-border); border-radius: 12px;
   background: transparent; color: var(--ds-accent); cursor: pointer;
   transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
 }
 .proto-theme:hover { background: var(--ds-surface-2); border-color: var(--ds-border-strong); transform: translateY(-1px); }
 .proto-theme:focus-visible { outline: 2px solid var(--ds-border-focus); outline-offset: 2px; }
-.proto-link { color: var(--ds-muted); font-size: 14px; font-weight: 720; text-decoration: none; min-height: 38px; display: inline-flex; align-items: center; border-radius: 11px; padding: 0 14px; }
+.proto-link { color: var(--ds-muted); font-size: 14px; font-weight: 720; text-decoration: none; min-height: 38px; display: inline-flex; align-items: center; border-radius: 12px; padding: 0 14px; }
 .proto-link:hover { color: var(--ds-text); }
 .proto-primary {
-  min-height: 38px; display: inline-flex; align-items: center; border: 0; border-radius: 11px; padding: 0 14px;
+  min-height: 38px; display: inline-flex; align-items: center; border: 0; border-radius: 12px; padding: 0 14px;
   background: var(--ds-primary); color: var(--ds-primary-text); text-decoration: none; font-weight: 820;
   transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
 }
@@ -907,7 +955,7 @@ onBeforeUnmount(() => {
 .lp-cta { background: linear-gradient(180deg, var(--ds-bg-soft), var(--ds-bg)); }
 .lp-cta-card {
   border: 1px solid color-mix(in srgb, var(--ds-accent) 32%, var(--ds-border));
-  border-radius: 24px;
+  border-radius: 12px;
   padding: clamp(48px, 6vw, 84px) 32px;
   background:
     radial-gradient(circle at 50% -8%, color-mix(in srgb, var(--ds-accent) 22%, transparent), transparent 56%),
@@ -1010,7 +1058,7 @@ onBeforeUnmount(() => {
 }
 .lp-bento-ic {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 52px; height: 52px; flex: 0 0 auto; border-radius: 15px;
+  width: 52px; height: 52px; flex: 0 0 auto; border-radius: 12px;
   background: var(--ds-accent-soft); color: var(--ds-accent);
 }
 .lp-bento-go { opacity: 0.92; }
