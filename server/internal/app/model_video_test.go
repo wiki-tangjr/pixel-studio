@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestIsVideoTaskType(t *testing.T) {
@@ -105,6 +106,30 @@ func TestCallVideoModelFailure(t *testing.T) {
 	_, err := CallVideoModel(ModelBackendConfig{BaseURL: srv.URL, APIKey: "k", ModelCode: "sora-2", TimeoutSeconds: 30}, TaskRecord{ID: 4, Prompt: "x"})
 	if err == nil || !strings.Contains(err.Error(), "内容违规") {
 		t.Fatalf("expected failure error with gateway message, got %v", err)
+	}
+}
+
+// 轮询遇到持续永久错误（如 404/401）时应快速失败并透出原因，而非空转到超时。
+func TestCallVideoModelPollFailFast(t *testing.T) {
+	t.Setenv("VIDEO_POLL_INTERVAL_SECONDS", "1")
+	t.Setenv("VIDEO_POLL_MAX_FAILURES", "3")
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/v1/videos" && r.Method == http.MethodPost {
+			_ = json.NewEncoder(w).Encode(map[string]interface{}{"id": "vid_x", "status": "queued"})
+			return
+		}
+		w.WriteHeader(http.StatusNotFound) // 状态轮询一直 404（任务不存在/协议不兼容）
+		_, _ = w.Write([]byte(`{"error":"not found"}`))
+	}))
+	defer srv.Close()
+
+	start := time.Now()
+	_, err := CallVideoModel(ModelBackendConfig{BaseURL: srv.URL, APIKey: "k", ModelCode: "sora-2", TimeoutSeconds: 600}, TaskRecord{ID: 9, Prompt: "x"})
+	if err == nil || !strings.Contains(err.Error(), "连续") {
+		t.Fatalf("expected fail-fast error mentioning consecutive failures, got %v", err)
+	}
+	if elapsed := time.Since(start); elapsed > 30*time.Second {
+		t.Fatalf("should fail fast (~3s), took %v", elapsed)
 	}
 }
 

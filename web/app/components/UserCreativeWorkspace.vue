@@ -250,7 +250,7 @@
                   </div>
                 </div>
 
-                <div class="ws-field">
+                <div v-if="activeToolId !== 'video'" class="ws-field">
                   <label class="ws-flabel">生成数量</label>
                   <div class="ws-segrow">
                     <button v-for="n in countOptions" :key="n" type="button" :class="{ active: toolForm.generate_count === n }" @click="toolForm.generate_count = n">{{ n }}</button>
@@ -336,8 +336,8 @@
                     <video v-if="asset.type === 'video'" class="ws-result__video" :src="asset.url" controls playsinline preload="metadata"></video>
                     <img v-else :src="asset.url" :alt="`结果 ${asset.index || 1}`" />
                     <div class="ws-result__hover">
-                      <button class="ws-rbtn" type="button" aria-label="查看图片" title="查看" @click="openAsset(asset.url)"><Eye :size="16" aria-hidden="true" /></button>
-                      <button class="ws-rbtn" type="button" aria-label="下载图片" title="下载" @click="openAsset(asset.url)"><Download :size="16" aria-hidden="true" /></button>
+                      <button class="ws-rbtn" type="button" :aria-label="asset.type === 'video' ? '查看视频' : '查看图片'" title="查看" @click="openAsset(asset.url)"><Eye :size="16" aria-hidden="true" /></button>
+                      <button class="ws-rbtn" type="button" :aria-label="asset.type === 'video' ? '下载视频' : '下载图片'" title="下载" @click="openAsset(asset.url)"><Download :size="16" aria-hidden="true" /></button>
                       <button class="ws-rbtn" type="button" aria-label="收藏作品" title="收藏" @click="favoriteTask(lastTask)"><Heart :size="16" aria-hidden="true" /></button>
                       <button class="ws-rbtn" type="button" aria-label="复用参数" title="复用" @click="reuseTask(lastTask)"><Repeat2 :size="16" aria-hidden="true" /></button>
                     </div>
@@ -632,9 +632,11 @@ const lastTask = computed(() => tasks.value.find((item) => taskOutputType(item) 
 const lastTaskAssets = computed(() => {
   const assets = lastTask.value?.metadata?.result_assets
   if (Array.isArray(assets) && assets.length) {
-    const images = assets.filter((item: any) => item?.type !== 'web' && item?.url)
-    if (images.length) return images
+    const usable = assets.filter((item: any) => item?.type !== 'web' && item?.url)
+    if (usable.length) return usable
   }
+  // 仅图片类工具在无任务时回退展示历史作品；视频/文本/网页不回退（显示空状态），避免串台历史图片。
+  if (lastTaskCategory.value !== 'image') return []
   return works.value.slice(0, 4).map((item, index) => ({ url: item.image_url, index: index + 1, resolution: item.resolution }))
 })
 const lastTaskText = computed<string>(() => lastTask.value?.metadata?.result_text || '')
@@ -652,6 +654,7 @@ const taskProgressWidth = computed(() => {
 const estimatedCostLabel = computed(() => {
   if (outputType.value === 'text') return `${formatNumber(0.5)} 点`
   if (outputType.value === 'web') return `${formatNumber(3)} 点`
+  if (activeTool.value?.capability === 'video_generate') return `${formatNumber(12)} 点`
   const count = Number(toolForm.generate_count || 1)
   const base = activeTool.value?.capability === 'video_generate' ? 12 : activeTool.value?.capability === 'image_upscale' ? 2 : activeTool.value?.capability === 'background_replace' ? 1.6 : 1
   return `${formatNumber(base * count)} 点`

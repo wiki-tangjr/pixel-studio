@@ -666,11 +666,15 @@ func finalizeVideoURL(backend ModelBackendConfig, base, rawURL, jobID string, ta
 		return rawURL, nil
 	}
 	if strings.HasPrefix(strings.ToLower(rawURL), "data:") {
-		if i := strings.Index(rawURL, ","); i >= 0 {
-			if data, err := base64.StdEncoding.DecodeString(rawURL[i+1:]); err == nil {
-				return saveVideoBytes(data, taskID)
-			}
+		i := strings.Index(rawURL, ",")
+		if i < 0 {
+			return "", errors.New("data: 视频 URI 格式不合法")
 		}
+		data, err := base64.StdEncoding.DecodeString(rawURL[i+1:])
+		if err != nil {
+			return "", fmt.Errorf("data: 视频 URI 解码失败: %w", err)
+		}
+		return saveVideoBytes(data, taskID)
 	}
 	if jobID == "" {
 		return "", errors.New("视频生成完成但未返回可用地址")
@@ -770,8 +774,27 @@ func CallVideoModel(backend ModelBackendConfig, task TaskRecord) (string, error)
 	if interval <= 0 {
 		interval = 5 * time.Second
 	}
+	// 连续失败（网络错误 / 非 2xx / 非 JSON）达到上限即提前失败，避免网关持续返回 404/401/HTML 时空转到超时、
+	// 也避免把「协议不兼容 / 鉴权失效 / 任务不存在」误报成「超时」，错误信息透出最后一次失败原因。
+	maxFailures := EnvInt("VIDEO_POLL_MAX_FAILURES", 12)
+	if maxFailures <= 0 {
+		maxFailures = 12
+	}
+	failures := 0
+	var lastErr error
+	failOrContinue := func(err error) (string, error, bool) {
+		lastErr = err
+		failures++
+		if failures >= maxFailures {
+			return "", fmt.Errorf("视频网关连续 %d 次轮询失败: %v", failures, err), true
+		}
+		return "", nil, false
+	}
 	for {
 		if time.Now().After(deadline) {
+			if lastErr != nil {
+				return "", fmt.Errorf("视频生成超时（最后错误: %v）", lastErr)
+			}
 			return "", errors.New("视频生成超时")
 		}
 		time.Sleep(interval)
@@ -782,17 +805,27 @@ func CallVideoModel(backend ModelBackendConfig, task TaskRecord) (string, error)
 		statusReq.Header.Set("Authorization", "Bearer "+strings.TrimSpace(backend.APIKey))
 		sresp, serr := client.Do(statusReq)
 		if serr != nil {
-			continue // 瞬时网络错误：继续轮询直到超时
+			if _, e, stop := failOrContinue(serr); stop {
+				return "", e
+			}
+			continue
 		}
 		sraw, _ := io.ReadAll(io.LimitReader(sresp.Body, 8<<20))
 		_ = sresp.Body.Close()
 		if sresp.StatusCode < 200 || sresp.StatusCode >= 300 {
+			if _, e, stop := failOrContinue(fmt.Errorf("轮询返回 %d: %s", sresp.StatusCode, strings.TrimSpace(string(sraw)))); stop {
+				return "", e
+			}
 			continue
 		}
 		var st videoJobResponse
 		if json.Unmarshal(sraw, &st) != nil {
+			if _, e, stop := failOrContinue(fmt.Errorf("轮询响应非预期 JSON: %s", strings.TrimSpace(string(sraw)))); stop {
+				return "", e
+			}
 			continue
 		}
+		failures = 0 // 收到一次有效响应即重置连续失败计数
 		done, ok := videoStatusDone(st.Status)
 		if !done {
 			continue
@@ -816,6 +849,13 @@ func CompleteTaskWithVideo(task TaskRecord, backend ModelBackendConfig) (TaskRec
 	videoBackend := backend
 	if minTimeout := EnvInt("VIDEO_GENERATE_TIMEOUT_SECONDS", 600); videoBackend.TimeoutSeconds < minTimeout {
 		videoBackend.TimeoutSeconds = minTimeout
+	}
+	// 关键不变量：视频必须在巡检判定卡死(并退款)之前结束，否则会出现「成功出图 + 被退款」的免费出图。
+	// 无论环境怎么配，都把视频超时夹到巡检阈值之下（留 120s 余量）。
+	if janitorSecs := int(StuckTaskTimeout() / time.Second); janitorSecs > 0 {
+		if maxSafe := janitorSecs - 120; maxSafe > 0 && videoBackend.TimeoutSeconds > maxSafe {
+			videoBackend.TimeoutSeconds = maxSafe
+		}
 	}
 	url, err := CallVideoModel(videoBackend, task)
 	if err != nil {
