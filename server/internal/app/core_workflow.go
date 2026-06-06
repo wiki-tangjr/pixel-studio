@@ -129,6 +129,29 @@ func (s *BusinessStateStore) FinalizeTaskExecution(task TaskRecord, options Task
 		task.Metadata["workflow_status"] = "failed"
 		task.Metadata["failure_reason"] = options.FailureMessage
 		task.Metadata["finished_at"] = now
+	} else if options.RealModel && options.ModelBackend.BaseURL != "" && isPromptImageTaskType(task.TaskType) {
+		// 真实模型执行：成功用网关结果；失败标记失败由下游 RefundOnFail 退款
+		executed, modelErr := CompleteTaskWithModel(task, options.ModelBackend)
+		task = executed
+		task.UserID = options.UserID
+		if task.Metadata == nil {
+			task.Metadata = map[string]interface{}{}
+		}
+		task.Metadata["user_id"] = options.UserID
+		task.Metadata["model_mode"] = "production"
+		if modelErr != nil {
+			task.Status = "failed"
+			task.Metadata["workflow_status"] = "failed"
+			task.Metadata["failure_reason"] = modelErr.Error()
+			task.Metadata["finished_at"] = now
+			if options.FailureMessage == "" {
+				options.FailureMessage = modelErr.Error()
+			}
+		} else {
+			task.Metadata["workflow_status"] = "succeeded"
+			task.Metadata["storage_mode"] = "remote"
+			task.Metadata["storage_status"] = "saved"
+		}
 	} else {
 		task = CompleteTaskForLocalPreview(task)
 		task.UserID = options.UserID

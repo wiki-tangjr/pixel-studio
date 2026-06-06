@@ -58,6 +58,14 @@ func RegisterImageRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskR
 				c.JSON(http.StatusPaymentRequired, APIResponse{Code: 4081, Message: billingErr.Error(), Data: task, RequestID: "image-credit-insufficient"})
 				return
 			}
+			effectiveBackend := backend
+			if effectiveBackend.APIKey == "" {
+				effectiveBackend.APIKey = config.OperationsSettings.Sub2API.APIKey
+			}
+			if effectiveBackend.BaseURL == "" {
+				effectiveBackend.BaseURL = config.OperationsSettings.Sub2API.ImageBaseURL
+			}
+			realModel := config.OperationsSettings.ExternalServices.ModelServiceEnabled || EnvBool("MODEL_SERVICE_ENABLED", false)
 			task = businessStore.FinalizeTaskExecution(prepared, TaskCompletionOptions{
 				UserID:        auth.UserID,
 				Actor:         auth.Nickname,
@@ -67,6 +75,8 @@ func RegisterImageRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskR
 				RecordModel:   true,
 				RecordStorage: true,
 				RecordAudit:   true,
+				RealModel:     realModel,
+				ModelBackend:  effectiveBackend,
 			})
 			task = taskRepo.UpdateTask(task)
 			c.JSON(http.StatusOK, SuccessResponse("image-task-created", task))

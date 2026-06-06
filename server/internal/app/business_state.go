@@ -321,6 +321,9 @@ type TaskCompletionOptions struct {
 	RecordAudit    bool
 	ForceFail      bool
 	FailureMessage string
+	// 真实模型执行：开启且节点已配置时，FinalizeTaskExecution 调真实网关，失败自动退款；否则走沙箱
+	RealModel    bool
+	ModelBackend ModelBackendConfig
 }
 
 type AffiliateOverviewRecord struct {
