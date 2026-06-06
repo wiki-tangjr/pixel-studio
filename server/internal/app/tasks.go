@@ -115,6 +115,90 @@ func (s *TaskStore) UpdateTask(record TaskRecord) TaskRecord {
 	return record
 }
 
+// cloneTaskMetadata 复制元数据 map，避免原地修改被并发读取者（ListTasks 返回的副本共享 map 指针）看到。
+func cloneTaskMetadata(m map[string]interface{}) map[string]interface{} {
+	out := make(map[string]interface{}, len(m)+2)
+	for k, v := range m {
+		out[k] = v
+	}
+	return out
+}
+
+// ClaimTaskRefund 原子地把 billing_status 从 charged 翻转为 refunded，返回是否本次赢得退款资格。
+func (s *TaskStore) ClaimTaskRefund(id int64) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	for index := range s.tasks {
+		if s.tasks[index].ID != id {
+			continue
+		}
+		billingStatus, _ := s.tasks[index].Metadata["billing_status"].(string)
+		if billingStatus != "charged" {
+			return false
+		}
+		md := cloneTaskMetadata(s.tasks[index].Metadata)
+		md["billing_status"] = "refunded"
+		s.tasks[index].Metadata = md
+		s.persist()
+		return true
+	}
+	return false
+}
+
+// MarkTaskFailedIfRunning 原子地把仍在执行的任务置为 failed，返回最新记录与是否抢占成功。
+func (s *TaskStore) MarkTaskFailedIfRunning(id int64, failureReason string) (TaskRecord, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	for index := range s.tasks {
+		if s.tasks[index].ID != id {
+			continue
+		}
+		if s.tasks[index].Status != "processing" && s.tasks[index].Status != "retrying" {
+			return s.tasks[index], false
+		}
+		md := cloneTaskMetadata(s.tasks[index].Metadata)
+		md["workflow_status"] = "failed"
+		if failureReason != "" {
+			md["failure_reason"] = failureReason
+		}
+		md["finished_at"] = time.Now()
+		s.tasks[index].Status = "failed"
+		s.tasks[index].Metadata = md
+		s.persist()
+		return s.tasks[index], true
+	}
+	return TaskRecord{}, false
+}
+
+// UpdateTaskIfStatus 仅当当前状态命中 allowed 时才写回。
+func (s *TaskStore) UpdateTaskIfStatus(record TaskRecord, allowed ...string) (TaskRecord, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	for index := range s.tasks {
+		if s.tasks[index].ID != record.ID {
+			continue
+		}
+		current := s.tasks[index].Status
+		matched := false
+		for _, status := range allowed {
+			if current == status {
+				matched = true
+				break
+			}
+		}
+		if !matched {
+			return s.tasks[index], false
+		}
+		s.tasks[index] = record
+		s.persist()
+		return record, true
+	}
+	return record, false
+}
+
 func (s *TaskStore) DeleteTask(id int64) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()

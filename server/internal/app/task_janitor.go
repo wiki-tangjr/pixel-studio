@@ -67,11 +67,12 @@ func SweepStuckTasks(taskRepo TaskRepository, businessStore *BusinessStateStore,
 	}
 	now := time.Now()
 	swept := 0
+	const reason = "任务执行超时，已自动结束并退回积分"
 	for _, task := range taskRepo.ListTasks() {
 		if task.Status != "processing" && task.Status != "retrying" {
 			continue
 		}
-		// 已退款的不再重复退款（防御幂等）。
+		// 已退款的不再重复退款（快速跳过，真正的幂等由下面的原子抢占兜底）。
 		if billingStatus, _ := task.Metadata["billing_status"].(string); billingStatus == "refunded" {
 			continue
 		}
@@ -79,16 +80,25 @@ func SweepStuckTasks(taskRepo TaskRepository, businessStore *BusinessStateStore,
 		if start.IsZero() || now.Sub(start) < olderThan {
 			continue
 		}
-		failed := businessStore.FinalizeTaskExecution(task, TaskCompletionOptions{
-			UserID:         task.UserID,
+		// 原子抢占：仅当任务此刻仍在执行（processing/retrying）时才置失败。
+		// 若任务已被在飞 goroutine 并发判成功/失败，或被另一个巡检进程抢先（Postgres 跨进程原子），
+		// 则 ok=false，跳过——避免把成功结果覆盖回失败、或对已完成任务错误退款。
+		claimed, ok := taskRepo.MarkTaskFailedIfRunning(task.ID, reason)
+		if !ok {
+			continue
+		}
+		failed := businessStore.FinalizeTaskExecution(claimed, TaskCompletionOptions{
+			UserID:         claimed.UserID,
 			Actor:          "system-janitor",
 			IP:             "127.0.0.1",
 			ForceFail:      true,
-			FailureMessage: "任务执行超时，已自动结束并退回积分",
+			FailureMessage: reason,
 			RefundOnFail:   true,
 			Notify:         true,
 			RecordModel:    true,
 			RecordAudit:    true,
+			// 退款也走原子单赢家抢占：即便抢占失败任务的 goroutine 同时在退款，也只退一次。
+			RefundClaim: func() bool { return taskRepo.ClaimTaskRefund(claimed.ID) },
 		})
 		failed = taskRepo.UpdateTask(failed)
 		swept++

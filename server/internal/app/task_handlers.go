@@ -86,9 +86,18 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 			c.JSON(http.StatusNotFound, APIResponse{Code: 4061, Message: err.Error(), RequestID: "task-retry-not-found"})
 			return
 		}
-		// 正在执行中的任务不重复触发，避免并发双扣/双跑
-		if task.Status == "processing" || task.Status == "retrying" {
-			c.JSON(http.StatusConflict, APIResponse{Code: 4090, Message: "任务正在执行中，请稍候", Data: task, RequestID: "task-retry-in-progress"})
+		// 仅允许重试「已失败」的任务：
+		//  - processing/retrying：执行中，拒绝（防并发双扣双跑）
+		//  - succeeded：已交付，重试会免费重跑且覆盖已交付结果 → 拒绝，应走新建任务
+		//  - 其它（queued/pending 等）：尚未结束，拒绝
+		if task.Status != "failed" {
+			message, requestID := "任务尚未结束，暂不能重试", "task-retry-not-failed"
+			if task.Status == "processing" || task.Status == "retrying" {
+				message, requestID = "任务正在执行中，请稍候", "task-retry-in-progress"
+			} else if task.Status == "succeeded" {
+				message, requestID = "任务已完成，如需重新生成请新建任务", "task-retry-already-succeeded"
+			}
+			c.JSON(http.StatusConflict, APIResponse{Code: 4090, Message: message, Data: task, RequestID: requestID})
 			return
 		}
 		config, cfgErr := configStore.LoadPublicSiteConfig()
@@ -108,8 +117,10 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 		if userID <= 0 {
 			userID = auth.UserID
 		}
-		// 失败任务此前已退款，重试需重新计费扣减
-		if billingStatus, _ := task.Metadata["billing_status"].(string); billingStatus == "refunded" {
+		// 计费：仅当任务当前确实持有有效扣费(billing_status=="charged")时复用原扣费；
+		// 其余情况（refunded 已退款 / failed 从未扣费 / pending / 空）一律重新计费，
+		// 既防免费重跑，又防对「从未扣费」的任务在再次失败时凭空退款。
+		if billingStatus, _ := task.Metadata["billing_status"].(string); billingStatus != "charged" {
 			rebilled, ok, billingErr := businessStore.PrepareTaskForBilling(userID, task, config.OperationsSettings.Billing, auth.Nickname, c.ClientIP())
 			if !ok {
 				rebilled = taskRepo.UpdateTask(rebilled)
@@ -129,6 +140,10 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 		task.Metadata["last_retry_at"] = time.Now()
 		task.Metadata["processing_started_at"] = time.Now()
 		delete(task.Metadata, "failure_reason")
+		// 清理上一轮产物，避免失败重试后残留旧的成功结果（裂图 / 与失败状态矛盾的旧图 / 跨产物类型脏数据）。
+		for _, key := range []string{"result_assets", "output_asset_url", "result_text", "result_html", "compare", "finished_at", "duration_ms", "execution_mode", "model_mode", "storage_mode", "storage_status"} {
+			delete(task.Metadata, key)
+		}
 		task = taskRepo.UpdateTask(task)
 		ExecuteTaskAsync(businessStore, taskRepo, task, TaskCompletionOptions{
 			UserID:        userID,

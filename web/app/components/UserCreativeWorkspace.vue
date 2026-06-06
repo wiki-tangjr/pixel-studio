@@ -325,7 +325,7 @@
                     <span class="ws-webout__url" :title="lastTaskWebUrl">{{ lastTaskWebUrl }}</span>
                     <button class="ws-rbtn" type="button" aria-label="新窗口打开" title="新窗口打开" @click="openAsset(lastTaskWebUrl)"><ExternalLink :size="15" aria-hidden="true" /></button>
                   </div>
-                  <iframe class="ws-webout__frame" :src="lastTaskWebUrl" title="网站预览" sandbox="allow-scripts allow-same-origin"></iframe>
+                  <iframe class="ws-webout__frame" :src="lastTaskWebUrl" title="网站预览" sandbox="allow-scripts allow-popups"></iframe>
                   <div class="ws-webout__foot">
                     <a class="px-btn" :href="lastTaskWebUrl" target="_blank" rel="noopener" download><Download :size="15" aria-hidden="true" />下载 HTML</a>
                     <button class="px-btn-ghost" type="button" @click="submitTool"><RefreshCcw :size="15" aria-hidden="true" />重新生成</button>
@@ -608,14 +608,24 @@ const visiblePrompts = computed(() => {
 const filteredTaskRows = computed(() => activeToolId.value === 'downloads' ? tasks.value.filter((item) => item.status === 'succeeded') : tasks.value)
 const visibleTaskRows = computed(() => filteredTaskRows.value.slice(0, 30))
 const visibleLedgerRows = computed(() => ledger.value.slice(0, 30))
-const lastTask = computed(() => tasks.value[0] || null)
-const lastTaskAssets = computed(() => {
-  const assets = lastTask.value?.metadata?.result_assets
-  if (Array.isArray(assets) && assets.length) return assets
-  return works.value.slice(0, 4).map((item, index) => ({ url: item.image_url, index: index + 1, resolution: item.resolution }))
-})
+const taskOutputType = (task: any): 'image' | 'text' | 'web' => {
+  const t = task?.task_type
+  if (t === 'text_generate' || t === 'text_assist') return 'text'
+  if (t === 'web_generate') return 'web'
+  return 'image'
+}
 const outputType = computed(() => activeTool.value?.outputType || 'image')
 const isImageOutput = computed(() => outputType.value === 'image')
+// 只取与当前工具产物类型一致的最近任务，避免切换工具时结果区串台（如把网页任务渲染成裂图）。
+const lastTask = computed(() => tasks.value.find((item) => taskOutputType(item) === outputType.value) || null)
+const lastTaskAssets = computed(() => {
+  const assets = lastTask.value?.metadata?.result_assets
+  if (Array.isArray(assets) && assets.length) {
+    const images = assets.filter((item: any) => item?.type !== 'web' && item?.url)
+    if (images.length) return images
+  }
+  return works.value.slice(0, 4).map((item, index) => ({ url: item.image_url, index: index + 1, resolution: item.resolution }))
+})
 const lastTaskText = computed<string>(() => lastTask.value?.metadata?.result_text || '')
 const lastTaskWebUrl = computed<string>(() => lastTask.value?.metadata?.output_asset_url || '')
 const taskProgressText = computed(() => {

@@ -324,6 +324,9 @@ type TaskCompletionOptions struct {
 	// 真实模型执行：开启且节点已配置时，FinalizeTaskExecution 调真实网关，失败自动退款；否则走沙箱
 	RealModel    bool
 	ModelBackend ModelBackendConfig
+	// RefundClaim 退款前的原子抢占：返回 true 表示本次调用赢得退款资格（单赢家，防并发/重复退款）。
+	// 由调用方注入（通常 = repo.ClaimTaskRefund(taskID)）；为 nil 时退回到基于快照 billing_status=="charged" 的判断。
+	RefundClaim func() bool
 }
 
 type AffiliateOverviewRecord struct {

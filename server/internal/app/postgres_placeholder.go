@@ -6,6 +6,8 @@ import (
 	"errors"
 	"log"
 	"time"
+
+	"github.com/lib/pq"
 )
 
 type PostgresConversationRepository struct {
@@ -244,6 +246,80 @@ func (r *PostgresTaskRepository) UpdateTask(record TaskRecord) TaskRecord {
 		record.ID,
 	)
 	return record
+}
+
+// ClaimTaskRefund 用带条件的单条 UPDATE 实现跨进程原子退款抢占：
+// 仅当 billing_status 当前为 charged 时翻转为 refunded，受影响行数为 1 即赢得退款资格。
+func (r *PostgresTaskRepository) ClaimTaskRefund(id int64) bool {
+	res, err := r.db.Exec(`
+		UPDATE app_tasks
+		SET metadata = jsonb_set(COALESCE(metadata, '{}'::jsonb), '{billing_status}', '"refunded"')
+		WHERE id = $1 AND metadata->>'billing_status' = 'charged'
+	`, id)
+	if err != nil {
+		return false
+	}
+	affected, err := res.RowsAffected()
+	return err == nil && affected == 1
+}
+
+// MarkTaskFailedIfRunning 用带条件的单条 UPDATE 抢占仍在执行的任务（跨进程原子）。
+func (r *PostgresTaskRepository) MarkTaskFailedIfRunning(id int64, failureReason string) (TaskRecord, bool) {
+	res, err := r.db.Exec(`
+		UPDATE app_tasks
+		SET status = 'failed',
+		    metadata = jsonb_set(
+		        jsonb_set(
+		            jsonb_set(COALESCE(metadata, '{}'::jsonb), '{workflow_status}', '"failed"'),
+		            '{failure_reason}', to_jsonb($2::text)),
+		        '{finished_at}', to_jsonb(NOW()))
+		WHERE id = $1 AND status IN ('processing', 'retrying')
+	`, id, failureReason)
+	if err != nil {
+		task, _ := r.FindTask(id)
+		return task, false
+	}
+	affected, err := res.RowsAffected()
+	if err != nil || affected != 1 {
+		task, _ := r.FindTask(id)
+		return task, false
+	}
+	task, _ := r.FindTask(id)
+	return task, true
+}
+
+// UpdateTaskIfStatus 仅当当前状态命中 allowed 时才写回（跨进程原子）。
+func (r *PostgresTaskRepository) UpdateTaskIfStatus(record TaskRecord, allowed ...string) (TaskRecord, bool) {
+	if len(allowed) == 0 {
+		return r.UpdateTask(record), true
+	}
+	res, err := r.db.Exec(`
+		UPDATE app_tasks
+		SET status = $1, prompt = $2, generate_count = $3, resolution = $4,
+		    backend_id = $5, backend_name = $6, backend_type = $7, endpoint = $8, metadata = $9::jsonb
+		WHERE id = $10 AND status = ANY($11)
+	`,
+		record.Status,
+		record.Prompt,
+		record.GenerateNum,
+		record.Resolution,
+		record.BackendID,
+		record.BackendName,
+		record.BackendType,
+		record.Endpoint,
+		mustJSON(record.Metadata),
+		record.ID,
+		pq.Array(allowed),
+	)
+	if err != nil {
+		return record, false
+	}
+	affected, err := res.RowsAffected()
+	if err != nil || affected != 1 {
+		current, _ := r.FindTask(record.ID)
+		return current, false
+	}
+	return record, true
 }
 
 func (r *PostgresTaskRepository) DeleteTask(id int64) bool {

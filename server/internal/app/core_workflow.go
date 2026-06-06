@@ -174,6 +174,20 @@ func (s *BusinessStateStore) FinalizeTaskExecution(task TaskRecord, options Task
 		})
 	}
 
+	// 退款资格判定必须在进入 stateStore.Update 临界区之前完成：
+	// RefundClaim 会调用 TaskStore（其内部又走 stateStore.Update），若放进闭包会造成嵌套加锁/死锁。
+	// 注入 RefundClaim 时由它做原子单赢家抢占（防并发/重复退款，跨进程也安全）；
+	// 未注入时退回到基于快照 billing_status=="charged" 的幂等判断（防止对从未扣费/已退款的任务再次退款）。
+	refundProceed := false
+	if task.Status == "failed" && options.RefundOnFail && cost > 0 {
+		if options.RefundClaim != nil {
+			refundProceed = options.RefundClaim()
+		} else {
+			billingStatus, _ := task.Metadata["billing_status"].(string)
+			refundProceed = billingStatus == "charged"
+		}
+	}
+
 	_ = s.stateStore.Update(func(state *RuntimeState) {
 		if options.RecordModel {
 			modelStatus := "succeeded"
@@ -218,7 +232,7 @@ func (s *BusinessStateStore) FinalizeTaskExecution(task TaskRecord, options Task
 			}}, state.ExternalServiceTests...)
 			state.ExternalServiceTestNextID++
 		}
-		if task.Status == "failed" && options.RefundOnFail && cost > 0 {
+		if refundProceed {
 			state.Wallets = creditWallet(state.Wallets, options.UserID, cost)
 			state.WalletTransactions = append([]WalletTransactionRecord{{
 				ID:        state.WalletTxnNextID,
@@ -446,20 +460,41 @@ func (s *BusinessStateStore) BuildCoreWorkflowSummary(config PublicSiteConfig, s
 // ExecuteTaskAsync 在后台执行任务（调真实模型或沙箱），避免慢模型撑爆 HTTP 超时。
 // 任务应已置为 processing 并入库；本函数完成后把最终结果（成功/失败+退款）写回。
 func ExecuteTaskAsync(store *BusinessStateStore, repo TaskRepository, task TaskRecord, opts TaskCompletionOptions) {
+	// 深拷贝元数据 map：task 以值传入，但 Metadata 是引用类型，与调用方（如 HTTP 202 响应序列化）共享同一 map。
+	// 后台 goroutine 会改写 Metadata，若不复制会与调用方读写同一 map 造成数据竞争。
+	task.Metadata = cloneTaskMetadata(task.Metadata)
+	// 注入原子退款抢占：确保「巡检」与「在飞 goroutine」并发时退款只发生一次（单赢家）。
+	if opts.RefundClaim == nil && repo != nil {
+		taskID := task.ID
+		opts.RefundClaim = func() bool { return repo.ClaimTaskRefund(taskID) }
+	}
 	go func() {
 		defer func() {
 			if r := recover(); r != nil {
-				if task.Metadata == nil {
-					task.Metadata = map[string]interface{}{}
+				// 用最新记录而非陈旧快照收尾，避免覆盖执行期间已落库的状态；退款由 RefundClaim 原子抢占，幂等。
+				latest, err := repo.FindTask(task.ID)
+				if err != nil {
+					latest = task
 				}
-				task.Status = "failed"
-				task.Metadata["workflow_status"] = "failed"
-				task.Metadata["failure_reason"] = fmt.Sprintf("执行异常: %v", r)
-				repo.UpdateTask(task)
+				recovered := store.FinalizeTaskExecution(latest, TaskCompletionOptions{
+					UserID:         opts.UserID,
+					Actor:          opts.Actor,
+					IP:             opts.IP,
+					ForceFail:      true,
+					FailureMessage: fmt.Sprintf("执行异常: %v", r),
+					RefundOnFail:   opts.RefundOnFail,
+					Notify:         opts.Notify,
+					RecordModel:    opts.RecordModel,
+					RecordAudit:    opts.RecordAudit,
+					RefundClaim:    opts.RefundClaim,
+				})
+				repo.UpdateTaskIfStatus(recovered, "processing", "retrying")
 			}
 		}()
 		finalized := store.FinalizeTaskExecution(task, opts)
-		repo.UpdateTask(finalized)
+		// 仅当任务仍归本 goroutine 所有（processing/retrying）时才写回；
+		// 若已被巡检抢占判失败并退款，丢弃本次结果，避免把记录覆盖回成功造成「退款 + 出图」（免费出图）。
+		repo.UpdateTaskIfStatus(finalized, "processing", "retrying")
 	}()
 }
 
