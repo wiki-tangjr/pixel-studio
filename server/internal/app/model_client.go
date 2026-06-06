@@ -63,9 +63,14 @@ func isEditImageTaskType(taskType string) bool {
 	return false
 }
 
-// canUseRealModel 判断该任务能否走真实模型：文生图/文本/建站直接可；图像编辑类需有输入图。
+// isVideoTaskType 文生视频/图生视频。
+func isVideoTaskType(taskType string) bool {
+	return taskType == "video_generate"
+}
+
+// canUseRealModel 判断该任务能否走真实模型：文生图/文本/建站/视频直接可；图像编辑类需有输入图。
 func canUseRealModel(task TaskRecord) bool {
-	if isPromptImageTaskType(task.TaskType) || isTextTaskType(task.TaskType) || isWebTaskType(task.TaskType) {
+	if isPromptImageTaskType(task.TaskType) || isTextTaskType(task.TaskType) || isWebTaskType(task.TaskType) || isVideoTaskType(task.TaskType) {
 		return true
 	}
 	if isEditImageTaskType(task.TaskType) {
@@ -499,6 +504,9 @@ func CompleteTaskWithModel(task TaskRecord, backend ModelBackendConfig) (TaskRec
 	if isTextTaskType(task.TaskType) || isWebTaskType(task.TaskType) {
 		return CompleteTaskWithText(task, backend)
 	}
+	if isVideoTaskType(task.TaskType) {
+		return CompleteTaskWithVideo(task, backend)
+	}
 	n := task.GenerateNum
 	if n <= 0 {
 		n = 1
@@ -542,6 +550,282 @@ func CompleteTaskWithModel(task TaskRecord, backend ModelBackendConfig) (TaskRec
 	task.Metadata["execution_mode"] = "model"
 	task.Metadata["output_asset_url"] = assets[0]["url"]
 	task.Metadata["result_assets"] = assets
+	task.Metadata["started_at"] = task.CreatedAt
+	task.Metadata["finished_at"] = now
+	return task, nil
+}
+
+// ── 视频模型（文生视频 / 图生视频，OpenAI 兼容 /v1/videos 异步任务）────────────────
+//
+// 视频生成普遍是异步任务：提交后返回 id，需轮询直到完成。这里按 OpenAI 兼容的视频接口实现，
+// 并对返回里直出 url 的网关做兼容；未配置视频网关时上游会回退沙箱，不会调用本函数。
+// 假定的网关契约（可在后台/环境里替换为你的真实视频网关）：
+//   1) POST {base}/v1/videos        （multipart：model/prompt/seconds/size，可选 input_reference 输入图）→ {id,status}
+//   2) GET  {base}/v1/videos/{id}    轮询状态，直到 status=completed/failed（或响应里已带 url）
+//   3) GET  {base}/v1/videos/{id}/content   下载 mp4（当状态响应未直接给 url 时）
+
+type videoJobResponse struct {
+	ID     string `json:"id"`
+	Status string `json:"status"`
+	Error  *struct {
+		Message string `json:"message"`
+	} `json:"error"`
+	URL   string `json:"url"`
+	Video *struct {
+		URL string `json:"url"`
+	} `json:"video"`
+	Data []struct {
+		URL string `json:"url"`
+	} `json:"data"`
+	Output interface{} `json:"output"`
+}
+
+// videoStatusDone 返回（是否终态，是否成功）。
+func videoStatusDone(status string) (bool, bool) {
+	switch strings.ToLower(strings.TrimSpace(status)) {
+	case "completed", "succeeded", "success", "done", "finished":
+		return true, true
+	case "failed", "error", "canceled", "cancelled", "rejected":
+		return true, false
+	}
+	return false, false
+}
+
+// extractVideoURL 从多种常见返回结构里取出视频 URL。
+func extractVideoURL(r videoJobResponse) string {
+	if u := strings.TrimSpace(r.URL); u != "" {
+		return u
+	}
+	if r.Video != nil && strings.TrimSpace(r.Video.URL) != "" {
+		return strings.TrimSpace(r.Video.URL)
+	}
+	for _, d := range r.Data {
+		if strings.TrimSpace(d.URL) != "" {
+			return strings.TrimSpace(d.URL)
+		}
+	}
+	switch out := r.Output.(type) {
+	case string:
+		if strings.TrimSpace(out) != "" {
+			return strings.TrimSpace(out)
+		}
+	case []interface{}:
+		for _, item := range out {
+			if s, ok := item.(string); ok && strings.TrimSpace(s) != "" {
+				return strings.TrimSpace(s)
+			}
+		}
+	}
+	return ""
+}
+
+func normalizeVideoSize(resolution string) string {
+	r := strings.TrimSpace(strings.ToLower(resolution))
+	switch r {
+	case "", "1k", "720p", "1280x720":
+		return "1280x720"
+	case "2k", "1080p", "1920x1080", "2048x2048":
+		return "1920x1080"
+	}
+	if strings.Contains(r, "x") {
+		return r
+	}
+	return "1280x720"
+}
+
+func videoSeconds(task TaskRecord) int {
+	if v := metadataInt64(task.Metadata, "duration_seconds"); v > 0 {
+		return int(v)
+	}
+	return EnvInt("VIDEO_DEFAULT_SECONDS", 4)
+}
+
+// saveVideoBytes 把下载到的视频字节落盘到 APP_GENERATED_DIR，返回 /generated 公开路径。
+func saveVideoBytes(data []byte, taskID int64) (string, error) {
+	if len(data) == 0 {
+		return "", errors.New("视频内容为空")
+	}
+	dir := strings.TrimSpace(os.Getenv("APP_GENERATED_DIR"))
+	if dir == "" {
+		dir = "../web/public/generated"
+	}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return "", err
+	}
+	name := fmt.Sprintf("video-%d-%d.mp4", taskID, time.Now().UnixNano())
+	if err := os.WriteFile(filepath.Join(dir, name), data, 0o644); err != nil {
+		return "", err
+	}
+	return "/generated/" + name, nil
+}
+
+// finalizeVideoURL 把完成态结果落成可访问地址：远程 http(s) 直接用；data: 解码落盘；否则下载 /content。
+func finalizeVideoURL(backend ModelBackendConfig, base, rawURL, jobID string, taskID int64) (string, error) {
+	rawURL = strings.TrimSpace(rawURL)
+	if strings.HasPrefix(rawURL, "http://") || strings.HasPrefix(rawURL, "https://") {
+		return rawURL, nil
+	}
+	if strings.HasPrefix(strings.ToLower(rawURL), "data:") {
+		if i := strings.Index(rawURL, ","); i >= 0 {
+			if data, err := base64.StdEncoding.DecodeString(rawURL[i+1:]); err == nil {
+				return saveVideoBytes(data, taskID)
+			}
+		}
+	}
+	if jobID == "" {
+		return "", errors.New("视频生成完成但未返回可用地址")
+	}
+	req, err := http.NewRequest(http.MethodGet, base+"/v1/videos/"+jobID+"/content", nil)
+	if err != nil {
+		return "", err
+	}
+	req.Header.Set("Authorization", "Bearer "+strings.TrimSpace(backend.APIKey))
+	client := &http.Client{Timeout: 180 * time.Second}
+	resp, err := client.Do(req)
+	if err != nil {
+		return "", fmt.Errorf("下载视频失败: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return "", fmt.Errorf("下载视频返回 %d", resp.StatusCode)
+	}
+	data, err := io.ReadAll(io.LimitReader(resp.Body, 256<<20))
+	if err != nil {
+		return "", err
+	}
+	return saveVideoBytes(data, taskID)
+}
+
+// CallVideoModel 提交视频任务并轮询直到完成，返回最终视频地址。
+func CallVideoModel(backend ModelBackendConfig, task TaskRecord) (string, error) {
+	base := strings.TrimRight(strings.TrimSpace(backend.BaseURL), "/")
+	base = strings.TrimSuffix(base, "/v1")
+	if base == "" {
+		return "", errors.New("视频模型节点未配置 base_url")
+	}
+	if strings.TrimSpace(backend.APIKey) == "" {
+		return "", errors.New("视频模型节点未配置 api_key")
+	}
+	if strings.TrimSpace(task.Prompt) == "" {
+		return "", errors.New("提示词为空")
+	}
+
+	// 1) 提交任务（multipart，便于图生视频附带参考图）。
+	var buf bytes.Buffer
+	w := multipart.NewWriter(&buf)
+	_ = w.WriteField("model", backend.ModelCode)
+	_ = w.WriteField("prompt", task.Prompt)
+	_ = w.WriteField("seconds", strconv.Itoa(videoSeconds(task)))
+	_ = w.WriteField("size", normalizeVideoSize(task.Resolution))
+	if inputURL, _ := task.Metadata["input_asset_url"].(string); strings.TrimSpace(inputURL) != "" {
+		if data, fname, err := loadImageBytes(inputURL); err == nil && len(data) > 0 {
+			if fw, ferr := w.CreateFormFile("input_reference", fname); ferr == nil {
+				_, _ = fw.Write(data)
+			}
+		}
+	}
+	if err := w.Close(); err != nil {
+		return "", err
+	}
+
+	timeout := backend.TimeoutSeconds
+	if timeout <= 0 {
+		timeout = EnvInt("VIDEO_GENERATE_TIMEOUT_SECONDS", 600)
+	}
+	deadline := time.Now().Add(time.Duration(timeout) * time.Second)
+	client := &http.Client{Timeout: 90 * time.Second}
+
+	submit, err := http.NewRequest(http.MethodPost, base+"/v1/videos", &buf)
+	if err != nil {
+		return "", err
+	}
+	submit.Header.Set("Content-Type", w.FormDataContentType())
+	submit.Header.Set("Authorization", "Bearer "+strings.TrimSpace(backend.APIKey))
+	resp, err := client.Do(submit)
+	if err != nil {
+		return "", fmt.Errorf("视频网关请求失败: %w", err)
+	}
+	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 8<<20))
+	_ = resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return "", fmt.Errorf("视频网关返回 %d: %s", resp.StatusCode, strings.TrimSpace(string(raw)))
+	}
+	var job videoJobResponse
+	if err := json.Unmarshal(raw, &job); err != nil {
+		return "", fmt.Errorf("解析视频响应失败: %w", err)
+	}
+	if job.Error != nil && strings.TrimSpace(job.Error.Message) != "" {
+		return "", errors.New(job.Error.Message)
+	}
+	// 有的网关同步直出 URL。
+	if url := extractVideoURL(job); url != "" {
+		return finalizeVideoURL(backend, base, url, job.ID, task.ID)
+	}
+	if strings.TrimSpace(job.ID) == "" {
+		return "", errors.New("视频网关未返回任务 id 或视频地址")
+	}
+
+	// 2) 轮询直到完成/失败/超时。
+	interval := time.Duration(EnvInt("VIDEO_POLL_INTERVAL_SECONDS", 5)) * time.Second
+	if interval <= 0 {
+		interval = 5 * time.Second
+	}
+	for {
+		if time.Now().After(deadline) {
+			return "", errors.New("视频生成超时")
+		}
+		time.Sleep(interval)
+		statusReq, reqErr := http.NewRequest(http.MethodGet, base+"/v1/videos/"+job.ID, nil)
+		if reqErr != nil {
+			return "", reqErr
+		}
+		statusReq.Header.Set("Authorization", "Bearer "+strings.TrimSpace(backend.APIKey))
+		sresp, serr := client.Do(statusReq)
+		if serr != nil {
+			continue // 瞬时网络错误：继续轮询直到超时
+		}
+		sraw, _ := io.ReadAll(io.LimitReader(sresp.Body, 8<<20))
+		_ = sresp.Body.Close()
+		if sresp.StatusCode < 200 || sresp.StatusCode >= 300 {
+			continue
+		}
+		var st videoJobResponse
+		if json.Unmarshal(sraw, &st) != nil {
+			continue
+		}
+		done, ok := videoStatusDone(st.Status)
+		if !done {
+			continue
+		}
+		if !ok {
+			msg := "视频生成失败"
+			if st.Error != nil && strings.TrimSpace(st.Error.Message) != "" {
+				msg = st.Error.Message
+			}
+			return "", errors.New(msg)
+		}
+		return finalizeVideoURL(backend, base, extractVideoURL(st), job.ID, task.ID)
+	}
+}
+
+// CompleteTaskWithVideo 用真实视频模型填充任务（结果为 mp4 资产）。
+func CompleteTaskWithVideo(task TaskRecord, backend ModelBackendConfig) (TaskRecord, error) {
+	if task.Metadata == nil {
+		task.Metadata = map[string]interface{}{}
+	}
+	videoBackend := backend
+	if minTimeout := EnvInt("VIDEO_GENERATE_TIMEOUT_SECONDS", 600); videoBackend.TimeoutSeconds < minTimeout {
+		videoBackend.TimeoutSeconds = minTimeout
+	}
+	url, err := CallVideoModel(videoBackend, task)
+	if err != nil {
+		return task, err
+	}
+	now := time.Now()
+	task.Status = "succeeded"
+	task.Metadata["execution_mode"] = "model"
+	task.Metadata["output_asset_url"] = url
+	task.Metadata["result_assets"] = []map[string]interface{}{{"url": url, "type": "video", "index": 1}}
 	task.Metadata["started_at"] = task.CreatedAt
 	task.Metadata["finished_at"] = now
 	return task, nil

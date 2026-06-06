@@ -162,6 +162,7 @@ type Sub2APISettingsConfig struct {
 	APIKey            string `json:"api_key"`
 	TextBaseURL       string `json:"text_base_url"`
 	ImageBaseURL      string `json:"image_base_url"`
+	VideoBaseURL      string `json:"video_base_url"`
 	BalanceSyncMode   string `json:"balance_sync_mode"`
 }
 
@@ -318,10 +319,15 @@ func DefaultModelRoutingConfig() ModelRoutingConfig {
 	backendType := "local-preview"
 	imageBaseURL := "local-preview://image"
 	textBaseURL := "local-preview://text"
+	videoBaseURL := "local-preview://video"
 	if modelServiceEnabled {
 		backendType = "openai-compatible"
 		imageBaseURL = envOr("SUB2API_IMAGE_BASE_URL", "http://127.0.0.1:18080/v1")
 		textBaseURL = envOr("SUB2API_TEXT_BASE_URL", "http://127.0.0.1:18080/v1")
+		// 视频网关默认留空（local-preview），未配置时回退沙箱；配置后才走真实视频模型。
+		if v := envOr("SUB2API_VIDEO_BASE_URL", ""); v != "" {
+			videoBaseURL = v
+		}
 	}
 
 	return ModelRoutingConfig{
@@ -354,6 +360,20 @@ func DefaultModelRoutingConfig() ModelRoutingConfig {
 				RetryCount:     1,
 				SupportsText:   true,
 				SupportsImage:  false,
+			},
+			{
+				ID:             "video-primary-node",
+				Name:           "视频生成服务节点",
+				BackendType:    backendType,
+				Capability:     "video_generate",
+				BaseURL:        videoBaseURL,
+				ModelCode:      envOr("SUB2API_VIDEO_MODEL", "sora-2"),
+				Enabled:        true,
+				Weight:         60,
+				TimeoutSeconds: 600,
+				RetryCount:     1,
+				SupportsText:   false,
+				SupportsImage:  true,
 			},
 		},
 	}
@@ -480,6 +500,7 @@ func DefaultOperationsSettingsConfig() OperationsSettingsConfig {
 			APIKey:            envOr("SUB2API_API_KEY", ""),
 			TextBaseURL:       envOr("SUB2API_TEXT_BASE_URL", ""),
 			ImageBaseURL:      envOr("SUB2API_IMAGE_BASE_URL", ""),
+			VideoBaseURL:      envOr("SUB2API_VIDEO_BASE_URL", ""),
 			BalanceSyncMode:   "separated",
 		},
 		VideoModels: VideoModelSettingsConfig{

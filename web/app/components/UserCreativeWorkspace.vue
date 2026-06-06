@@ -333,7 +333,8 @@
                 </div>
                 <div v-else-if="isImageOutput && lastTaskAssets.length" class="ws-grid">
                   <article v-for="asset in lastTaskAssets" :key="asset.url || asset.index" class="ws-result">
-                    <img :src="asset.url" :alt="`结果 ${asset.index || 1}`" />
+                    <video v-if="asset.type === 'video'" class="ws-result__video" :src="asset.url" controls playsinline preload="metadata"></video>
+                    <img v-else :src="asset.url" :alt="`结果 ${asset.index || 1}`" />
                     <div class="ws-result__hover">
                       <button class="ws-rbtn" type="button" aria-label="查看图片" title="查看" @click="openAsset(asset.url)"><Eye :size="16" aria-hidden="true" /></button>
                       <button class="ws-rbtn" type="button" aria-label="下载图片" title="下载" @click="openAsset(asset.url)"><Download :size="16" aria-hidden="true" /></button>
@@ -503,7 +504,7 @@ const fallbackTools: ToolRecord[] = [
   { id: 'repair', group: '创作中心', label: '图像修复', description: '旧照修复、瑕疵清理和局部重绘。', icon: 'WandSparkles', capability: 'image_edit', route: '/workspace?tool=repair', endpoint: '/api/image/repair', requires: ['image'], enabled: true },
   { id: 'upscale', group: '创作中心', label: '高清放大', description: '1K、2K、4K 清晰度工作流。', icon: 'Maximize2', capability: 'image_upscale', route: '/workspace?tool=upscale', endpoint: '/api/image/upscale', requires: ['image'], enabled: true },
   { id: 'remove-background', group: '创作中心', label: '背景移除', description: '透明底、纯色底和场景替换。', icon: 'Scissors', capability: 'background_replace', route: '/workspace?tool=remove-background', endpoint: '/api/image/remove-background', requires: ['image'], enabled: true },
-  { id: 'video', group: '创作中心', label: '视频生成', description: '文生视频和图生视频沙箱。', icon: 'Clapperboard', capability: 'video_generate', route: '/workspace?tool=video', endpoint: '/api/video/generate', sandbox: true, enabled: true },
+  { id: 'video', group: '创作中心', label: '视频生成', description: '文生视频、图生视频。', icon: 'Clapperboard', capability: 'video_generate', route: '/workspace?tool=video', endpoint: '/api/video/generate', enabled: true },
   { id: 'text-generate', group: '创作中心', label: '文字工作台', description: '对话生成文案、文章、代码。', icon: 'ScrollText', capability: 'text_generate', route: '/workspace?tool=text-generate', endpoint: '/api/text/generate', outputType: 'text', enabled: true },
   { id: 'site-builder', group: '创作中心', label: '一句话建站', description: '自然语言生成完整网站。', icon: 'LayoutTemplate', capability: 'web_generate', route: '/workspace?tool=site-builder', endpoint: '/api/web/generate', outputType: 'web', enabled: true },
   { id: 'models', group: '资源中心', label: '模型库', description: '按能力选择模型。', icon: 'Cpu', capability: 'model_library', route: '/workspace?tool=models', enabled: true },
@@ -656,7 +657,7 @@ const estimatedCostLabel = computed(() => {
   return `${formatNumber(base * count)} 点`
 })
 const submitLabel = computed(() => {
-  if (activeToolId.value === 'video') return '创建视频沙箱任务'
+  if (activeToolId.value === 'video') return '生成视频'
   if (activeToolId.value === 'ecommerce') return '生成电商商品图'
   if (activeToolId.value === 'remove-background') return '移除背景'
   if (activeToolId.value === 'text-generate') return '生成文字'
@@ -764,7 +765,8 @@ async function submitTool() {
 
 // 异步出图：轮询任务状态直到完成/失败（慢模型可达数分钟）
 async function pollTask(id: number) {
-  const deadline = Date.now() + 6 * 60 * 1000
+  // 视频生成最长（网关默认上限 ~10 分钟），给足轮询时间；其余任务 6 分钟。
+  const deadline = Date.now() + (lastTaskCategory.value === 'video' ? 11 : 6) * 60 * 1000
   while (Date.now() < deadline) {
     await new Promise((resolve) => setTimeout(resolve, 2500))
     try {
@@ -2005,6 +2007,7 @@ function taskStatusLabel(value: string) {
   background: var(--ds-surface-2);
 }
 .ws-result img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ws-result__video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
 .ws-result__hover {
   position: absolute;
   inset: 0;

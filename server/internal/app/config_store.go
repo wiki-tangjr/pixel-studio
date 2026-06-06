@@ -252,6 +252,9 @@ func mergeOperationsSettingsDefaults(settings OperationsSettingsConfig, defaults
 	if settings.Sub2API.ImageBaseURL == "" {
 		settings.Sub2API.ImageBaseURL = defaults.Sub2API.ImageBaseURL
 	}
+	if settings.Sub2API.VideoBaseURL == "" {
+		settings.Sub2API.VideoBaseURL = defaults.Sub2API.VideoBaseURL
+	}
 	if settings.Sub2API.BalanceSyncMode == "" {
 		settings.Sub2API.BalanceSyncMode = defaults.Sub2API.BalanceSyncMode
 	}

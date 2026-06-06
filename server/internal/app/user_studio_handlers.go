@@ -161,30 +161,42 @@ func RegisterUserStudioRoutes(r *gin.Engine, configStore *ConfigStore, businessS
 		}
 		payload.TaskType = "video_generate"
 		payload.UserID = auth.UserID
-		payload.BackendID = "sandbox-video-node"
-		payload.BackendName = "视频沙箱节点"
-		payload.BackendType = "sandbox"
-		payload.Endpoint = "local-sandbox://video"
+		// 视频只产出一段，强制数量为 1，避免前端复用图片控件传入 N>1 导致按 N 倍计费却只出一段。
+		payload.GenerateCount = 1
 
 		config, err := configStore.LoadPublicSiteConfig()
-		if err == nil {
-			payload.Billing = config.OperationsSettings.Billing
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, APIResponse{Code: 5088, Message: err.Error(), RequestID: "video-config-load-failed"})
+			return
 		}
+		payload.Billing = config.OperationsSettings.Billing
+		if config.OperationsSettings.Generation.PromptModerationEnabled && containsSensitiveWord(payload.Prompt, config.OperationsSettings.Security.SensitiveWords) {
+			c.JSON(http.StatusBadRequest, APIResponse{Code: 4087, Message: "提示词包含不可用内容", RequestID: "video-prompt-sensitive"})
+			return
+		}
+		// 解析视频后端：配置了真实视频网关则走真实模型，否则回退沙箱预览。
+		backend, realModel, berr := resolveTaskBackend(config, "video_generate")
+		if berr != nil {
+			c.JSON(http.StatusInternalServerError, APIResponse{Code: 5089, Message: berr.Error(), RequestID: "video-backend-not-found"})
+			return
+		}
+		payload.BackendID = backend.ID
+		payload.BackendName = backend.Name
+		payload.BackendType = backend.BackendType
+		payload.Endpoint = backend.BaseURL
 
 		task := taskRepo.CreateTask(payload)
-		if err == nil {
-			prepared, ok, billingErr := businessStore.PrepareTaskForBilling(auth.UserID, task, config.OperationsSettings.Billing, auth.Nickname, c.ClientIP())
-			if !ok {
-				task = taskRepo.UpdateTask(prepared)
-				c.JSON(http.StatusPaymentRequired, APIResponse{Code: 4089, Message: billingErr.Error(), Data: task, RequestID: "video-credit-insufficient"})
-				return
-			}
-			task = prepared
+		prepared, ok, billingErr := businessStore.PrepareTaskForBilling(auth.UserID, task, config.OperationsSettings.Billing, auth.Nickname, c.ClientIP())
+		if !ok {
+			task = taskRepo.UpdateTask(prepared)
+			c.JSON(http.StatusPaymentRequired, APIResponse{Code: 4089, Message: billingErr.Error(), Data: task, RequestID: "video-credit-insufficient"})
+			return
 		}
+		task = prepared
 		if task.Metadata == nil {
 			task.Metadata = map[string]interface{}{}
 		}
-		task.Metadata["sandbox_only"] = true
+		task.Metadata["sandbox_only"] = !realModel
 		task.Status = "processing"
 		task.Metadata["workflow_status"] = "processing"
 		task.Metadata["processing_started_at"] = time.Now()
@@ -198,6 +210,8 @@ func RegisterUserStudioRoutes(r *gin.Engine, configStore *ConfigStore, businessS
 			RecordModel:   true,
 			RecordStorage: true,
 			RecordAudit:   true,
+			RealModel:     realModel,
+			ModelBackend:  backend,
 		})
 		c.JSON(http.StatusAccepted, SuccessResponse("video-task-accepted", task))
 	})
@@ -212,7 +226,7 @@ func buildUserStudioTools() []UserStudioToolRecord {
 		{ID: "repair", Group: "创作中心", Label: "图像修复", Description: "旧照、瑕疵、局部重绘和商品清理。", Icon: "WandSparkles", Capability: "image_edit", Route: "/workspace?tool=repair", Endpoint: "/api/image/repair", Requires: []string{"image"}, Enabled: true},
 		{ID: "upscale", Group: "创作中心", Label: "高清放大", Description: "把低清素材放大到 1K、2K、4K。", Icon: "Maximize2", Capability: "image_upscale", Route: "/workspace?tool=upscale", Endpoint: "/api/image/upscale", Requires: []string{"image"}, Enabled: true},
 		{ID: "remove-background", Group: "创作中心", Label: "背景移除", Description: "抠图、透明底和场景替换。", Icon: "Scissors", Capability: "background_replace", Route: "/workspace?tool=remove-background", Endpoint: "/api/image/remove-background", Requires: []string{"image"}, Enabled: true},
-		{ID: "video", Group: "创作中心", Label: "视频生成", Description: "文生视频、图生视频和运镜测试。", Icon: "Clapperboard", Capability: "video_generate", Route: "/workspace?tool=video", Endpoint: "/api/video/generate", Requires: []string{"sandbox"}, Sandbox: true, Enabled: true},
+		{ID: "video", Group: "创作中心", Label: "视频生成", Description: "文生视频、图生视频。", Icon: "Clapperboard", Capability: "video_generate", Route: "/workspace?tool=video", Endpoint: "/api/video/generate", Enabled: true},
 		{ID: "models", Group: "资源中心", Label: "模型库", Description: "按能力、供应商和积分消耗选择模型。", Icon: "Cpu", Capability: "model_library", Route: "/workspace?tool=models", Enabled: true},
 		{ID: "prompts", Group: "资源中心", Label: "提示词库", Description: "搜索行业提示词，一键带入工作台。", Icon: "FileText", Capability: "prompt_library", Route: "/workspace?tool=prompts", Enabled: true},
 		{ID: "cases", Group: "资源中心", Label: "案例库", Description: "查看本土商业案例并复用方向。", Icon: "GalleryHorizontalEnd", Capability: "case_library", Route: "/showcases", Enabled: true},

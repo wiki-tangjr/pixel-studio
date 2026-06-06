@@ -220,8 +220,8 @@ func TestCanUseRealModel(t *testing.T) {
 	if canUseRealModel(TaskRecord{TaskType: "image_upscale"}) {
 		t.Fatal("upscale should stay sandbox (no real endpoint)")
 	}
-	if canUseRealModel(TaskRecord{TaskType: "video_generate"}) {
-		t.Fatal("video should stay sandbox")
+	if !canUseRealModel(TaskRecord{TaskType: "video_generate"}) {
+		t.Fatal("video_generate should be able to use real model (gateway gated separately by config)")
 	}
 }
 
