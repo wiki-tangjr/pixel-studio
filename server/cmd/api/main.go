@@ -40,6 +40,7 @@ func main() {
 	app.RegisterBusinessRoutes(r, store, repos.Business, repos.Task)
 	app.RegisterMediaRoutes(r, store, repos.Business)
 	app.RegisterImageRoutes(r, store, repos.Task, repos.Business)
+	app.RegisterTextRoutes(r, store, repos.Task, repos.Business)
 	app.RegisterUserStudioRoutes(r, store, repos.Business, repos.Task)
 	app.RegisterEcosystemRoutes(r)
 	app.RegisterTaskRoutes(r, store, repos.Task, repos.Business)

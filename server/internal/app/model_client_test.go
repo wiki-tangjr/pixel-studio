@@ -225,6 +225,61 @@ func TestCanUseRealModel(t *testing.T) {
 	}
 }
 
+func TestCallTextModelSuccess(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/v1/chat/completions" {
+			t.Errorf("unexpected path %s", r.URL.Path)
+		}
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"choices": []map[string]interface{}{{"message": map[string]string{"content": "你好世界"}}},
+		})
+	}))
+	defer srv.Close()
+	out, err := CallTextModel(ModelBackendConfig{BaseURL: srv.URL, APIKey: "k", ModelCode: "gpt-5.5"}, "sys", "写句话")
+	if err != nil || out != "你好世界" {
+		t.Fatalf("got %q err %v", out, err)
+	}
+}
+
+func TestCompleteTaskWithTextPlain(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"choices": []map[string]interface{}{{"message": map[string]string{"content": "这是生成的文案"}}},
+		})
+	}))
+	defer srv.Close()
+	task := TaskRecord{ID: 10, TaskType: "text_generate", Prompt: "写文案", Metadata: map[string]interface{}{}}
+	out, err := CompleteTaskWithModel(task, ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"})
+	if err != nil {
+		t.Fatalf("err %v", err)
+	}
+	if out.Status != "succeeded" || out.Metadata["result_text"] != "这是生成的文案" {
+		t.Fatalf("unexpected: %s %v", out.Status, out.Metadata["result_text"])
+	}
+}
+
+func TestCompleteTaskWithTextWeb(t *testing.T) {
+	t.Setenv("APP_GENERATED_DIR", t.TempDir())
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"choices": []map[string]interface{}{{"message": map[string]string{"content": "```html\n<html><body>hi</body></html>\n```"}}},
+		})
+	}))
+	defer srv.Close()
+	task := TaskRecord{ID: 9, TaskType: "web_generate", Prompt: "做个落地页", Metadata: map[string]interface{}{}}
+	out, err := CompleteTaskWithModel(task, ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"})
+	if err != nil {
+		t.Fatalf("err %v", err)
+	}
+	url, _ := out.Metadata["output_asset_url"].(string)
+	if !strings.HasPrefix(url, "/generated/") || !strings.HasSuffix(url, ".html") {
+		t.Fatalf("web url %q", url)
+	}
+	if html, _ := out.Metadata["result_html"].(string); strings.Contains(html, "```") {
+		t.Fatalf("code fence not stripped: %q", html)
+	}
+}
+
 func TestNormalizeImageSize(t *testing.T) {
 	cases := map[string]string{"1K": "1024x1024", "2k": "2048x2048", "4K": "4096x4096", "": "1024x1024", "768x1024": "768x1024"}
 	for in, want := range cases {

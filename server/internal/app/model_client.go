@@ -63,9 +63,9 @@ func isEditImageTaskType(taskType string) bool {
 	return false
 }
 
-// canUseRealModel 判断该任务能否走真实模型：文生图直接可；编辑类需有输入图。
+// canUseRealModel 判断该任务能否走真实模型：文生图/文本/建站直接可；图像编辑类需有输入图。
 func canUseRealModel(task TaskRecord) bool {
-	if isPromptImageTaskType(task.TaskType) {
+	if isPromptImageTaskType(task.TaskType) || isTextTaskType(task.TaskType) || isWebTaskType(task.TaskType) {
 		return true
 	}
 	if isEditImageTaskType(task.TaskType) {
@@ -166,6 +166,151 @@ func CallImageModel(backend ModelBackendConfig, prompt string, n int, size strin
 		return nil, errors.New("模型未返回图像结果")
 	}
 	return results, nil
+}
+
+// ── 文本/代码模型（文字工作台、一句话建站共用 /v1/chat/completions）────────────
+
+type chatMessage struct {
+	Role    string `json:"role"`
+	Content string `json:"content"`
+}
+
+type chatRequest struct {
+	Model    string        `json:"model"`
+	Messages []chatMessage `json:"messages"`
+}
+
+type chatResponse struct {
+	Choices []struct {
+		Message struct {
+			Content string `json:"content"`
+		} `json:"message"`
+	} `json:"choices"`
+	Error *struct {
+		Message string `json:"message"`
+	} `json:"error"`
+}
+
+func isTextTaskType(taskType string) bool {
+	return taskType == "text_assist" || taskType == "text_generate"
+}
+
+func isWebTaskType(taskType string) bool {
+	return taskType == "web_generate"
+}
+
+// CallTextModel 调 /v1/chat/completions，返回模型文本。
+func CallTextModel(backend ModelBackendConfig, systemPrompt, userPrompt string) (string, error) {
+	base := strings.TrimRight(strings.TrimSpace(backend.BaseURL), "/")
+	base = strings.TrimSuffix(base, "/v1")
+	if base == "" {
+		return "", errors.New("模型节点未配置 base_url")
+	}
+	if strings.TrimSpace(backend.APIKey) == "" {
+		return "", errors.New("模型节点未配置 api_key")
+	}
+	if strings.TrimSpace(userPrompt) == "" {
+		return "", errors.New("提示词为空")
+	}
+	msgs := make([]chatMessage, 0, 2)
+	if strings.TrimSpace(systemPrompt) != "" {
+		msgs = append(msgs, chatMessage{Role: "system", Content: systemPrompt})
+	}
+	msgs = append(msgs, chatMessage{Role: "user", Content: userPrompt})
+	payload, err := json.Marshal(chatRequest{Model: backend.ModelCode, Messages: msgs})
+	if err != nil {
+		return "", err
+	}
+	req, err := http.NewRequest(http.MethodPost, base+"/v1/chat/completions", bytes.NewReader(payload))
+	if err != nil {
+		return "", err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", "Bearer "+strings.TrimSpace(backend.APIKey))
+	timeout := backend.TimeoutSeconds
+	if timeout <= 0 {
+		timeout = 180
+	}
+	client := &http.Client{Timeout: time.Duration(timeout) * time.Second}
+	resp, err := client.Do(req)
+	if err != nil {
+		return "", fmt.Errorf("模型网关请求失败: %w", err)
+	}
+	defer resp.Body.Close()
+	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 24<<20))
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return "", fmt.Errorf("模型网关返回 %d: %s", resp.StatusCode, strings.TrimSpace(string(raw)))
+	}
+	var parsed chatResponse
+	if err := json.Unmarshal(raw, &parsed); err != nil {
+		return "", fmt.Errorf("解析模型响应失败: %w", err)
+	}
+	if parsed.Error != nil && strings.TrimSpace(parsed.Error.Message) != "" {
+		return "", errors.New(parsed.Error.Message)
+	}
+	if len(parsed.Choices) == 0 || strings.TrimSpace(parsed.Choices[0].Message.Content) == "" {
+		return "", errors.New("模型未返回文本")
+	}
+	return parsed.Choices[0].Message.Content, nil
+}
+
+// stripCodeFence 去掉 ```html ... ``` 围栏，取出纯代码。
+func stripCodeFence(s string) string {
+	t := strings.TrimSpace(s)
+	if !strings.HasPrefix(t, "```") {
+		return t
+	}
+	if i := strings.Index(t, "\n"); i >= 0 {
+		t = t[i+1:]
+	}
+	t = strings.TrimSuffix(strings.TrimSpace(t), "```")
+	return strings.TrimSpace(t)
+}
+
+// CompleteTaskWithText 用真实文本/代码模型填充任务（文字工作台直接出文本；建站把 HTML 落盘并给预览 URL）。
+func CompleteTaskWithText(task TaskRecord, backend ModelBackendConfig) (TaskRecord, error) {
+	if task.Metadata == nil {
+		task.Metadata = map[string]interface{}{}
+	}
+	now := time.Now()
+	if isWebTaskType(task.TaskType) {
+		sys := "你是资深前端工程师。根据用户需求，输出一个完整、自包含、可直接在浏览器打开的单文件 HTML 网站（内联 CSS 与必要 JS，不要外链本地资源），中文界面、移动端自适应、视觉精致。只输出 HTML 代码本身，不要任何解释或 Markdown 围栏。"
+		html, err := CallTextModel(backend, sys, task.Prompt)
+		if err != nil {
+			return task, err
+		}
+		html = stripCodeFence(html)
+		dir := strings.TrimSpace(os.Getenv("APP_GENERATED_DIR"))
+		if dir == "" {
+			dir = "../web/public/generated"
+		}
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			return task, err
+		}
+		name := fmt.Sprintf("site-%d-%d.html", task.ID, now.UnixNano())
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(html), 0o644); err != nil {
+			return task, err
+		}
+		url := "/generated/" + name
+		task.Status = "succeeded"
+		task.Metadata["execution_mode"] = "model"
+		task.Metadata["output_asset_url"] = url
+		task.Metadata["result_html"] = html
+		task.Metadata["result_assets"] = []map[string]interface{}{{"url": url, "type": "web", "index": 1}}
+		task.Metadata["finished_at"] = now
+		return task, nil
+	}
+	// 文本生成
+	sys := "你是专业的中文商业文案与创作助手。根据用户需求生成高质量、可直接使用的中文内容（文章、文案、脚本或代码片段）。直接输出结果，不要寒暄。"
+	text, err := CallTextModel(backend, sys, task.Prompt)
+	if err != nil {
+		return task, err
+	}
+	task.Status = "succeeded"
+	task.Metadata["execution_mode"] = "model"
+	task.Metadata["result_text"] = text
+	task.Metadata["finished_at"] = now
+	return task, nil
 }
 
 // loadImageBytes 读取输入图字节：支持 data: URI、远程 http(s)、本地 /uploads 或 /generated 路径。
@@ -341,6 +486,9 @@ func resolveImageURL(item ImageResult, taskID int64, index int) (string, error) 
 func CompleteTaskWithModel(task TaskRecord, backend ModelBackendConfig) (TaskRecord, error) {
 	if task.Metadata == nil {
 		task.Metadata = map[string]interface{}{}
+	}
+	if isTextTaskType(task.TaskType) || isWebTaskType(task.TaskType) {
+		return CompleteTaskWithText(task, backend)
 	}
 	n := task.GenerateNum
 	if n <= 0 {
