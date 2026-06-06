@@ -243,6 +243,9 @@ func mergeOperationsSettingsDefaults(settings OperationsSettingsConfig, defaults
 	if settings.Compliance.AuditLogRetentionDays == 0 {
 		settings.Compliance.AuditLogRetentionDays = defaults.Compliance.AuditLogRetentionDays
 	}
+	if settings.Sub2API.APIKey == "" {
+		settings.Sub2API.APIKey = defaults.Sub2API.APIKey
+	}
 	if settings.Sub2API.TextBaseURL == "" {
 		settings.Sub2API.TextBaseURL = defaults.Sub2API.TextBaseURL
 	}

@@ -477,7 +477,7 @@ func DefaultOperationsSettingsConfig() OperationsSettingsConfig {
 		},
 		Sub2API: Sub2APISettingsConfig{
 			APIKeyModeEnabled: EnvBool("SUB2API_API_KEY_MODE_ENABLED", false),
-			APIKey:            "",
+			APIKey:            envOr("SUB2API_API_KEY", ""),
 			TextBaseURL:       envOr("SUB2API_TEXT_BASE_URL", ""),
 			ImageBaseURL:      envOr("SUB2API_IMAGE_BASE_URL", ""),
 			BalanceSyncMode:   "separated",
