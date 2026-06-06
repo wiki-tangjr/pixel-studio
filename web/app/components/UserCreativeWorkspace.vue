@@ -287,7 +287,7 @@
                 <button class="ws-generate" type="button" :disabled="creatingTask" @click="submitTool">
                   <Loader2 v-if="creatingTask" class="spin" :size="17" aria-hidden="true" />
                   <Sparkles v-else :size="17" aria-hidden="true" />
-                  {{ creatingTask ? '任务创建中…' : submitLabel }}
+                  {{ creatingTask ? '生成中…' : submitLabel }}
                 </button>
               </div>
             </div>
@@ -692,11 +692,38 @@ async function submitTool() {
         backend_id: selectedModel.value?.id
       }
     })
-    notifySuccess('任务已创建', `#${response.data?.id || '-'}`)
+    const taskId = response.data?.id
+    notifySuccess('任务已提交', `#${taskId || '-'}，生成中…`)
     await refreshStudioData()
+    if (taskId) await pollTask(taskId)
   } finally {
     creatingTask.value = false
   }
+}
+
+// 异步出图：轮询任务状态直到完成/失败（慢模型可达数分钟）
+async function pollTask(id: number) {
+  const deadline = Date.now() + 6 * 60 * 1000
+  while (Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 2500))
+    try {
+      const res = await apiFetch<any>(`/api/tasks/${id}`, { toast: false })
+      const status = res?.data?.status
+      if (status === 'succeeded') {
+        await refreshStudioData()
+        notifySuccess('生成完成')
+        return
+      }
+      if (status === 'failed' || status === 'canceled') {
+        await refreshStudioData()
+        notifyWarning('生成失败，积分已退回')
+        return
+      }
+    } catch (err) {
+      // 单次轮询失败忽略，继续重试
+    }
+  }
+  await refreshStudioData()
 }
 
 function buildPrompt() {

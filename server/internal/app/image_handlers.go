@@ -66,7 +66,7 @@ func RegisterImageRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskR
 				effectiveBackend.BaseURL = config.OperationsSettings.Sub2API.ImageBaseURL
 			}
 			realModel := config.OperationsSettings.ExternalServices.ModelServiceEnabled || EnvBool("MODEL_SERVICE_ENABLED", false)
-			task = businessStore.FinalizeTaskExecution(prepared, TaskCompletionOptions{
+			opts := TaskCompletionOptions{
 				UserID:        auth.UserID,
 				Actor:         auth.Nickname,
 				IP:            c.ClientIP(),
@@ -77,9 +77,16 @@ func RegisterImageRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskR
 				RecordAudit:   true,
 				RealModel:     realModel,
 				ModelBackend:  effectiveBackend,
-			})
-			task = taskRepo.UpdateTask(task)
-			c.JSON(http.StatusOK, SuccessResponse("image-task-created", task))
+			}
+			// 异步：先置「生成中」立即返回，后台执行，前端轮询 /api/tasks/:id
+			if prepared.Metadata == nil {
+				prepared.Metadata = map[string]interface{}{}
+			}
+			prepared.Status = "processing"
+			prepared.Metadata["workflow_status"] = "processing"
+			prepared = taskRepo.UpdateTask(prepared)
+			ExecuteTaskAsync(businessStore, taskRepo, prepared, opts)
+			c.JSON(http.StatusAccepted, SuccessResponse("image-task-accepted", prepared))
 		}
 	}
 

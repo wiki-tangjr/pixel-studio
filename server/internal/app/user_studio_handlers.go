@@ -180,7 +180,14 @@ func RegisterUserStudioRoutes(r *gin.Engine, configStore *ConfigStore, businessS
 			}
 			task = prepared
 		}
-		task = businessStore.FinalizeTaskExecution(task, TaskCompletionOptions{
+		if task.Metadata == nil {
+			task.Metadata = map[string]interface{}{}
+		}
+		task.Metadata["sandbox_only"] = true
+		task.Status = "processing"
+		task.Metadata["workflow_status"] = "processing"
+		task = taskRepo.UpdateTask(task)
+		ExecuteTaskAsync(businessStore, taskRepo, task, TaskCompletionOptions{
 			UserID:        auth.UserID,
 			Actor:         auth.Nickname,
 			IP:            c.ClientIP(),
@@ -190,9 +197,7 @@ func RegisterUserStudioRoutes(r *gin.Engine, configStore *ConfigStore, businessS
 			RecordStorage: true,
 			RecordAudit:   true,
 		})
-		task.Metadata["sandbox_only"] = true
-		task = taskRepo.UpdateTask(task)
-		c.JSON(http.StatusOK, SuccessResponse("video-task-created", task))
+		c.JSON(http.StatusAccepted, SuccessResponse("video-task-accepted", task))
 	})
 }
 

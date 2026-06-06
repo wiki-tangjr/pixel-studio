@@ -443,6 +443,26 @@ func (s *BusinessStateStore) BuildCoreWorkflowSummary(config PublicSiteConfig, s
 	}
 }
 
+// ExecuteTaskAsync 在后台执行任务（调真实模型或沙箱），避免慢模型撑爆 HTTP 超时。
+// 任务应已置为 processing 并入库；本函数完成后把最终结果（成功/失败+退款）写回。
+func ExecuteTaskAsync(store *BusinessStateStore, repo TaskRepository, task TaskRecord, opts TaskCompletionOptions) {
+	go func() {
+		defer func() {
+			if r := recover(); r != nil {
+				if task.Metadata == nil {
+					task.Metadata = map[string]interface{}{}
+				}
+				task.Status = "failed"
+				task.Metadata["workflow_status"] = "failed"
+				task.Metadata["failure_reason"] = fmt.Sprintf("执行异常: %v", r)
+				repo.UpdateTask(task)
+			}
+		}()
+		finalized := store.FinalizeTaskExecution(task, opts)
+		repo.UpdateTask(finalized)
+	}()
+}
+
 func taskCostAmount(req CreateTaskRequest) float64 {
 	cost := EstimateTaskCost(req)
 	return mapFloat64(cost, "amount")
