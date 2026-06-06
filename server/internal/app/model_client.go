@@ -274,8 +274,13 @@ func CompleteTaskWithText(task TaskRecord, backend ModelBackendConfig) (TaskReco
 	}
 	now := time.Now()
 	if isWebTaskType(task.TaskType) {
+		// 整页 HTML 生成耗时较长，确保使用足够的超时（默认 240s，可用 WEB_GENERATE_TIMEOUT_SECONDS 调整）。
+		webBackend := backend
+		if minTimeout := EnvInt("WEB_GENERATE_TIMEOUT_SECONDS", 240); webBackend.TimeoutSeconds < minTimeout {
+			webBackend.TimeoutSeconds = minTimeout
+		}
 		sys := "你是资深前端工程师。根据用户需求，输出一个完整、自包含、可直接在浏览器打开的单文件 HTML 网站（内联 CSS 与必要 JS，不要外链本地资源），中文界面、移动端自适应、视觉精致。只输出 HTML 代码本身，不要任何解释或 Markdown 围栏。"
-		html, err := CallTextModel(backend, sys, task.Prompt)
+		html, err := CallTextModel(webBackend, sys, task.Prompt)
 		if err != nil {
 			return task, err
 		}
@@ -301,8 +306,12 @@ func CompleteTaskWithText(task TaskRecord, backend ModelBackendConfig) (TaskReco
 		return task, nil
 	}
 	// 文本生成
+	textBackend := backend
+	if minTimeout := EnvInt("TEXT_GENERATE_TIMEOUT_SECONDS", 120); textBackend.TimeoutSeconds < minTimeout {
+		textBackend.TimeoutSeconds = minTimeout
+	}
 	sys := "你是专业的中文商业文案与创作助手。根据用户需求生成高质量、可直接使用的中文内容（文章、文案、脚本或代码片段）。直接输出结果，不要寒暄。"
-	text, err := CallTextModel(backend, sys, task.Prompt)
+	text, err := CallTextModel(textBackend, sys, task.Prompt)
 	if err != nil {
 		return task, err
 	}

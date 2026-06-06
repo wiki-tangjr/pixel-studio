@@ -2,6 +2,7 @@ package app
 
 import (
 	"net/http"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -35,12 +36,7 @@ func RegisterImageRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskR
 				c.JSON(http.StatusBadRequest, APIResponse{Code: 4075, Message: "提示词包含不可用内容", RequestID: "image-prompt-sensitive"})
 				return
 			}
-			capability := taskType
-			if capability == "image_to_image" || capability == "background_replace" || capability == "image_edit" || capability == "image_upscale" || capability == "inpaint" || capability == "ecommerce_image" {
-				capability = "image_generate"
-			}
-
-			backend, err := PickBackend(config.ModelRouting, capability)
+			backend, realModel, err := resolveTaskBackend(config, taskType)
 			if err != nil {
 				c.JSON(http.StatusInternalServerError, APIResponse{Code: 5058, Message: err.Error(), RequestID: "image-task-backend-not-found"})
 				return
@@ -59,13 +55,6 @@ func RegisterImageRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskR
 				return
 			}
 			effectiveBackend := backend
-			if effectiveBackend.APIKey == "" {
-				effectiveBackend.APIKey = config.OperationsSettings.Sub2API.APIKey
-			}
-			if effectiveBackend.BaseURL == "" {
-				effectiveBackend.BaseURL = config.OperationsSettings.Sub2API.ImageBaseURL
-			}
-			realModel := config.OperationsSettings.ExternalServices.ModelServiceEnabled || EnvBool("MODEL_SERVICE_ENABLED", false)
 			opts := TaskCompletionOptions{
 				UserID:        auth.UserID,
 				Actor:         auth.Nickname,
@@ -84,6 +73,7 @@ func RegisterImageRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskR
 			}
 			prepared.Status = "processing"
 			prepared.Metadata["workflow_status"] = "processing"
+			prepared.Metadata["processing_started_at"] = time.Now()
 			prepared = taskRepo.UpdateTask(prepared)
 			ExecuteTaskAsync(businessStore, taskRepo, prepared, opts)
 			c.JSON(http.StatusAccepted, SuccessResponse("image-task-accepted", prepared))

@@ -22,6 +22,14 @@ test-results/
 __pycache__/
 *.pyc
 
+# AI/runtime generated sites and local tooling state
+web/public/generated/
+.claude/
+web/.npmrc
+
+# local design drafts (not source)
+网站设计稿制作/
+
 # local backups and caches
 .codex-backups/
 backups/

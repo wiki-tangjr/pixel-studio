@@ -3,6 +3,7 @@ package app
 import (
 	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -85,9 +86,63 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 			c.JSON(http.StatusNotFound, APIResponse{Code: 4061, Message: err.Error(), RequestID: "task-retry-not-found"})
 			return
 		}
-		task = businessStore.RetryTask(task, auth.Nickname, c.ClientIP())
+		// 正在执行中的任务不重复触发，避免并发双扣/双跑
+		if task.Status == "processing" || task.Status == "retrying" {
+			c.JSON(http.StatusConflict, APIResponse{Code: 4090, Message: "任务正在执行中，请稍候", Data: task, RequestID: "task-retry-in-progress"})
+			return
+		}
+		config, cfgErr := configStore.LoadPublicSiteConfig()
+		if cfgErr != nil {
+			c.JSON(http.StatusInternalServerError, APIResponse{Code: 5062, Message: cfgErr.Error(), RequestID: "task-retry-config-load-failed"})
+			return
+		}
+		backend, realModel, berr := resolveTaskBackend(config, task.TaskType)
+		if berr != nil {
+			c.JSON(http.StatusInternalServerError, APIResponse{Code: 5063, Message: berr.Error(), RequestID: "task-retry-backend-not-found"})
+			return
+		}
+		if task.Metadata == nil {
+			task.Metadata = map[string]interface{}{}
+		}
+		userID := task.UserID
+		if userID <= 0 {
+			userID = auth.UserID
+		}
+		// 失败任务此前已退款，重试需重新计费扣减
+		if billingStatus, _ := task.Metadata["billing_status"].(string); billingStatus == "refunded" {
+			rebilled, ok, billingErr := businessStore.PrepareTaskForBilling(userID, task, config.OperationsSettings.Billing, auth.Nickname, c.ClientIP())
+			if !ok {
+				rebilled = taskRepo.UpdateTask(rebilled)
+				c.JSON(http.StatusPaymentRequired, APIResponse{Code: 4083, Message: billingErr.Error(), Data: rebilled, RequestID: "task-retry-credit-insufficient"})
+				return
+			}
+			task = rebilled
+		}
+		task.UserID = userID
+		task.BackendID = backend.ID
+		task.BackendName = backend.Name
+		task.BackendType = backend.BackendType
+		task.Endpoint = backend.BaseURL
+		task.Status = "processing"
+		task.Metadata["workflow_status"] = "processing"
+		task.Metadata["retry_count"] = metadataInt64(task.Metadata, "retry_count") + 1
+		task.Metadata["last_retry_at"] = time.Now()
+		task.Metadata["processing_started_at"] = time.Now()
+		delete(task.Metadata, "failure_reason")
 		task = taskRepo.UpdateTask(task)
-		c.JSON(http.StatusOK, SuccessResponse("task-retried", task))
+		ExecuteTaskAsync(businessStore, taskRepo, task, TaskCompletionOptions{
+			UserID:        userID,
+			Actor:         auth.Nickname,
+			IP:            c.ClientIP(),
+			RefundOnFail:  true,
+			Notify:        true,
+			RecordModel:   true,
+			RecordStorage: true,
+			RecordAudit:   true,
+			RealModel:     realModel,
+			ModelBackend:  backend,
+		})
+		c.JSON(http.StatusAccepted, SuccessResponse("task-retry-accepted", task))
 	})
 
 	tasks.POST("", func(c *gin.Context) {

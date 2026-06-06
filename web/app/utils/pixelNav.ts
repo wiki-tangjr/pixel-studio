@@ -7,6 +7,8 @@ export const userNavItems = [
   { group: '创作中心', label: '高清放大', to: '/workspace?tool=upscale', icon: 'Maximize2' },
   { group: '创作中心', label: '背景移除', to: '/workspace?tool=remove-background', icon: 'Scissors' },
   { group: '创作中心', label: '视频生成', to: '/workspace?tool=video', icon: 'Clapperboard' },
+  { group: '创作中心', label: '文字工作台', to: '/workspace?tool=text-generate', icon: 'ScrollText' },
+  { group: '创作中心', label: '一句话建站', to: '/workspace?tool=site-builder', icon: 'LayoutTemplate' },
   { group: '资源中心', label: '模型库', to: '/workspace?tool=models', icon: 'Cpu' },
   { group: '资源中心', label: '提示词库', to: '/workspace?tool=prompts', icon: 'FileText' },
   { group: '资源中心', label: '资源市场', to: '/market', icon: 'Store' },

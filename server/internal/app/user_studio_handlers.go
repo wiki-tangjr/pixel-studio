@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -186,6 +187,7 @@ func RegisterUserStudioRoutes(r *gin.Engine, configStore *ConfigStore, businessS
 		task.Metadata["sandbox_only"] = true
 		task.Status = "processing"
 		task.Metadata["workflow_status"] = "processing"
+		task.Metadata["processing_started_at"] = time.Now()
 		task = taskRepo.UpdateTask(task)
 		ExecuteTaskAsync(businessStore, taskRepo, task, TaskCompletionOptions{
 			UserID:        auth.UserID,

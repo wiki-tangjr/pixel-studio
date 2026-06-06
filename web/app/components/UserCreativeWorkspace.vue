@@ -209,6 +209,7 @@
                   </div>
                 </div>
 
+                <template v-if="isImageOutput">
                 <div class="ws-field">
                   <label class="ws-flabel">行业场景</label>
                   <div class="ws-chips">
@@ -280,6 +281,7 @@
                     </div>
                   </div>
                 </div>
+                </template>
               </div>
 
               <div class="ws-controls__foot">
@@ -297,7 +299,7 @@
               <div class="ws-results__top">
                 <div class="ws-results__title">
                   <span>结果预览</span>
-                  <strong v-if="lastTaskAssets.length"> / {{ lastTaskAssets.length }} 张</strong>
+                  <strong v-if="isImageOutput && lastTaskAssets.length"> / {{ lastTaskAssets.length }} 张</strong>
                 </div>
                 <button class="ws-icon" type="button" :disabled="!lastTask" aria-label="刷新结果" title="刷新" @click="refreshStudioData">
                   <RefreshCcw :size="16" aria-hidden="true" />
@@ -308,10 +310,28 @@
                 <div v-if="creatingTask" class="ws-state">
                   <div class="ws-state__icon is-active"><Loader2 :size="30" class="spin" aria-hidden="true" /></div>
                   <strong>AI 正在创作中…</strong>
-                  <span>通常需要 10-30 秒，请稍等</span>
+                  <span>{{ outputType === 'web' ? '正在生成网站，约 1-2 分钟' : (outputType === 'text' ? '正在生成内容，约 5-15 秒' : '通常需要 10-30 秒，请稍等') }}</span>
                   <div class="ws-progress"><span :style="{ width: taskProgressWidth }"></span></div>
                 </div>
-                <div v-else-if="lastTaskAssets.length" class="ws-grid">
+                <div v-else-if="outputType === 'text' && lastTaskText" class="ws-textout">
+                  <pre class="ws-textout__body">{{ lastTaskText }}</pre>
+                  <div class="ws-textout__foot">
+                    <button class="px-btn-ghost" type="button" @click="copyText(lastTaskText)"><Copy :size="15" aria-hidden="true" />复制全文</button>
+                    <button class="px-btn-ghost" type="button" @click="submitTool"><RefreshCcw :size="15" aria-hidden="true" />重新生成</button>
+                  </div>
+                </div>
+                <div v-else-if="outputType === 'web' && lastTaskWebUrl" class="ws-webout">
+                  <div class="ws-webout__bar">
+                    <span class="ws-webout__url" :title="lastTaskWebUrl">{{ lastTaskWebUrl }}</span>
+                    <button class="ws-rbtn" type="button" aria-label="新窗口打开" title="新窗口打开" @click="openAsset(lastTaskWebUrl)"><ExternalLink :size="15" aria-hidden="true" /></button>
+                  </div>
+                  <iframe class="ws-webout__frame" :src="lastTaskWebUrl" title="网站预览" sandbox="allow-scripts allow-same-origin"></iframe>
+                  <div class="ws-webout__foot">
+                    <a class="px-btn" :href="lastTaskWebUrl" target="_blank" rel="noopener" download><Download :size="15" aria-hidden="true" />下载 HTML</a>
+                    <button class="px-btn-ghost" type="button" @click="submitTool"><RefreshCcw :size="15" aria-hidden="true" />重新生成</button>
+                  </div>
+                </div>
+                <div v-else-if="isImageOutput && lastTaskAssets.length" class="ws-grid">
                   <article v-for="asset in lastTaskAssets" :key="asset.url || asset.index" class="ws-result">
                     <img :src="asset.url" :alt="`结果 ${asset.index || 1}`" />
                     <div class="ws-result__hover">
@@ -330,7 +350,7 @@
                 </div>
               </div>
 
-              <div v-if="lastTaskAssets.length && !creatingTask" class="ws-actions">
+              <div v-if="isImageOutput && lastTaskAssets.length && !creatingTask" class="ws-actions">
                 <button class="px-btn-ghost" type="button" @click="submitTool"><RefreshCcw :size="15" aria-hidden="true" />重新生成</button>
                 <button class="px-btn" type="button" @click="openAsset(lastTaskAssets[0]?.url)"><Download :size="15" aria-hidden="true" />下载</button>
                 <button class="px-btn-ghost ws-actions__end" type="button" @click="jumpToTool('upscale')"><Maximize2 :size="15" aria-hidden="true" />高清放大</button>
@@ -366,6 +386,7 @@ import {
   Cpu,
   CreditCard,
   Download,
+  ExternalLink,
   Eye,
   Heart,
   ImageIcon,
@@ -395,6 +416,7 @@ type ToolRecord = {
   endpoint?: string
   requires?: string[]
   sandbox?: boolean
+  outputType?: 'image' | 'text' | 'web'
   enabled: boolean
 }
 
@@ -482,6 +504,8 @@ const fallbackTools: ToolRecord[] = [
   { id: 'upscale', group: '创作中心', label: '高清放大', description: '1K、2K、4K 清晰度工作流。', icon: 'Maximize2', capability: 'image_upscale', route: '/workspace?tool=upscale', endpoint: '/api/image/upscale', requires: ['image'], enabled: true },
   { id: 'remove-background', group: '创作中心', label: '背景移除', description: '透明底、纯色底和场景替换。', icon: 'Scissors', capability: 'background_replace', route: '/workspace?tool=remove-background', endpoint: '/api/image/remove-background', requires: ['image'], enabled: true },
   { id: 'video', group: '创作中心', label: '视频生成', description: '文生视频和图生视频沙箱。', icon: 'Clapperboard', capability: 'video_generate', route: '/workspace?tool=video', endpoint: '/api/video/generate', sandbox: true, enabled: true },
+  { id: 'text-generate', group: '创作中心', label: '文字工作台', description: '对话生成文案、文章、代码。', icon: 'ScrollText', capability: 'text_generate', route: '/workspace?tool=text-generate', endpoint: '/api/text/generate', outputType: 'text', enabled: true },
+  { id: 'site-builder', group: '创作中心', label: '一句话建站', description: '自然语言生成完整网站。', icon: 'LayoutTemplate', capability: 'web_generate', route: '/workspace?tool=site-builder', endpoint: '/api/web/generate', outputType: 'web', enabled: true },
   { id: 'models', group: '资源中心', label: '模型库', description: '按能力选择模型。', icon: 'Cpu', capability: 'model_library', route: '/workspace?tool=models', enabled: true },
   { id: 'prompts', group: '资源中心', label: '提示词库', description: '搜索、复制、收藏和带入。', icon: 'FileText', capability: 'prompt_library', route: '/workspace?tool=prompts', enabled: true },
   { id: 'tasks', group: '我的资产', label: '任务记录', description: '查看状态和重试。', icon: 'ListChecks', capability: 'tasks', route: '/workspace?tool=tasks', enabled: true },
@@ -553,7 +577,14 @@ const { data: ledgerData, refresh: refreshLedger } = await useFetch<any[]>(`${ba
 })
 
 const siteLogo = computed(() => publicConfig.value?.logo_url || '/brand/pixel-workshop-logo.svg')
-const tools = computed(() => (toolsData.value?.length ? toolsData.value : fallbackTools).filter((item) => item.enabled))
+// 文字工作台 / 一句话建站为前端内置能力，无论后端工具接口是否返回都需保证存在
+const studioExtraTools = fallbackTools.filter((item) => item.id === 'text-generate' || item.id === 'site-builder')
+const tools = computed(() => {
+  const base = (toolsData.value?.length ? toolsData.value : fallbackTools).filter((item) => item.enabled)
+  const ids = new Set(base.map((item) => item.id))
+  const extras = studioExtraTools.filter((item) => !ids.has(item.id))
+  return [...base, ...extras]
+})
 const models = computed(() => modelsData.value || [])
 const prompts = computed(() => promptsData.value || [])
 const tasks = computed(() => tasksData.value || [])
@@ -583,6 +614,10 @@ const lastTaskAssets = computed(() => {
   if (Array.isArray(assets) && assets.length) return assets
   return works.value.slice(0, 4).map((item, index) => ({ url: item.image_url, index: index + 1, resolution: item.resolution }))
 })
+const outputType = computed(() => activeTool.value?.outputType || 'image')
+const isImageOutput = computed(() => outputType.value === 'image')
+const lastTaskText = computed<string>(() => lastTask.value?.metadata?.result_text || '')
+const lastTaskWebUrl = computed<string>(() => lastTask.value?.metadata?.output_asset_url || '')
 const taskProgressText = computed(() => {
   if (!lastTask.value) return '等待创建任务'
   return `最近任务 #${lastTask.value.id} / ${taskStatusLabel(lastTask.value.status)}`
@@ -594,6 +629,8 @@ const taskProgressWidth = computed(() => {
   return '46%'
 })
 const estimatedCostLabel = computed(() => {
+  if (outputType.value === 'text') return `${formatNumber(0.5)} 点`
+  if (outputType.value === 'web') return `${formatNumber(3)} 点`
   const count = Number(toolForm.generate_count || 1)
   const base = activeTool.value?.capability === 'video_generate' ? 12 : activeTool.value?.capability === 'image_upscale' ? 2 : activeTool.value?.capability === 'background_replace' ? 1.6 : 1
   return `${formatNumber(base * count)} 点`
@@ -602,11 +639,15 @@ const submitLabel = computed(() => {
   if (activeToolId.value === 'video') return '创建视频沙箱任务'
   if (activeToolId.value === 'ecommerce') return '生成电商商品图'
   if (activeToolId.value === 'remove-background') return '移除背景'
+  if (activeToolId.value === 'text-generate') return '生成文字'
+  if (activeToolId.value === 'site-builder') return '生成网站'
   return '开始生成'
 })
 const promptPlaceholder = computed(() => {
   if (activeToolId.value === 'video') return '描述画面、主体动作、镜头和氛围。'
   if (activeToolId.value === 'ecommerce') return '描述商品、类目、目标平台、场景和卖点。'
+  if (activeToolId.value === 'text-generate') return '描述要写的内容：文案、文章、脚本或代码需求。'
+  if (activeToolId.value === 'site-builder') return '用一句话描述网站：行业、风格、栏目、主色与卖点。'
   if (toolNeedsUpload.value) return '说明希望基于参考图如何变化、修复或放大。'
   return '描述主体、场景、光线、构图和用途。'
 })
@@ -727,6 +768,8 @@ async function pollTask(id: number) {
 }
 
 function buildPrompt() {
+  // 文本/建站直接用原始提示词，不拼接图像相关的风格/负向等参数
+  if (!isImageOutput.value) return toolForm.prompt
   const extras = []
   if (activeToolId.value === 'ecommerce') extras.push(`商品类目：${toolForm.category}`, `输出类型：${toolForm.deliverable}`)
   if (activeToolId.value === 'video') extras.push(`时长：${toolForm.duration}`, `运镜：${toolForm.camera}`)
@@ -751,6 +794,16 @@ function selectModel(model: ModelRecord) {
 async function copyPrompt(prompt: PromptRecord) {
   if (process.client) await navigator.clipboard?.writeText(prompt.prompt)
   notifySuccess('提示词已复制')
+}
+
+async function copyText(text: string) {
+  if (!text) return
+  try {
+    if (process.client) await navigator.clipboard?.writeText(text)
+    notifySuccess('已复制全文')
+  } catch {
+    notifyWarning('复制失败，请手动选择文本')
+  }
 }
 
 async function favoritePrompt(prompt: PromptRecord) {
@@ -1883,6 +1936,44 @@ function taskStatusLabel(value: string) {
   overflow: hidden;
 }
 .ws-progress span { display: block; height: 100%; border-radius: 999px; background: var(--ds-accent); transition: width 400ms ease; }
+
+/* 文字工作台结果 */
+.ws-textout { display: flex; flex-direction: column; gap: 12px; height: 100%; min-height: 300px; }
+.ws-textout__body {
+  flex: 1;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-card);
+  background: var(--ds-surface-2);
+  color: var(--ds-heading);
+  font: 14px/1.75 var(--ds-font-sans, inherit);
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-y: auto;
+}
+.ws-textout__foot, .ws-webout__foot { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* 一句话建站结果 */
+.ws-webout { display: flex; flex-direction: column; gap: 12px; height: 100%; min-height: 320px; }
+.ws-webout__bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-card);
+  background: var(--ds-surface-2);
+}
+.ws-webout__url { flex: 1; min-width: 0; font-size: 12px; color: var(--ds-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-webout__frame {
+  flex: 1;
+  width: 100%;
+  min-height: 360px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-card);
+  background: #fff;
+}
 
 .ws-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .ws-result {

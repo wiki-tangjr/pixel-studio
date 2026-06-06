@@ -2,6 +2,7 @@ package app
 
 import (
 	"net/http"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -31,7 +32,7 @@ func RegisterTextRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 				c.JSON(http.StatusBadRequest, APIResponse{Code: 4092, Message: "提示词包含不可用内容", RequestID: "text-prompt-sensitive"})
 				return
 			}
-			backend, err := PickBackend(config.ModelRouting, "text_assist")
+			backend, realModel, err := resolveTaskBackend(config, taskType)
 			if err != nil {
 				c.JSON(http.StatusInternalServerError, APIResponse{Code: 5092, Message: err.Error(), RequestID: "text-backend-not-found"})
 				return
@@ -49,13 +50,6 @@ func RegisterTextRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 				return
 			}
 			effectiveBackend := backend
-			if effectiveBackend.APIKey == "" {
-				effectiveBackend.APIKey = config.OperationsSettings.Sub2API.APIKey
-			}
-			if effectiveBackend.BaseURL == "" {
-				effectiveBackend.BaseURL = config.OperationsSettings.Sub2API.TextBaseURL
-			}
-			realModel := config.OperationsSettings.ExternalServices.ModelServiceEnabled || EnvBool("MODEL_SERVICE_ENABLED", false)
 			opts := TaskCompletionOptions{
 				UserID:        auth.UserID,
 				Actor:         auth.Nickname,
@@ -73,6 +67,7 @@ func RegisterTextRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 			}
 			prepared.Status = "processing"
 			prepared.Metadata["workflow_status"] = "processing"
+			prepared.Metadata["processing_started_at"] = time.Now()
 			prepared = taskRepo.UpdateTask(prepared)
 			ExecuteTaskAsync(businessStore, taskRepo, prepared, opts)
 			c.JSON(http.StatusAccepted, SuccessResponse(taskType+"-accepted", prepared))

@@ -46,6 +46,18 @@ func main() {
 	app.RegisterTaskRoutes(r, store, repos.Task, repos.Business)
 	app.RegisterConversationRoutes(r, store, repos.Conversation, repos.Task, repos.Business)
 
+	// 进程内任务巡检：清理超时仍处于「处理中」的任务并按规则退款。
+	// 若部署了独立 worker 进程，可设 TASK_JANITOR_ENABLED=false 关闭进程内巡检，避免重复扫描。
+	var stopJanitor func()
+	if app.EnvBool("TASK_JANITOR_ENABLED", true) {
+		stopJanitor = app.StartTaskJanitor(repos.Task, repos.Business, app.JanitorInterval(), app.StuckTaskTimeout())
+		defer func() {
+			if stopJanitor != nil {
+				stopJanitor()
+			}
+		}()
+	}
+
 	port := os.Getenv("APP_PORT")
 	if port == "" {
 		port = "8081"
