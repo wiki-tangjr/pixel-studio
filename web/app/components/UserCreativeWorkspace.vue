@@ -227,7 +227,7 @@
                     <button v-for="model in quickModels" :key="model.id" type="button" class="ws-model" :class="{ active: selectedModelId === model.id }" @click="selectModel(model)">
                       <span class="ws-model__info">
                         <strong>{{ model.name }}</strong>
-                        <small>{{ model.vendor }} · {{ capabilityLabel(model.capability) }}</small>
+                        <small>{{ model.vendor }} / {{ capabilityLabel(model.capability) }}</small>
                       </span>
                       <span class="ws-model__credit">{{ model.credit_label || '按量计费' }}</span>
                     </button>
@@ -297,7 +297,7 @@
               <div class="ws-results__top">
                 <div class="ws-results__title">
                   <span>结果预览</span>
-                  <strong v-if="lastTaskAssets.length">· {{ lastTaskAssets.length }} 张</strong>
+                  <strong v-if="lastTaskAssets.length"> / {{ lastTaskAssets.length }} 张</strong>
                 </div>
                 <button class="ws-icon" type="button" :disabled="!lastTask" aria-label="刷新结果" title="刷新" @click="refreshStudioData">
                   <RefreshCcw :size="16" aria-hidden="true" />
@@ -585,7 +585,7 @@ const lastTaskAssets = computed(() => {
 })
 const taskProgressText = computed(() => {
   if (!lastTask.value) return '等待创建任务'
-  return `最近任务 #${lastTask.value.id} · ${taskStatusLabel(lastTask.value.status)}`
+  return `最近任务 #${lastTask.value.id} / ${taskStatusLabel(lastTask.value.status)}`
 })
 const taskProgressWidth = computed(() => {
   if (!lastTask.value) return '12%'

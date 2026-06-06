@@ -7219,6 +7219,16 @@ html body .pixel-shell__main > :where(section, article, div) {
   max-width: min(100%, 1520px) !important;
 }
 
+/* 移动端：抵消上面 legacy !important 的桌面两栏，使侧栏堆叠到顶、内容占满（修复全 app 页手机错位） */
+@media (max-width: 980px) {
+  html body .pixel-shell {
+    grid-template-columns: 1fr !important;
+  }
+  html body .pixel-shell__main {
+    padding: 16px !important;
+  }
+}
+
 html body .pixel-sidebar {
   padding: 16px 12px !important;
 }
