@@ -476,6 +476,11 @@ func ExecuteTaskAsync(store *BusinessStateStore, repo TaskRepository, task TaskR
 				if err != nil {
 					latest = task
 				}
+				// 若任务已到终态（成功/失败），说明 panic 发生在收尾之后：不再强制失败/退款，
+				// 避免对已出图的成功任务退款（出图 + 退款）或覆盖已写入的终态。
+				if latest.Status == "succeeded" || latest.Status == "failed" {
+					return
+				}
 				recovered := store.FinalizeTaskExecution(latest, TaskCompletionOptions{
 					UserID:         opts.UserID,
 					Actor:          opts.Actor,

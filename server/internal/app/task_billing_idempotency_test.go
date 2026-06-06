@@ -44,6 +44,26 @@ func TestClaimTaskRefundRejectsNonCharged(t *testing.T) {
 	}
 }
 
+// 已成功的任务即便 billing 仍是 charged 也绝不可被退款抢占（防 panic-recover/误调用造成「出图 + 退款」免费出图）。
+func TestClaimTaskRefundRejectsSucceeded(t *testing.T) {
+	repo, _ := newIsolatedStores(t)
+	task := repo.CreateTask(CreateTaskRequest{UserID: 2, TaskType: "image_generate"})
+	task.Status = "succeeded"
+	if task.Metadata == nil {
+		task.Metadata = map[string]interface{}{}
+	}
+	task.Metadata["billing_status"] = "charged"
+	task = repo.UpdateTask(task)
+
+	if repo.ClaimTaskRefund(task.ID) {
+		t.Fatal("must not refund a succeeded task even if billing_status is charged")
+	}
+	got, _ := repo.FindTask(task.ID)
+	if bs, _ := got.Metadata["billing_status"].(string); bs != "charged" {
+		t.Fatalf("succeeded task billing_status must stay charged, got %q", bs)
+	}
+}
+
 // 抢占失败仅对仍在执行的任务生效，且只赢一次；已成功/已失败的任务不可被抢占。
 func TestMarkTaskFailedIfRunning(t *testing.T) {
 	repo, _ := newIsolatedStores(t)

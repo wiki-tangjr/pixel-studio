@@ -608,16 +608,26 @@ const visiblePrompts = computed(() => {
 const filteredTaskRows = computed(() => activeToolId.value === 'downloads' ? tasks.value.filter((item) => item.status === 'succeeded') : tasks.value)
 const visibleTaskRows = computed(() => filteredTaskRows.value.slice(0, 30))
 const visibleLedgerRows = computed(() => ledger.value.slice(0, 30))
-const taskOutputType = (task: any): 'image' | 'text' | 'web' => {
+const taskOutputType = (task: any): 'image' | 'text' | 'web' | 'video' => {
   const t = task?.task_type
   if (t === 'text_generate' || t === 'text_assist') return 'text'
   if (t === 'web_generate') return 'web'
+  if (t === 'video_generate') return 'video'
   return 'image'
 }
 const outputType = computed(() => activeTool.value?.outputType || 'image')
 const isImageOutput = computed(() => outputType.value === 'image')
-// 只取与当前工具产物类型一致的最近任务，避免切换工具时结果区串台（如把网页任务渲染成裂图）。
-const lastTask = computed(() => tasks.value.find((item) => taskOutputType(item) === outputType.value) || null)
+// 当前工具期望的任务类别（按 capability 判定）。视频工具沿用图片栅格渲染，但任务类别需单独区分，
+// 否则视频/图片任务会互相串台（视频工具显示图片结果、图片工具显示视频结果）。
+const lastTaskCategory = computed<'image' | 'text' | 'web' | 'video'>(() => {
+  const c = activeTool.value?.capability
+  if (c === 'text_generate' || c === 'text_assist') return 'text'
+  if (c === 'web_generate') return 'web'
+  if (c === 'video_generate') return 'video'
+  return 'image'
+})
+// 只取与当前工具类别一致的最近任务，避免切换工具时结果区串台（如把网页任务渲染成裂图、视频图片混淆）。
+const lastTask = computed(() => tasks.value.find((item) => taskOutputType(item) === lastTaskCategory.value) || null)
 const lastTaskAssets = computed(() => {
   const assets = lastTask.value?.metadata?.result_assets
   if (Array.isArray(assets) && assets.length) {

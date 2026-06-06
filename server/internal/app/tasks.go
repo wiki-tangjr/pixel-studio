@@ -133,8 +133,10 @@ func (s *TaskStore) ClaimTaskRefund(id int64) bool {
 		if s.tasks[index].ID != id {
 			continue
 		}
+		// 仅退「持有有效扣费且未成功」的任务：已成功任务即便 billing 仍是 charged 也绝不退款，
+		// 否则 panic-recover / 误调用等路径会对已出图的任务退款，造成「出图 + 退款」免费出图。
 		billingStatus, _ := s.tasks[index].Metadata["billing_status"].(string)
-		if billingStatus != "charged" {
+		if billingStatus != "charged" || s.tasks[index].Status == "succeeded" {
 			return false
 		}
 		md := cloneTaskMetadata(s.tasks[index].Metadata)

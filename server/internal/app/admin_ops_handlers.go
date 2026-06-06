@@ -371,6 +371,15 @@ func RegisterAdminOpsRoutes(r *gin.Engine, configStore *ConfigStore, stateStore 
 			c.JSON(http.StatusNotFound, APIResponse{Code: 4076, Message: "任务不存在", RequestID: "admin-task-retry-not-found"})
 			return
 		}
+		// 执行中任务重试会与在飞 goroutine 并发双跑；已成功任务重试会用沙箱占位覆盖已交付结果。两者均拒绝。
+		if task.Status == "processing" || task.Status == "retrying" {
+			c.JSON(http.StatusConflict, APIResponse{Code: 4093, Message: "任务正在执行中，请稍候再重试", Data: task, RequestID: "admin-task-retry-in-progress"})
+			return
+		}
+		if task.Status == "succeeded" {
+			c.JSON(http.StatusConflict, APIResponse{Code: 4094, Message: "任务已成功，重试会覆盖已交付结果；如需重做请新建任务", Data: task, RequestID: "admin-task-retry-already-succeeded"})
+			return
+		}
 		auth, _ := GetAuthContext(c)
 		store := NewBusinessStateStore(stateStore)
 		task = store.RetryTask(task, auth.Nickname, c.ClientIP())

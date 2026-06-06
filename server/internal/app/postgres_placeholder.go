@@ -254,13 +254,19 @@ func (r *PostgresTaskRepository) ClaimTaskRefund(id int64) bool {
 	res, err := r.db.Exec(`
 		UPDATE app_tasks
 		SET metadata = jsonb_set(COALESCE(metadata, '{}'::jsonb), '{billing_status}', '"refunded"')
-		WHERE id = $1 AND metadata->>'billing_status' = 'charged'
+		WHERE id = $1 AND metadata->>'billing_status' = 'charged' AND status <> 'succeeded'
 	`, id)
 	if err != nil {
+		// 不能静默：数据库瞬时错误会被调用方当成「已退款/抢占失败」从而跳过退款，必须记录以便人工核对。
+		log.Printf("[ClaimTaskRefund] task #%d 退款抢占数据库错误（已跳过退款，请人工核对）: %v", id, err)
 		return false
 	}
 	affected, err := res.RowsAffected()
-	return err == nil && affected == 1
+	if err != nil {
+		log.Printf("[ClaimTaskRefund] task #%d 读取受影响行数失败（已跳过退款，请人工核对）: %v", id, err)
+		return false
+	}
+	return affected == 1
 }
 
 // MarkTaskFailedIfRunning 用带条件的单条 UPDATE 抢占仍在执行的任务（跨进程原子）。
@@ -276,6 +282,7 @@ func (r *PostgresTaskRepository) MarkTaskFailedIfRunning(id int64, failureReason
 		WHERE id = $1 AND status IN ('processing', 'retrying')
 	`, id, failureReason)
 	if err != nil {
+		log.Printf("[MarkTaskFailedIfRunning] task #%d 抢占数据库错误（本轮跳过，下次巡检重试）: %v", id, err)
 		task, _ := r.FindTask(id)
 		return task, false
 	}
