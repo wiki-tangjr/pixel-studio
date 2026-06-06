@@ -129,7 +129,7 @@ func (s *BusinessStateStore) FinalizeTaskExecution(task TaskRecord, options Task
 		task.Metadata["workflow_status"] = "failed"
 		task.Metadata["failure_reason"] = options.FailureMessage
 		task.Metadata["finished_at"] = now
-	} else if options.RealModel && options.ModelBackend.BaseURL != "" && isPromptImageTaskType(task.TaskType) {
+	} else if options.RealModel && options.ModelBackend.BaseURL != "" && canUseRealModel(task) {
 		// 真实模型执行：成功用网关结果；失败标记失败由下游 RefundOnFail 退款
 		executed, modelErr := CompleteTaskWithModel(task, options.ModelBackend)
 		task = executed

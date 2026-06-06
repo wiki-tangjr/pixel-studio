@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -142,6 +144,84 @@ func TestResolveImageURLKeepsHTTPURL(t *testing.T) {
 	url, err := resolveImageURL(ImageResult{URL: "https://cdn.example.com/x.png"}, 1, 1)
 	if err != nil || url != "https://cdn.example.com/x.png" {
 		t.Fatalf("expected http passthrough, got %q err=%v", url, err)
+	}
+}
+
+func TestCallImageEditSuccess(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/v1/images/edits" {
+			t.Errorf("unexpected path %s", r.URL.Path)
+		}
+		if !strings.HasPrefix(r.Header.Get("Content-Type"), "multipart/form-data") {
+			t.Errorf("expected multipart, got %s", r.Header.Get("Content-Type"))
+		}
+		_ = r.ParseMultipartForm(8 << 20)
+		if r.FormValue("prompt") == "" {
+			t.Errorf("missing prompt field")
+		}
+		if _, _, err := r.FormFile("image"); err != nil {
+			t.Errorf("missing image file: %v", err)
+		}
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"data": []map[string]string{{"b64_json": base64.StdEncoding.EncodeToString([]byte("\x89PNGfake"))}},
+		})
+	}))
+	defer srv.Close()
+	res, err := CallImageEdit(ModelBackendConfig{BaseURL: srv.URL, APIKey: "k", ModelCode: "gpt-image-2"}, "换背景", []byte("fakepng"), "in.png", 1, "1024x1024")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(res) != 1 || res[0].B64JSON == "" {
+		t.Fatalf("unexpected results: %+v", res)
+	}
+}
+
+func TestCompleteTaskWithModelEditPath(t *testing.T) {
+	up := t.TempDir()
+	_ = os.WriteFile(filepath.Join(up, "in.png"), []byte("\x89PNGfakeinput"), 0o644)
+	t.Setenv("APP_UPLOAD_DIR", up)
+	t.Setenv("APP_GENERATED_DIR", t.TempDir())
+	editsHit := false
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/v1/images/edits" {
+			editsHit = true
+		}
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"data": []map[string]string{{"b64_json": base64.StdEncoding.EncodeToString([]byte("\x89PNGout"))}},
+		})
+	}))
+	defer srv.Close()
+	task := TaskRecord{ID: 8, TaskType: "image_to_image", Prompt: "换背景", GenerateNum: 1, Resolution: "1024x1024", Metadata: map[string]interface{}{"input_asset_url": "/uploads/in.png"}}
+	out, err := CompleteTaskWithModel(task, ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !editsHit {
+		t.Fatalf("expected edits endpoint to be used for image_to_image")
+	}
+	if out.Status != "succeeded" {
+		t.Fatalf("expected succeeded")
+	}
+	if url, _ := out.Metadata["output_asset_url"].(string); !strings.HasPrefix(url, "/generated/") {
+		t.Fatalf("expected saved /generated path, got %q", url)
+	}
+}
+
+func TestCanUseRealModel(t *testing.T) {
+	if !canUseRealModel(TaskRecord{TaskType: "image_generate"}) {
+		t.Fatal("image_generate should use real model")
+	}
+	if canUseRealModel(TaskRecord{TaskType: "image_to_image"}) {
+		t.Fatal("img2img without input should stay sandbox")
+	}
+	if !canUseRealModel(TaskRecord{TaskType: "image_to_image", Metadata: map[string]interface{}{"input_asset_url": "/uploads/x.png"}}) {
+		t.Fatal("img2img with input should use real model")
+	}
+	if canUseRealModel(TaskRecord{TaskType: "image_upscale"}) {
+		t.Fatal("upscale should stay sandbox (no real endpoint)")
+	}
+	if canUseRealModel(TaskRecord{TaskType: "video_generate"}) {
+		t.Fatal("video should stay sandbox")
 	}
 }
 
