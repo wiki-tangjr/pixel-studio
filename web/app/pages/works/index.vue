@@ -77,7 +77,7 @@
 
       <!-- Grid view -->
       <div v-if="view === 'grid'" class="mw-grid">
-        <article v-for="work in filteredWorks" :key="work.id" class="mw-card group">
+        <article v-for="work in visibleWorks" :key="work.id" class="mw-card group">
           <span
             class="mw-check"
             :class="{ checked: selected.has(work.id) }"
@@ -140,7 +140,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="work in filteredWorks" :key="work.id">
+            <tr v-for="work in visibleWorks" :key="work.id">
               <td><input type="checkbox" :checked="selected.has(work.id)" :aria-label="`选择 ${work.title}`" @change="toggleSelect(work.id)" /></td>
               <td>
                 <div class="mw-list__name">
@@ -164,6 +164,14 @@
             </tr>
           </tbody>
         </table>
+      </div>
+
+      <!-- 加载更多 -->
+      <div v-if="filteredWorks.length > visibleWorks.length" class="mw-more">
+        <button type="button" @click="visibleCount += PAGE_SIZE">
+          加载更多
+          <small>已显示 {{ visibleWorks.length }} / {{ filteredWorks.length }}</small>
+        </button>
       </div>
 
       <!-- Empty -->
@@ -216,6 +224,11 @@ const filteredWorks = computed(() => {
     return sceneOK && (!keyword || text.includes(keyword))
   })
 })
+
+const PAGE_SIZE = 24
+const visibleCount = ref(PAGE_SIZE)
+const visibleWorks = computed(() => filteredWorks.value.slice(0, visibleCount.value))
+watch([tab, activeScene, searchQuery], () => { visibleCount.value = PAGE_SIZE })
 
 const allSelected = computed(() => filteredWorks.value.length > 0 && filteredWorks.value.every((w) => selected.value.has(w.id)))
 
@@ -637,4 +650,13 @@ function formatDate(value: string) {
 @media (max-width: 860px) {
   .mw-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.mw-more { display: flex; justify-content: center; margin-top: 22px; }
+.mw-more button {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 22px;
+  border: 1px solid var(--ds-border); border-radius: 12px; background: var(--ds-surface);
+  color: var(--ds-heading); font-size: 14px; font-weight: 720; cursor: pointer;
+  transition: border-color .15s ease, transform .15s ease, background .15s ease;
+}
+.mw-more button:hover { border-color: var(--ds-accent); transform: translateY(-1px); }
+.mw-more small { color: var(--ds-muted); font-size: 12px; font-weight: 500; }
 </style>

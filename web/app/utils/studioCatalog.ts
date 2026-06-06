@@ -283,7 +283,24 @@ export function studioSceneLabel(code?: string) {
 }
 
 export function studioTaskLabel(value?: string) {
-  return studioTaskModes.find((mode) => mode.value === value)?.label || value || '-'
+  // 后端可能产生 studioTaskModes 未覆盖的任务类型（如 ecommerce_image），补充中文回退，避免界面露出原始枚举
+  const fallbackLabels: Record<string, string> = {
+    image_generate: '文生图',
+    text_to_image: '文生图',
+    image_to_image: '图生图',
+    ecommerce_image: '电商商品图',
+    image_edit: '图像修复',
+    inpaint: '局部重绘',
+    image_upscale: '高清放大',
+    background_replace: '背景移除',
+    video_generate: '视频生成'
+  }
+  return (
+    studioTaskModes.find((mode) => mode.value === value)?.label ||
+    (value ? fallbackLabels[value] : '') ||
+    value ||
+    '-'
+  )
 }
 
 export function studioTaskRequiresAsset(value?: string) {

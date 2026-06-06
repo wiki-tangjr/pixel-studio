@@ -45,7 +45,7 @@
       <article v-for="task in visibleTasks" :key="task.id" class="project-card">
         <img :src="taskImage(task)" :alt="task.prompt" />
         <div class="project-body">
-          <p class="px-eyebrow">{{ taskTypeLabel(task.task_type) }}｜{{ task.status }}</p>
+          <p class="px-eyebrow">{{ taskTypeLabel(task.task_type) }}｜{{ taskStatusLabel(task.status) }}</p>
           <h2>#{{ task.id }} {{ sceneLabel(task.scene_code || task.metadata?.scene_code) }}</h2>
           <p>{{ task.prompt }}</p>
           <div class="meta-row">
