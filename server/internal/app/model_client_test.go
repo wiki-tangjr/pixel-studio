@@ -126,6 +126,25 @@ func TestCompleteTaskWithModelHandlesBase64(t *testing.T) {
 	}
 }
 
+func TestResolveImageURLSavesDataURI(t *testing.T) {
+	b64 := base64.StdEncoding.EncodeToString([]byte("\x89PNG\r\n\x1a\nfake"))
+	t.Setenv("APP_GENERATED_DIR", t.TempDir())
+	url, err := resolveImageURL(ImageResult{URL: "data:image/png;base64," + b64}, 5, 1)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !strings.HasPrefix(url, "/generated/") {
+		t.Fatalf("expected /generated path for data URI, got %q", url)
+	}
+}
+
+func TestResolveImageURLKeepsHTTPURL(t *testing.T) {
+	url, err := resolveImageURL(ImageResult{URL: "https://cdn.example.com/x.png"}, 1, 1)
+	if err != nil || url != "https://cdn.example.com/x.png" {
+		t.Fatalf("expected http passthrough, got %q err=%v", url, err)
+	}
+}
+
 func TestNormalizeImageSize(t *testing.T) {
 	cases := map[string]string{"1K": "1024x1024", "2k": "2048x2048", "4K": "4096x4096", "": "1024x1024", "768x1024": "768x1024"}
 	for in, want := range cases {

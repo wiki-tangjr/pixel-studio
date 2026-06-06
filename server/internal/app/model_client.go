@@ -110,7 +110,7 @@ func CallImageModel(backend ModelBackendConfig, prompt string, n int, size strin
 
 	timeout := backend.TimeoutSeconds
 	if timeout <= 0 {
-		timeout = 120
+		timeout = 240 // 图像模型（如 gpt-image-2）出图较慢，给足时间；生产建议改异步 worker
 	}
 	client := &http.Client{Timeout: time.Duration(timeout) * time.Second}
 	resp, err := client.Do(req)
@@ -146,13 +146,23 @@ func CallImageModel(backend ModelBackendConfig, prompt string, n int, size strin
 
 // resolveImageURL 把单个结果落成可访问 URL：远程 url 直接用；b64 落盘到 APP_GENERATED_DIR 并返回 /generated 路径。
 func resolveImageURL(item ImageResult, taskID int64, index int) (string, error) {
-	if strings.TrimSpace(item.URL) != "" {
-		return item.URL, nil
+	u := strings.TrimSpace(item.URL)
+	b64 := strings.TrimSpace(item.B64JSON)
+	// 有的网关把图当 data:image/...;base64,xxx 内联塞进 url 字段；
+	// 这种也要落盘，避免把 ~MB 的内联数据写进状态库。
+	if strings.HasPrefix(strings.ToLower(u), "data:") {
+		if idx := strings.Index(u, ","); idx >= 0 {
+			b64 = u[idx+1:]
+			u = ""
+		}
 	}
-	if strings.TrimSpace(item.B64JSON) == "" {
+	if u != "" {
+		return u, nil // 真实远程 http(s) URL，直接用
+	}
+	if b64 == "" {
 		return "", errors.New("结果既无 url 也无 b64")
 	}
-	data, err := base64.StdEncoding.DecodeString(item.B64JSON)
+	data, err := base64.StdEncoding.DecodeString(b64)
 	if err != nil {
 		return "", fmt.Errorf("base64 解码失败: %w", err)
 	}
