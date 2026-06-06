@@ -1,9 +1,11 @@
 package app
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
@@ -29,13 +31,31 @@ func TestCallImageModelSuccess(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	backend := ModelBackendConfig{BaseURL: srv.URL, APIKey: "test-key", ModelCode: "test-model"}
-	urls, err := CallImageModel(backend, "一只柴犬，商业摄影", 2, "1024x1024")
+	backend := ModelBackendConfig{BaseURL: srv.URL, APIKey: "test-key", ModelCode: "gpt-image-1"}
+	results, err := CallImageModel(backend, "一只柴犬，商业摄影", 2, "1024x1024")
 	if err != nil {
 		t.Fatalf("expected success, got: %v", err)
 	}
-	if len(urls) != 2 || urls[0] != "https://cdn.example.com/a.png" {
-		t.Fatalf("unexpected urls: %v", urls)
+	if len(results) != 2 || results[0].URL != "https://cdn.example.com/a.png" {
+		t.Fatalf("unexpected results: %+v", results)
+	}
+}
+
+// 网关 base_url 末尾带 /v1 时，不应拼成 /v1/v1。
+func TestCallImageModelStripsDoubleV1(t *testing.T) {
+	hit := ""
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hit = r.URL.Path
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{"data": []map[string]string{{"url": "https://x/y.png"}}})
+	}))
+	defer srv.Close()
+
+	backend := ModelBackendConfig{BaseURL: srv.URL + "/v1", APIKey: "k", ModelCode: "gpt-image-1"}
+	if _, err := CallImageModel(backend, "p", 1, ""); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if hit != "/v1/images/generations" {
+		t.Fatalf("expected /v1/images/generations, hit %s", hit)
 	}
 }
 
@@ -50,13 +70,13 @@ func TestCallImageModelRequiresConfig(t *testing.T) {
 
 func TestCallImageModelGatewayError(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusInternalServerError)
-		_, _ = w.Write([]byte(`{"error":{"message":"quota exceeded"}}`))
+		w.WriteHeader(http.StatusServiceUnavailable)
+		_, _ = w.Write([]byte(`{"error":{"message":"No available compatible accounts"}}`))
 	}))
 	defer srv.Close()
 
 	if _, err := CallImageModel(ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"}, "p", 1, ""); err == nil {
-		t.Fatal("expected error on gateway 500")
+		t.Fatal("expected error on gateway 503")
 	}
 }
 
@@ -81,6 +101,28 @@ func TestCompleteTaskWithModelSetsAssets(t *testing.T) {
 	}
 	if out.Metadata["execution_mode"] != "model" {
 		t.Fatalf("execution_mode not model: %v", out.Metadata["execution_mode"])
+	}
+}
+
+// 网关返回 base64（gpt-image 常见）时，应落盘到 APP_GENERATED_DIR 并返回 /generated 路径。
+func TestCompleteTaskWithModelHandlesBase64(t *testing.T) {
+	b64 := base64.StdEncoding.EncodeToString([]byte("\x89PNG\r\n\x1a\nfake-image-bytes"))
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"data": []map[string]string{{"b64_json": b64}},
+		})
+	}))
+	defer srv.Close()
+
+	t.Setenv("APP_GENERATED_DIR", t.TempDir())
+	task := TaskRecord{ID: 7, TaskType: "image_generate", Prompt: "p", GenerateNum: 1, Resolution: "1024x1024"}
+	out, err := CompleteTaskWithModel(task, ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	url, _ := out.Metadata["output_asset_url"].(string)
+	if !strings.HasPrefix(url, "/generated/") {
+		t.Fatalf("expected saved /generated path, got %q", url)
 	}
 }
 
