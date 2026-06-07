@@ -59,8 +59,10 @@ type PaymentProviderConfig struct {
 	AppID      string `json:"app_id"`
 	MerchantID string `json:"merchant_id"`
 	APIKey     string `json:"api_key"`
-	NotifyURL  string `json:"notify_url"`
-	ReturnURL  string `json:"return_url"`
+	// PublicKey 渠道方公钥（用于验回调签名，非机密）：支付宝公钥 / 微信支付平台公钥（PEM 或 base64 DER）。
+	PublicKey string `json:"public_key"`
+	NotifyURL string `json:"notify_url"`
+	ReturnURL string `json:"return_url"`
 }
 
 type PaymentSettingsConfig struct {

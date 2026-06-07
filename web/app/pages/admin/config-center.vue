@@ -209,6 +209,7 @@
                 <FieldText label="AppID" v-model="provider.app_id" />
                 <FieldText label="商户号" v-model="provider.merchant_id" />
                 <FieldText label="API Key" v-model="provider.api_key" secret />
+                <FieldText label="渠道公钥/平台证书" v-model="provider.public_key" />
                 <FieldText label="回调地址" v-model="provider.notify_url" />
                 <FieldText label="返回地址" v-model="provider.return_url" />
                 <FieldText label="模式" v-model="provider.mode" />

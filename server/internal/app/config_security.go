@@ -182,6 +182,7 @@ func publicSiteConfigView(config PublicSiteConfig) PublicSiteConfig {
 		config.OperationsSettings.Payment.Providers[index].AppID = ""
 		config.OperationsSettings.Payment.Providers[index].MerchantID = ""
 		config.OperationsSettings.Payment.Providers[index].APIKey = ""
+		config.OperationsSettings.Payment.Providers[index].PublicKey = ""
 	}
 	config.OperationsSettings.Notification.SMTPUsername = ""
 	config.OperationsSettings.Notification.SMTPPassword = ""

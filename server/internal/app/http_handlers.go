@@ -77,6 +77,7 @@ func RegisterPublicRoutes(r *gin.Engine, store *ConfigStore, repos *AppRepositor
 				provider.AppID = ""
 				provider.MerchantID = ""
 				provider.APIKey = ""
+				provider.PublicKey = ""
 				channels = append(channels, provider)
 			}
 		}
@@ -103,11 +104,16 @@ func RegisterPublicRoutes(r *gin.Engine, store *ConfigStore, repos *AppRepositor
 			c.JSON(http.StatusInternalServerError, APIResponse{Code: 5060, Message: err.Error(), RequestID: "payment-sandbox-config-load-failed"})
 			return
 		}
+		providerID := c.Param("provider")
 		if !PaymentSandboxRuntimeEnabled(config) {
-			c.JSON(http.StatusForbidden, APIResponse{Code: 4060, Message: "sandbox payment is disabled", RequestID: "payment-sandbox-disabled"})
+			// 生产（沙箱关闭）：走真实支付渠道回调验签 + 幂等入账。
+			if !config.OperationsSettings.Payment.Enabled {
+				c.String(http.StatusForbidden, "fail")
+				return
+			}
+			handleRealPaymentCallback(c, config, providerID, repos)
 			return
 		}
-		providerID := c.Param("provider")
 		var payload SandboxPaymentCallbackRequest
 		_ = c.ShouldBindJSON(&payload)
 		if payload.OrderNo == "" {

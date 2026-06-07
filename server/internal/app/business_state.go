@@ -759,6 +759,11 @@ func (s *BusinessStateStore) MarkRechargeOrderPaidWithCallback(orderNo string, p
 			item.PaidAt = &paidAt
 			item.FailReason = ""
 			state.RechargeOrders[index] = item
+			// 流水备注按回调模式区分，避免真实支付被错误标记为「沙箱」。
+			remarkPrefix := "沙箱支付入账 "
+			if mode, _ := callbackMetadata["callback_mode"].(string); mode == "real" || mode == "production" {
+				remarkPrefix = "支付入账 "
+			}
 			state.Wallets = creditWallet(state.Wallets, item.UserID, item.Credits)
 			state.WalletTransactions = append([]WalletTransactionRecord{{
 				ID:        state.WalletTxnNextID,
@@ -768,7 +773,7 @@ func (s *BusinessStateStore) MarkRechargeOrderPaidWithCallback(orderNo string, p
 				RefID:     item.OrderNo,
 				Amount:    item.Credits,
 				Balance:   walletBalance(state.Wallets, item.UserID),
-				Remark:    "沙箱支付入账 " + item.OrderNo,
+				Remark:    remarkPrefix + item.OrderNo,
 				CreatedAt: paidAt,
 			}}, state.WalletTransactions...)
 			state.WalletTxnNextID++

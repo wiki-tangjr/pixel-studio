@@ -34,7 +34,8 @@
           <p>{{ provider.name }} 商户参数</p>
           <input v-model="provider.app_id" class="field" placeholder="AppID / Client ID" />
           <input v-model="provider.merchant_id" class="field" placeholder="商户号 / Merchant ID" />
-          <input v-model="provider.api_key" class="field" placeholder="API Key / Secret" />
+          <input v-model="provider.api_key" class="field" placeholder="API Key / Secret（微信为 APIv3 密钥）" />
+          <input v-model="provider.public_key" class="field" placeholder="渠道公钥/平台证书（支付宝公钥 / 微信平台证书）" />
           <input v-model="provider.notify_url" class="field" placeholder="异步回调地址" />
           <input v-model="provider.return_url" class="field" placeholder="支付完成返回地址" />
         </div>
