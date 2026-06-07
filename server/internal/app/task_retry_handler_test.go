@@ -49,6 +49,59 @@ func postRetry(r *gin.Engine, id int64) *httptest.ResponseRecorder {
 	return w
 }
 
+func doGet(r *gin.Engine, path string) *httptest.ResponseRecorder {
+	req := httptest.NewRequest(http.MethodGet, path, nil)
+	req.Header.Set("Authorization", "Bearer dev-user-token")
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+	return w
+}
+
+// 越权防护：他人任务的读取/媒体/重试一律 404；任务列表只含本人任务。
+func TestTaskEndpointsRejectNonOwner(t *testing.T) {
+	r, repo, _ := newRetryTestRouter(t)
+	other := repo.CreateTask(CreateTaskRequest{UserID: 999, TaskType: "image_generate", Prompt: "secret"})
+	other.Status = "failed"
+	if other.Metadata == nil {
+		other.Metadata = map[string]interface{}{}
+	}
+	other.Metadata["billing_status"] = "refunded"
+	other = repo.UpdateTask(other)
+	otherID := strconv.FormatInt(other.ID, 10)
+
+	if w := doGet(r, "/api/tasks/"+otherID); w.Code != http.StatusNotFound {
+		t.Fatalf("GET others task should be 404, got %d", w.Code)
+	}
+	if w := doGet(r, "/api/tasks/"+otherID+"/media"); w.Code != http.StatusNotFound {
+		t.Fatalf("GET others media should be 404, got %d", w.Code)
+	}
+	if w := postRetry(r, other.ID); w.Code != http.StatusNotFound {
+		t.Fatalf("retry others task should be 404, got %d", w.Code)
+	}
+
+	mine := makeTask(repo, "failed", "charged", 1) // dev-user-token => UserID 2
+	w := doGet(r, "/api/tasks")
+	if w.Code != http.StatusOK {
+		t.Fatalf("list should be 200, got %d", w.Code)
+	}
+	var resp struct {
+		Data []TaskRecord `json:"data"`
+	}
+	_ = json.Unmarshal(w.Body.Bytes(), &resp)
+	foundMine := false
+	for _, tk := range resp.Data {
+		if tk.UserID != 2 {
+			t.Fatalf("task list leaked task of user %d", tk.UserID)
+		}
+		if tk.ID == mine.ID {
+			foundMine = true
+		}
+	}
+	if !foundMine {
+		t.Fatal("task list should contain own task")
+	}
+}
+
 func makeTask(repo *TaskStore, status, billingStatus string, cost float64) TaskRecord {
 	task := repo.CreateTask(CreateTaskRequest{UserID: 2, TaskType: "image_generate", Prompt: "x", GenerateCount: 1, Resolution: "1024x1024"})
 	if task.Metadata == nil {

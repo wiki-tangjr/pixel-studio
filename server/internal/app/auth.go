@@ -47,15 +47,6 @@ func MockUserLoginResult() LoginResult {
 	}
 }
 
-func LocalLoginResult(req LoginRequest) LoginResult {
-	account := strings.ToLower(strings.TrimSpace(req.Email))
-	mobile := strings.TrimSpace(req.Mobile)
-	if account == "admin@example.com" || account == "admin@local.test" || mobile == "13800000000" {
-		return MockLoginResult()
-	}
-	return MockUserLoginResult()
-}
-
 func DefaultAuthContext() AuthContext {
 	return AuthContext{
 		UserID:   1,

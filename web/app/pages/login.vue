@@ -227,12 +227,16 @@ async function submitAuth() {
 async function forgotPassword() {
   if (loginMethod.value === 'email' && !form.email.trim()) { notifyWarning('请先填写邮箱'); return }
   if (loginMethod.value === 'phone' && !form.mobile.trim()) { notifyWarning('请先填写手机号'); return }
-  await apiFetch('/api/auth/forgot-password', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: form
-  })
-  notifySuccess('重置验证码已发送')
+  try {
+    await apiFetch('/api/auth/forgot-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: form
+    })
+    notifySuccess('重置验证码已发送')
+  } catch {
+    // apiFetch 已弹出错误提示，这里吞掉异常避免未捕获 Promise 报错
+  }
 }
 </script>
 

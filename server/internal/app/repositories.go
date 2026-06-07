@@ -16,6 +16,7 @@ type TaskRepository interface {
 	DeleteTask(id int64) bool
 	ListTasks() []TaskRecord
 	ListTasksByConversationID(conversationID int64) []TaskRecord
+	ListTasksByUserID(userID int64) []TaskRecord
 	FindTask(id int64) (TaskRecord, error)
 	// ClaimTaskRefund 原子地把任务计费状态从 charged 翻转为 refunded；返回 true 表示本次赢得退款资格。
 	// 调用方据此入账钱包，确保并发/重复触发下退款只发生一次（Postgres 走带 WHERE 的单条 UPDATE，跨进程原子）。

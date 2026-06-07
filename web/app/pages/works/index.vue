@@ -193,7 +193,7 @@ import { studioSceneLabel } from '../../utils/studioCatalog'
 definePageMeta({ middleware: ['auth'] })
 
 const { apiFetch } = useApiClient()
-const { notifySuccess } = useAppFeedback()
+const { notifySuccess, notifyWarning } = useAppFeedback()
 const router = useRouter()
 const siteLogo = '/brand/pixel-workshop-logo.svg'
 
@@ -266,16 +266,26 @@ function batchDownload() {
 
 async function batchFavorite() {
   const targets = works.value.filter((w) => selected.value.has(w.id) && !w.favorited)
-  for (const work of targets) await favorite(work, true)
-  notifySuccess(`已收藏 ${targets.length} 张作品`)
+  let ok = 0
+  for (const work of targets) {
+    if (await favorite(work, true)) ok++
+  }
+  if (ok > 0) notifySuccess(`已收藏 ${ok} 张作品`)
+  if (ok < targets.length) notifyWarning(`${targets.length - ok} 张收藏失败，请稍后重试`)
   clearSelection()
 }
 
-async function favorite(work: any, silent = false) {
-  const response = await apiFetch<any>(`/api/me/works/${work.task_id}/favorite`, { method: 'POST' })
-  const updated = response.data
-  works.value = works.value.map((item) => (item.task_id === updated.task_id ? updated : item))
-  if (!silent) notifySuccess(updated.favorited ? '已收藏作品' : '已取消收藏')
+async function favorite(work: any, silent = false): Promise<boolean> {
+  try {
+    const response = await apiFetch<any>(`/api/me/works/${work.task_id}/favorite`, { method: 'POST' })
+    const updated = response.data
+    works.value = works.value.map((item) => (item.task_id === updated.task_id ? updated : item))
+    if (!silent) notifySuccess(updated.favorited ? '已收藏作品' : '已取消收藏')
+    return true
+  } catch {
+    // apiFetch 已弹出错误提示；单次失败不应中断批量收藏
+    return false
+  }
 }
 
 function reuse(work: any) {

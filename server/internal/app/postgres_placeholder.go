@@ -385,6 +385,29 @@ func (r *PostgresTaskRepository) ListTasksByConversationID(conversationID int64)
 	return result
 }
 
+func (r *PostgresTaskRepository) ListTasksByUserID(userID int64) []TaskRecord {
+	rows, err := r.db.Query(`
+		SELECT id, user_id, conversation_id, task_type, status, prompt, generate_count, resolution,
+		       backend_id, backend_name, backend_type, endpoint, metadata, created_at
+		FROM app_tasks
+		WHERE user_id = $1
+		ORDER BY id DESC
+	`, userID)
+	if err != nil {
+		return []TaskRecord{}
+	}
+	defer rows.Close()
+
+	result := make([]TaskRecord, 0)
+	for rows.Next() {
+		item, ok := scanTaskRow(rows)
+		if ok {
+			result = append(result, item)
+		}
+	}
+	return result
+}
+
 func (r *PostgresTaskRepository) FindTask(id int64) (TaskRecord, error) {
 	row := r.db.QueryRow(`
 		SELECT id, user_id, conversation_id, task_type, status, prompt, generate_count, resolution,

@@ -430,6 +430,19 @@ func (s *TaskStore) ListTasksByConversationID(conversationID int64) []TaskRecord
 	return result
 }
 
+func (s *TaskStore) ListTasksByUserID(userID int64) []TaskRecord {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	result := make([]TaskRecord, 0)
+	for _, task := range s.tasks {
+		if task.UserID == userID {
+			result = append(result, task)
+		}
+	}
+	return result
+}
+
 func (s *TaskStore) FindTask(id int64) (TaskRecord, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()

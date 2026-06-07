@@ -109,7 +109,8 @@ func isAllowedOrigin(origin string, configured []string) bool {
 	}
 	for _, allowed := range allowedOrigins {
 		allowed = strings.TrimSpace(allowed)
-		if allowed == origin || (!IsProductionEnv() && allowed == "*") {
+		// 通配符 * 仅在本地 dev/test 放行；staging/preprod/production 必须配置明确域名，杜绝带凭证跨域。
+		if allowed == origin || (!IsReleaseEnv() && allowed == "*") {
 			return true
 		}
 	}

@@ -442,8 +442,8 @@
         </div>
         <div class="pt-7 border-t border-border flex flex-col md:flex-row items-center justify-between gap-3">
           <div class="text-sm text-foreground">© 2026 昆明像素群岛网络科技有限公司 · 请遵守平台与版权规范</div>
-          <!-- 备案号请替换为实际取得的号码 -->
-          <div class="text-sm text-foreground md:mr-10">京ICP备 XXXXXXXX 号　·　让创意秒级落地</div>
+          <!-- 备案号来自后台「配置中心 → 合规」，未填写时不展示占位号 -->
+          <div class="text-sm text-foreground md:mr-10"><template v-if="icpNumber">{{ icpNumber }}　·　</template>让创意秒级落地</div>
         </div>
       </div>
     </footer>
@@ -487,6 +487,7 @@ const { data: publicConfig } = await useFetch<any>(publicApiURL('/api/public/con
   transform: (response) => response.data
 })
 const appName = computed(() => publicConfig.value?.app_name || '像素工坊')
+const icpNumber = computed(() => (publicConfig.value?.operations_settings?.compliance?.icp_number || '').trim())
 
 // 主题切换（与全局共享状态；初始化由 app.vue 负责）
 const { theme, toggleTheme } = useThemeMode()

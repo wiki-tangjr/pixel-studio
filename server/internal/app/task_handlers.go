@@ -13,6 +13,7 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 	tasks.Use(RequireAuth())
 
 	tasks.GET("", func(c *gin.Context) {
+		auth, _ := GetAuthContext(c)
 		conversationIDRaw := c.Query("conversation_id")
 		if conversationIDRaw != "" {
 			conversationID, err := strconv.ParseInt(conversationIDRaw, 10, 64)
@@ -25,14 +26,23 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 				return
 			}
 
-			c.JSON(http.StatusOK, SuccessResponse("task-list-by-conversation", taskRepo.ListTasksByConversationID(conversationID)))
+			// 仅返回当前用户在该会话下的任务，避免越权读取他人会话任务。
+			owned := make([]TaskRecord, 0)
+			for _, task := range taskRepo.ListTasksByConversationID(conversationID) {
+				if taskOwnedBy(task, auth.UserID) {
+					owned = append(owned, task)
+				}
+			}
+			c.JSON(http.StatusOK, SuccessResponse("task-list-by-conversation", owned))
 			return
 		}
 
-		c.JSON(http.StatusOK, SuccessResponse("task-list", taskRepo.ListTasks()))
+		// 仅返回当前用户自己的任务，绝不返回全站任务（防数据泄露）。
+		c.JSON(http.StatusOK, SuccessResponse("task-list", taskRepo.ListTasksByUserID(auth.UserID)))
 	})
 
 	tasks.GET("/:id", func(c *gin.Context) {
+		auth, _ := GetAuthContext(c)
 		id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, APIResponse{
@@ -44,10 +54,11 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 		}
 
 		task, err := taskRepo.FindTask(id)
-		if err != nil {
+		if err != nil || !taskOwnedBy(task, auth.UserID) {
+			// 非本人任务一律按「不存在」处理，避免泄露他人任务是否存在（防 ID 枚举）。
 			c.JSON(http.StatusNotFound, APIResponse{
 				Code:      4043,
-				Message:   err.Error(),
+				Message:   "task not found",
 				RequestID: "task-not-found",
 			})
 			return
@@ -57,14 +68,15 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 	})
 
 	tasks.GET("/:id/media", func(c *gin.Context) {
+		auth, _ := GetAuthContext(c)
 		id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, APIResponse{Code: 4058, Message: "invalid task id", RequestID: "task-media-id-invalid"})
 			return
 		}
 		task, err := taskRepo.FindTask(id)
-		if err != nil {
-			c.JSON(http.StatusNotFound, APIResponse{Code: 4059, Message: err.Error(), RequestID: "task-media-not-found"})
+		if err != nil || !taskOwnedBy(task, auth.UserID) {
+			c.JSON(http.StatusNotFound, APIResponse{Code: 4059, Message: "task not found", RequestID: "task-media-not-found"})
 			return
 		}
 		c.JSON(http.StatusOK, SuccessResponse("task-media", gin.H{
@@ -82,8 +94,9 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 			return
 		}
 		task, err := taskRepo.FindTask(id)
-		if err != nil {
-			c.JSON(http.StatusNotFound, APIResponse{Code: 4061, Message: err.Error(), RequestID: "task-retry-not-found"})
+		if err != nil || !taskOwnedBy(task, auth.UserID) {
+			// 非本人任务一律按「不存在」处理，防止用他人任务 ID 重试（盗刷对方积分/窃取结果）。
+			c.JSON(http.StatusNotFound, APIResponse{Code: 4061, Message: "task not found", RequestID: "task-retry-not-found"})
 			return
 		}
 		// 仅允许重试「已失败」的任务：
@@ -265,4 +278,9 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 
 	tasks.POST("/preview-generation-service", previewGenerationService)
 	tasks.POST("/preview-sub2api", previewGenerationService)
+}
+
+// taskOwnedBy 判断任务是否归属当前登录用户。userID<=0（未登录/游客）一律视为无权访问。
+func taskOwnedBy(task TaskRecord, userID int64) bool {
+	return userID > 0 && task.UserID == userID
 }
