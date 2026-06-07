@@ -89,9 +89,13 @@ func handleWechatV3Callback(c *gin.Context, config PublicSiteConfig, repos *AppR
 		c.JSON(http.StatusBadRequest, gin.H{"code": "FAIL", "message": "微信支付渠道未启用"})
 		return
 	}
-	bodyBytes, err := io.ReadAll(io.LimitReader(c.Request.Body, 1<<20))
+	bodyBytes, err := io.ReadAll(io.LimitReader(c.Request.Body, 256<<10)) // 微信回调通常 <1KB，256KB 上限足够
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"code": "FAIL", "message": "读取回调体失败"})
+		return
+	}
+	if len(bodyBytes) == 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"code": "FAIL", "message": "回调体为空"})
 		return
 	}
 	body := string(bodyBytes)
@@ -174,8 +178,12 @@ func handleWechatV3Callback(c *gin.Context, config PublicSiteConfig, repos *AppR
 		fail(http.StatusNotFound, "订单不存在或渠道不匹配")
 		return
 	}
-	// 防篡改：微信金额单位为分。
-	if tx.Amount.Total > 0 && !paymentAmountsEqual(float64(tx.Amount.Total)/100.0, order.Amount) {
+	// 防篡改：微信金额单位为分，必须存在且与订单一致（fail-closed）。
+	if tx.Amount.Total <= 0 {
+		fail(http.StatusBadRequest, "回调缺少有效金额")
+		return
+	}
+	if !paymentAmountsEqual(float64(tx.Amount.Total)/100.0, order.Amount) {
 		fail(http.StatusBadRequest, fmt.Sprintf("回调金额(%.2f)与订单金额(%.2f)不一致", float64(tx.Amount.Total)/100.0, order.Amount))
 		return
 	}

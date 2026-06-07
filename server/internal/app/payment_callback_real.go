@@ -79,7 +79,11 @@ func verifyYipayCallback(params map[string]string, provider PaymentProviderConfi
 	if expectPid == "" {
 		expectPid = strings.TrimSpace(provider.AppID)
 	}
-	if expectPid != "" && strings.TrimSpace(params["pid"]) != expectPid {
+	// fail-closed：必须配置商户号，否则拒绝（避免未配置时跳过 pid 校验形成绕过）。
+	if expectPid == "" {
+		return false, "易支付商户号(配置中心 商户号/AppID)未配置"
+	}
+	if strings.TrimSpace(params["pid"]) != expectPid {
 		return false, "商户号(pid)不匹配"
 	}
 	expected := yipaySign(params, merchantKey)
@@ -169,7 +173,12 @@ func verifyAlipayCallback(params map[string]string, provider PaymentProviderConf
 	if status != "TRADE_SUCCESS" && status != "TRADE_FINISHED" {
 		return false, "交易状态非成功: " + status
 	}
-	if expectApp := strings.TrimSpace(provider.AppID); expectApp != "" && strings.TrimSpace(params["app_id"]) != expectApp {
+	// fail-closed：必须配置 AppID，否则拒绝。
+	expectApp := strings.TrimSpace(provider.AppID)
+	if expectApp == "" {
+		return false, "支付宝 AppID(配置中心)未配置"
+	}
+	if strings.TrimSpace(params["app_id"]) != expectApp {
 		return false, "app_id 不匹配"
 	}
 	sigBytes, err := base64.StdEncoding.DecodeString(sign)
@@ -283,15 +292,20 @@ func handleRealPaymentCallback(c *gin.Context, config PublicSiteConfig, provider
 		return
 	}
 
-	// 防篡改：回调金额必须与订单金额一致（yipay=money，alipay=total_amount）。
-	if money := parsePaymentAmount(channelAmountRaw); money > 0 && !paymentAmountsEqual(money, order.Amount) {
-		meta["reject_reason"] = fmt.Sprintf("回调金额(%.2f)与订单金额(%.2f)不一致", money, order.Amount)
+	// 防篡改：回调金额必须存在且与订单金额一致（yipay=money，alipay=total_amount）。金额缺失/非正一律拒绝（fail-closed）。
+	money := parsePaymentAmount(channelAmountRaw)
+	if money <= 0 || !paymentAmountsEqual(money, order.Amount) {
+		if money <= 0 {
+			meta["reject_reason"] = "回调缺少有效金额"
+		} else {
+			meta["reject_reason"] = fmt.Sprintf("回调金额(%.2f)与订单金额(%.2f)不一致", money, order.Amount)
+		}
 		repos.Business.RecordExternalServiceTest(ExternalServiceTestRecord{
 			Service:  "payment",
 			Action:   "real_callback",
 			Status:   "blocked",
 			Mode:     "production",
-			Message:  "真实支付回调金额不一致，已拒绝入账。",
+			Message:  "真实支付回调金额校验失败，已拒绝入账。",
 			Actor:    "payment-callback",
 			IP:       c.ClientIP(),
 			Metadata: meta,

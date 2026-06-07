@@ -126,6 +126,33 @@ func TestVerifyAlipayCallbackSuccessAndTamper(t *testing.T) {
 	}
 }
 
+// fail-closed：易支付未配置商户号(pid)时必须拒绝，即便签名正确（防 pid 校验被跳过形成绕过）。
+func TestVerifyYipayRejectsUnconfiguredMerchant(t *testing.T) {
+	provider := PaymentProviderConfig{ID: "yipay", APIKey: "k"} // 没有 MerchantID/AppID
+	params := signedYipayParams("k", map[string]string{
+		"pid": "anything", "out_trade_no": "O", "money": "1.00", "trade_status": "TRADE_SUCCESS",
+	})
+	if ok, _ := verifyYipayCallback(params, provider); ok {
+		t.Fatal("must reject when merchant id (pid) is not configured (fail-closed)")
+	}
+}
+
+// fail-closed：支付宝未配置 AppID 时必须拒绝。
+func TestVerifyAlipayRejectsUnconfiguredAppID(t *testing.T) {
+	key, _ := rsa.GenerateKey(rand.Reader, 2048)
+	der, _ := x509.MarshalPKIXPublicKey(&key.PublicKey)
+	provider := PaymentProviderConfig{ID: "alipay", PublicKey: base64.StdEncoding.EncodeToString(der)} // 无 AppID
+	params := map[string]string{
+		"app_id": "2021000000", "out_trade_no": "O", "trade_status": "TRADE_SUCCESS", "total_amount": "1.00", "sign_type": "RSA2",
+	}
+	digest := sha256.Sum256([]byte(alipaySignContent(params)))
+	sig, _ := rsa.SignPKCS1v15(rand.Reader, key, crypto.SHA256, digest[:])
+	params["sign"] = base64.StdEncoding.EncodeToString(sig)
+	if ok, _ := verifyAlipayCallback(params, provider); ok {
+		t.Fatal("must reject when alipay AppID is not configured (fail-closed)")
+	}
+}
+
 func TestRealPaymentAck(t *testing.T) {
 	if realPaymentAck("yipay") != "success" {
 		t.Fatal("yipay ack should be 'success'")
