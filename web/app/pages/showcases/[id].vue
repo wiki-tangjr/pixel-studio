@@ -165,10 +165,6 @@ async function reuseShowcase() {
   const response = await apiFetch<any>(`/api/showcases/${routeId.value}/reuse`, { method: 'POST' })
   statusText.value = `已复制方向：${response.data?.title || showcase.value?.title || '案例'}`
 }
-
-onMounted(() => {
-  if (!localShowcase.value) void refresh()
-})
 </script>
 
 <style scoped>

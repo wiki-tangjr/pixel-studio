@@ -162,7 +162,7 @@ const props = withDefaults(defineProps<{
 }>(), { eyebrow: 'ECOSYSTEM MARKET', shellSubtitle: '资源市场', primaryActionLabel: '使用' })
 
 const { apiFetch } = useApiClient()
-const { notifySuccess } = useAppFeedback()
+const { notifySuccess, notifyError } = useAppFeedback()
 const { theme, toggleTheme } = useThemeMode()
 const { hasToken } = useAuthToken()
 
@@ -302,10 +302,10 @@ async function favorite(item: MarketItem) {
   if (!loggedIn.value) return requireLogin()
   try {
     await apiFetch(`/api/market/items/${item.id}/favorite`, { method: 'POST', toast: false })
+    notifySuccess('已收藏', item.name)
   } catch {
-    /* 静默 */
+    notifyError('收藏失败', item.name)
   }
-  notifySuccess('已收藏', item.name)
 }
 
 function onKeydown(e: KeyboardEvent) {

@@ -9883,8 +9883,8 @@ html body :where(
    ============================================================ */
 
 /* 1) 路由切换：纯透明度淡入淡出（不位移→不抖动布局）；mode=out-in 旧页先退场 */
-.page-enter-active { transition: opacity 240ms var(--ds-ease); }
-.page-leave-active { transition: opacity 130ms var(--ds-ease); }
+.page-enter-active { transition: opacity 150ms var(--ds-ease); }
+.page-leave-active { transition: opacity 90ms var(--ds-ease); }
 .page-enter-from,
 .page-leave-to { opacity: 0; }
 
@@ -9917,6 +9917,7 @@ html body :where(
   opacity: 1;
   transform: none;
   transition: opacity 600ms var(--ds-ease), transform 600ms var(--ds-ease);
+  will-change: auto;
 }
 
 /* 4) 骨架屏：加载态占位 + 微光扫过（配合 <AppSkeleton> 组件） */

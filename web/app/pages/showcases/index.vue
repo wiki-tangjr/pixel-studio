@@ -28,7 +28,7 @@
 
     <section v-else-if="filteredShowcases.length" class="gallery-rail">
       <article v-for="item in filteredShowcases" :key="item.id" class="showcase-card">
-        <img :alt="item.title" :src="item.image_url" />
+        <img :alt="item.title" :src="item.image_url" loading="lazy" decoding="async" />
         <div class="image-shade"></div>
         <div class="showcase-body">
           <div class="meta-row">
