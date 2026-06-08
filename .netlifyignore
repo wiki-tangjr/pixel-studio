@@ -1,0 +1,43 @@
+# Local dependencies and package manager caches
+node_modules/
+**/node_modules/
+.pnpm-store/
+
+# Local build outputs
+.nuxt/
+.output/
+.nitro/
+.netlify/
+dist/
+web/.nuxt/
+web/.output/
+web/.nitro/
+web/.netlify/
+web/dist/
+
+# Local verification artifacts and screenshots
+output/
+.playwright-cli/
+**/.DS_Store
+
+# Local assistants / reference drafts
+.claude/
+.codex-backups/
+网站设计稿制作/
+
+# Backend and deployment assets are not part of the Netlify frontend deploy.
+server/
+deploy/
+docker/
+sql/
+docs/
+LOGO/
+
+# Never upload local environment files or secrets.
+.env
+.env.*
+web/.env
+web/.env.*
+server/.env
+server/.env.*
+
