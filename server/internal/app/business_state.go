@@ -36,6 +36,7 @@ type AuthUserRecord struct {
 	Nickname     string    `json:"nickname"`
 	Roles        []string  `json:"roles"`
 	Status       string    `json:"status"`
+	InvitedBy    int64     `json:"invited_by,omitempty"` // 推荐人(上级)用户ID，注册时绑定，用于分销返佣
 	CreatedAt    time.Time `json:"created_at"`
 	UpdatedAt    time.Time `json:"updated_at"`
 }
@@ -342,13 +343,14 @@ type AffiliateOverviewRecord struct {
 
 type AffiliateRecord struct {
 	ID         int64     `json:"id"`
-	UserID     int64     `json:"user_id"`
+	UserID     int64     `json:"user_id"` // 受益人(推荐人)用户ID
 	FromUser   string    `json:"from_user"`
 	Level      int       `json:"level"`
 	Basis      string    `json:"basis"`
 	Amount     float64   `json:"amount"`
 	Commission float64   `json:"commission"`
 	Status     string    `json:"status"`
+	RefOrder   string    `json:"ref_order,omitempty"` // 来源充值订单号，作佣金入账幂等键
 	CreatedAt  time.Time `json:"created_at"`
 }
 
@@ -1181,12 +1183,10 @@ func DefaultExternalKeys() []ExternalKeyRecord {
 	}
 }
 
+// DefaultAffiliateRecords 返回空：佣金必须由真实推荐充值入账（CreditReferralCommission），
+// 不再注入演示数据，避免假佣金变成真实可提现余额。
 func DefaultAffiliateRecords() []AffiliateRecord {
-	now := time.Now()
-	return []AffiliateRecord{
-		{ID: 1, UserID: 1, FromUser: "影楼客户 A", Level: 1, Basis: "recharge", Amount: 880, Commission: 105.6, Status: "settled", CreatedAt: now.Add(-12 * time.Hour)},
-		{ID: 2, UserID: 1, FromUser: "电商客户 B", Level: 2, Basis: "consumption", Amount: 360, Commission: 14.4, Status: "pending", CreatedAt: now.Add(-4 * time.Hour)},
-	}
+	return []AffiliateRecord{}
 }
 
 func DefaultWithdraws() []WithdrawRecord {
@@ -1550,25 +1550,45 @@ func BuildWorksFromTasks(userID int64, tasks []TaskRecord, favoriteTaskIDs map[s
 }
 
 func (s *BusinessStateStore) AffiliateOverview(userID int64, settings CommissionSettingsConfig) AffiliateOverviewRecord {
-	records := s.ListAffiliateRecords(userID)
-	pending := 0.0
-	settled := 0.0
-	for _, item := range records {
+	state, _ := s.stateStore.Load()
+	pending, settled := 0.0, 0.0
+	for _, item := range state.AffiliateRecords {
+		if item.UserID != userID {
+			continue
+		}
 		if item.Status == "settled" {
 			settled += item.Commission
 		} else {
 			pending += item.Commission
 		}
 	}
+	// 已占用余额 = 未被驳回的提现（pending/approved/paid 都计入），可提现 = 已结算 − 已占用。
+	committed := 0.0
+	for _, w := range state.Withdraws {
+		if w.UserID == userID && w.Status != "rejected" {
+			committed += w.Amount
+		}
+	}
+	withdrawable := settled - committed
+	if withdrawable < 0 {
+		withdrawable = 0
+	}
+	invited := 0
+	for _, u := range state.AuthUsers {
+		if u.InvitedBy == userID {
+			invited++
+		}
+	}
+	code := inviteCodeForUser(userID)
 	return AffiliateOverviewRecord{
-		InviteCode:         "LUX" + "1001",
-		InviteURL:          "https://brand-domain.cn/?invite=LUX1001",
+		InviteCode:         code,
+		InviteURL:          affiliateInviteURL(code),
 		Level1Rate:         settings.Level1Rate,
 		Level2Rate:         settings.Level2Rate,
 		PendingAmount:      pending,
 		SettledAmount:      settled,
-		WithdrawableAmount: settled,
-		InvitedUsers:       2,
+		WithdrawableAmount: withdrawable,
+		InvitedUsers:       invited,
 	}
 }
 
@@ -1586,27 +1606,54 @@ func (s *BusinessStateStore) ListAffiliateRecords(userID int64) []AffiliateRecor
 	return result
 }
 
-func (s *BusinessStateStore) CreateWithdraw(userID int64, req CreateWithdrawRequest) WithdrawRecord {
-	if req.Amount <= 0 {
-		req.Amount = 1
+// CreateWithdraw 发起提现：强制校验「可提现余额（已结算佣金 − 未驳回提现）」，金额>0、账户非空，
+// 并在进程锁内原子扣减（杜绝凭空提款与并发双提现）。归属由调用方传入的 userID 决定（防越权他人余额）。
+func (s *BusinessStateStore) CreateWithdraw(userID int64, req CreateWithdrawRequest) (WithdrawRecord, error) {
+	if userID <= 0 {
+		return WithdrawRecord{}, fmt.Errorf("未登录")
 	}
-	if req.Account == "" {
-		req.Account = "未填写账户"
+	if req.Amount <= 0 {
+		return WithdrawRecord{}, fmt.Errorf("提现金额必须大于 0")
+	}
+	account := strings.TrimSpace(req.Account)
+	if account == "" {
+		return WithdrawRecord{}, fmt.Errorf("请填写收款账户")
 	}
 	var record WithdrawRecord
+	var bizErr error
 	_ = s.stateStore.Update(func(state *RuntimeState) {
+		settled := 0.0
+		for _, item := range state.AffiliateRecords {
+			if item.UserID == userID && item.Status == "settled" {
+				settled += item.Commission
+			}
+		}
+		committed := 0.0
+		for _, w := range state.Withdraws {
+			if w.UserID == userID && w.Status != "rejected" {
+				committed += w.Amount
+			}
+		}
+		withdrawable := settled - committed
+		if req.Amount > withdrawable+1e-6 {
+			bizErr = fmt.Errorf("可提现余额不足（当前可提现 %.2f）", withdrawable)
+			return
+		}
 		record = WithdrawRecord{
 			ID:        state.WithdrawNextID,
 			UserID:    userID,
 			Amount:    req.Amount,
-			Account:   req.Account,
+			Account:   account,
 			Status:    "pending",
 			CreatedAt: time.Now(),
 		}
 		state.WithdrawNextID++
 		state.Withdraws = append([]WithdrawRecord{record}, state.Withdraws...)
 	})
-	return record
+	if bizErr != nil {
+		return WithdrawRecord{}, bizErr
+	}
+	return record, nil
 }
 
 func (s *BusinessStateStore) ListAgentApplications(userID int64) []AgentApplicationRecord {

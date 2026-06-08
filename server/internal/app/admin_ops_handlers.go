@@ -488,6 +488,29 @@ func RegisterAdminOpsRoutes(r *gin.Engine, configStore *ConfigStore, stateStore 
 		}))
 	})
 
+	// 提现审批出金状态机：approve(通过) / pay(标记打款) / reject(驳回，自动释放占用余额)。
+	admin.POST("/withdraws/:id/review", func(c *gin.Context) {
+		auth, _ := GetAuthContext(c)
+		id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, APIResponse{Code: 4067, Message: "invalid withdraw id", RequestID: "admin-withdraw-id-invalid"})
+			return
+		}
+		var payload struct {
+			Action string `json:"action"`
+		}
+		if err := c.ShouldBindJSON(&payload); err != nil {
+			c.JSON(http.StatusBadRequest, APIResponse{Code: 4068, Message: err.Error(), RequestID: "admin-withdraw-review-invalid"})
+			return
+		}
+		record, reviewErr := NewBusinessStateStore(stateStore).ReviewWithdraw(id, payload.Action, auth.Nickname, c.ClientIP())
+		if reviewErr != nil {
+			c.JSON(http.StatusConflict, APIResponse{Code: 4069, Message: reviewErr.Error(), RequestID: "admin-withdraw-review-rejected"})
+			return
+		}
+		c.JSON(http.StatusOK, SuccessResponse("admin-withdraw-reviewed", record))
+	})
+
 	admin.GET("/affiliate/rules", func(c *gin.Context) {
 		config, err := configStore.LoadPublicSiteConfig()
 		if err != nil {

@@ -176,6 +176,8 @@ func RegisterPublicRoutes(r *gin.Engine, store *ConfigStore, repos *AppRepositor
 			c.JSON(http.StatusConflict, APIResponse{Code: 4063, Message: err.Error(), RequestID: "payment-callback-order-transition-blocked"})
 			return
 		}
+		// 分销返佣：给付款人上级/上上级记佣金（幂等，按订单号去重）。
+		repos.Business.CreditReferralCommission(order, config.OperationsSettings.Commission)
 		c.JSON(http.StatusOK, SuccessResponse("payment-callback-sandbox-paid", gin.H{
 			"mode":     "sandbox",
 			"order":    order,

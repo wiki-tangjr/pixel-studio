@@ -227,5 +227,7 @@ func handleWechatV3Callback(c *gin.Context, config PublicSiteConfig, repos *AppR
 		Service: "payment", Action: "real_callback", Status: "ready", Mode: "production",
 		Message: "微信支付回调验签解密通过并完成积分入账。", Actor: "payment-callback", IP: c.ClientIP(), Metadata: meta,
 	})
+	// 分销返佣：给付款人上级/上上级记佣金（幂等，按订单号去重）。
+	repos.Business.CreditReferralCommission(paidOrder, config.OperationsSettings.Commission)
 	c.JSON(http.StatusOK, gin.H{"code": "SUCCESS", "message": "成功"})
 }

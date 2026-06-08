@@ -341,6 +341,8 @@ func (s *BusinessStateStore) RunSandboxWorkflow(userID int64, providerID string,
 	order := s.CreateRechargeOrder(userID, CreateRechargeOrderRequest{ProviderID: providerID, Amount: amount}, config.OperationsSettings.Billing)
 	provider, _ := firstEnabledPaymentProvider(config, providerID)
 	paidOrder, _, _ := s.MarkRechargeOrderPaidWithCallback(order.OrderNo, providerID, buildInternalSandboxPaymentCallbackMetadata(order, provider))
+	// 分销返佣：给付款人上级/上上级记佣金（幂等，按订单号去重）。
+	s.CreditReferralCommission(paidOrder, config.OperationsSettings.Commission)
 
 	taskReq.UserID = userID
 	taskReq.Billing = config.OperationsSettings.Billing

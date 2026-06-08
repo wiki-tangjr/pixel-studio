@@ -3,9 +3,10 @@ package app
 import "strings"
 
 type LoginRequest struct {
-	Email    string `json:"email"`
-	Mobile   string `json:"mobile"`
-	Password string `json:"password"`
+	Email      string `json:"email"`
+	Mobile     string `json:"mobile"`
+	Password   string `json:"password"`
+	InviteCode string `json:"invite_code,omitempty"` // 注册时携带的推荐邀请码（用于分销绑定）
 }
 
 type LoginUser struct {

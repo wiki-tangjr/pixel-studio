@@ -505,6 +505,12 @@ func RegisterBusinessRoutes(r *gin.Engine, configStore *ConfigStore, businessSto
 			c.JSON(http.StatusBadRequest, APIResponse{Code: 4028, Message: err.Error(), RequestID: "affiliate-withdraw-invalid"})
 			return
 		}
-		c.JSON(http.StatusOK, SuccessResponse("affiliate-withdraw-created", businessStore.CreateWithdraw(auth.UserID, payload)))
+		// 归属由登录态决定，绝不接受 client 传入 userID；余额不足/参数非法由 CreateWithdraw fail-closed。
+		record, withdrawErr := businessStore.CreateWithdraw(auth.UserID, payload)
+		if withdrawErr != nil {
+			c.JSON(http.StatusBadRequest, APIResponse{Code: 4029, Message: withdrawErr.Error(), RequestID: "affiliate-withdraw-rejected"})
+			return
+		}
+		c.JSON(http.StatusOK, SuccessResponse("affiliate-withdraw-created", record))
 	})
 }

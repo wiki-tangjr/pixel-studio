@@ -151,6 +151,8 @@ func RegisterAuthRoutes(r *gin.Engine, store *ConfigStore, business *BusinessSta
 			c.JSON(http.StatusInternalServerError, APIResponse{Code: 5002, Message: "注册失败，请稍后重试", RequestID: "register-create-failed"})
 			return
 		}
+		// 绑定推荐人（分销）：邀请码合法且非本人才生效，仅首次绑定。
+		business.BindReferrer(user.ID, payload.InviteCode)
 		result := userLoginResult(user)
 		c.SetCookie("image_site_token", result.AccessToken, result.ExpiresIn, "/", "", false, true)
 		c.JSON(http.StatusOK, SuccessResponse("local-register", result))

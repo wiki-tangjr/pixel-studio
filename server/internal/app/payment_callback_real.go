@@ -381,5 +381,7 @@ func handleRealPaymentCallback(c *gin.Context, config PublicSiteConfig, provider
 		IP:       c.ClientIP(),
 		Metadata: meta,
 	})
+	// 分销返佣：给付款人上级/上上级记佣金（幂等，按订单号去重）。
+	repos.Business.CreditReferralCommission(paidOrder, config.OperationsSettings.Commission)
 	c.String(http.StatusOK, realPaymentAck(provider.ID))
 }
