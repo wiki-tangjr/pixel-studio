@@ -229,5 +229,7 @@ func handleWechatV3Callback(c *gin.Context, config PublicSiteConfig, repos *AppR
 	})
 	// 分销返佣：给付款人上级/上上级记佣金（幂等，按订单号去重）。
 	repos.Business.CreditReferralCommission(paidOrder, config.OperationsSettings.Commission)
+	// 订阅会员：若为订阅订单则开通/续期会员（幂等，非订阅订单自动跳过）。
+	repos.Business.ActivateMembership(paidOrder, config.OperationsSettings.Membership)
 	c.JSON(http.StatusOK, gin.H{"code": "SUCCESS", "message": "成功"})
 }

@@ -210,11 +210,33 @@ type ExternalServicesSettingsConfig struct {
 	AnalyticsToken        string `json:"analytics_token"`
 }
 
+// MembershipTierConfig 单个会员档位（后台可配）。
+type MembershipTierConfig struct {
+	ID                string  `json:"id"`
+	Name              string  `json:"name"`
+	Sort              int     `json:"sort"`
+	PriceMonthly      float64 `json:"price_monthly"`
+	PriceYearly       float64 `json:"price_yearly"`
+	CreditsPerCycle   float64 `json:"credits_per_cycle"`   // 每订阅周期发放的积分额度
+	WatermarkRemovable bool   `json:"watermark_removable"` // 该档是否可关闭 AI 标识水印（M2 消费）
+	ConcurrencyLimit  int     `json:"concurrency_limit"`   // 同时执行任务上限（M3 消费）
+	QueuePriority     int     `json:"queue_priority"`      // 队列优先级，越大越优先（M3 消费）
+	Enabled           bool    `json:"enabled"`
+	Description       string  `json:"description"`
+}
+
+// MembershipSettingsConfig 订阅制会员体系配置（与单购积分包并存）。
+type MembershipSettingsConfig struct {
+	Enabled bool                   `json:"enabled"`
+	Tiers   []MembershipTierConfig `json:"tiers"`
+}
+
 type OperationsSettingsConfig struct {
 	Auth             AuthSettingsConfig             `json:"auth"`
 	Generation       GenerationSettingsConfig       `json:"generation"`
 	Payment          PaymentSettingsConfig          `json:"payment"`
 	Billing          BillingSettingsConfig          `json:"billing"`
+	Membership       MembershipSettingsConfig       `json:"membership"`
 	Commission       CommissionSettingsConfig       `json:"commission"`
 	Agent            AgentSettingsConfig            `json:"agent"`
 	Storage          StorageSettingsConfig          `json:"storage"`
@@ -440,6 +462,14 @@ func DefaultOperationsSettingsConfig() OperationsSettingsConfig {
 				{ID: "inpaint-any", TaskType: "inpaint", Resolution: "*", UnitPrice: 1.5, Enabled: true, Description: "局部重绘基础价"},
 				{ID: "background-replace-any", TaskType: "background_replace", Resolution: "*", UnitPrice: 1.6, Enabled: true, Description: "背景替换基础价"},
 				{ID: "video-generate-reserved", TaskType: "video_generate", Resolution: "*", UnitPrice: 12, Enabled: false, Description: "视频生成预留价"},
+			},
+		},
+		Membership: MembershipSettingsConfig{
+			Enabled: true,
+			Tiers: []MembershipTierConfig{
+				{ID: "basic", Name: "基础会员", Sort: 1, PriceMonthly: 39, PriceYearly: 399, CreditsPerCycle: 300, WatermarkRemovable: false, ConcurrencyLimit: 2, QueuePriority: 1, Enabled: true, Description: "每月 300 算力点，标准队列"},
+				{ID: "pro", Name: "专业会员", Sort: 2, PriceMonthly: 99, PriceYearly: 999, CreditsPerCycle: 1000, WatermarkRemovable: true, ConcurrencyLimit: 4, QueuePriority: 5, Enabled: true, Description: "每月 1000 算力点，可关 AI 标识，优先队列"},
+				{ID: "flagship", Name: "旗舰会员", Sort: 3, PriceMonthly: 299, PriceYearly: 2999, CreditsPerCycle: 4000, WatermarkRemovable: true, ConcurrencyLimit: 8, QueuePriority: 10, Enabled: true, Description: "每月 4000 算力点，可关 AI 标识，最高并发与最优先队列"},
 			},
 		},
 		Commission: CommissionSettingsConfig{

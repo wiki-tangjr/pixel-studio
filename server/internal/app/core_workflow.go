@@ -343,6 +343,8 @@ func (s *BusinessStateStore) RunSandboxWorkflow(userID int64, providerID string,
 	paidOrder, _, _ := s.MarkRechargeOrderPaidWithCallback(order.OrderNo, providerID, buildInternalSandboxPaymentCallbackMetadata(order, provider))
 	// 分销返佣：给付款人上级/上上级记佣金（幂等，按订单号去重）。
 	s.CreditReferralCommission(paidOrder, config.OperationsSettings.Commission)
+	// 订阅会员：若为订阅订单则开通/续期会员（幂等，非订阅订单自动跳过）。
+	s.ActivateMembership(paidOrder, config.OperationsSettings.Membership)
 
 	taskReq.UserID = userID
 	taskReq.Billing = config.OperationsSettings.Billing

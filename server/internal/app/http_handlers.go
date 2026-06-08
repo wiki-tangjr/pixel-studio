@@ -178,6 +178,8 @@ func RegisterPublicRoutes(r *gin.Engine, store *ConfigStore, repos *AppRepositor
 		}
 		// 分销返佣：给付款人上级/上上级记佣金（幂等，按订单号去重）。
 		repos.Business.CreditReferralCommission(order, config.OperationsSettings.Commission)
+		// 订阅会员：若为订阅订单则开通/续期会员（幂等，非订阅订单自动跳过）。
+		repos.Business.ActivateMembership(order, config.OperationsSettings.Membership)
 		c.JSON(http.StatusOK, SuccessResponse("payment-callback-sandbox-paid", gin.H{
 			"mode":     "sandbox",
 			"order":    order,
@@ -186,6 +188,53 @@ func RegisterPublicRoutes(r *gin.Engine, store *ConfigStore, repos *AppRepositor
 	}
 	r.GET("/api/payment/callback/:provider", paymentCallback)
 	r.POST("/api/payment/callback/:provider", paymentCallback)
+
+	// ---- 会员订阅（M1）----
+	r.GET("/api/membership/tiers", func(c *gin.Context) {
+		config, err := store.LoadPublicSiteConfig()
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, APIResponse{Code: 5070, Message: err.Error(), RequestID: "membership-tiers-config-load-failed"})
+			return
+		}
+		c.JSON(http.StatusOK, SuccessResponse("membership-tiers", gin.H{
+			"enabled": config.OperationsSettings.Membership.Enabled,
+			"tiers":   ListMembershipTiers(config.OperationsSettings.Membership),
+		}))
+	})
+	membership := r.Group("/api/membership")
+	membership.Use(RequireAuth())
+	membership.GET("/me", func(c *gin.Context) {
+		auth, _ := GetAuthContext(c)
+		config, _ := store.LoadPublicSiteConfig()
+		c.JSON(http.StatusOK, SuccessResponse("membership-me", repos.Business.CurrentMembership(auth.UserID, config.OperationsSettings.Membership)))
+	})
+	membership.POST("/subscribe", func(c *gin.Context) {
+		auth, _ := GetAuthContext(c)
+		var payload struct {
+			TierID     string `json:"tier_id"`
+			Cycle      string `json:"cycle"`
+			ProviderID string `json:"provider_id"`
+		}
+		if err := c.ShouldBindJSON(&payload); err != nil {
+			c.JSON(http.StatusBadRequest, APIResponse{Code: 4071, Message: err.Error(), RequestID: "membership-subscribe-invalid"})
+			return
+		}
+		config, err := store.LoadPublicSiteConfig()
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, APIResponse{Code: 5071, Message: err.Error(), RequestID: "membership-subscribe-config-load-failed"})
+			return
+		}
+		if !config.OperationsSettings.Payment.Enabled {
+			c.JSON(http.StatusForbidden, APIResponse{Code: 4063, Message: "充值系统已关闭", RequestID: "membership-subscribe-payment-disabled"})
+			return
+		}
+		order, subErr := repos.Business.CreateSubscriptionOrder(auth.UserID, payload.TierID, payload.Cycle, payload.ProviderID, config.OperationsSettings.Membership)
+		if subErr != nil {
+			c.JSON(http.StatusBadRequest, APIResponse{Code: 4072, Message: subErr.Error(), RequestID: "membership-subscribe-rejected"})
+			return
+		}
+		c.JSON(http.StatusOK, SuccessResponse("membership-subscribe-created", order))
+	})
 
 	payment.Use(RequireAuth())
 	payment.POST("/orders", func(c *gin.Context) {

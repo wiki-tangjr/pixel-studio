@@ -48,7 +48,15 @@
 
 ## 3. 建设项详述
 
-### M1 · 会员订阅体系（量级：大）— 其它项的根基
+### M1 · 会员订阅体系（量级：大）— 其它项的根基  ✅ MVP 已建（待对抗式安全审）
+
+> 已落地：MembershipSettingsConfig（后台可配多档：价/周期/每周期积分/可去水印/并发/优先级）；
+> RuntimeState.UserMemberships；CreateSubscriptionOrder（价/积分服务端取，client 只选档+周期）；
+> ActivateMembership（支付成功开通/续期，按订单号幂等，同档叠加/换档重算）；CurrentMembership（惰性过期）；
+> 5 条支付入账路径接入开通；路由 GET /api/membership/tiers、GET /api/membership/me、POST /api/membership/subscribe；
+> 默认三档（基础/专业/旗舰）。与单购积分包并存。watermark_removable / concurrency / priority 字段就绪，待 M2/M3 消费。
+> 待办：自动续费(需支付渠道签约代扣)、退款联动会员、对抗式安全审。
+
 
 **目标**：多档订阅会员，按月/年付费，每周期发放积分额度，与单购积分包并存，全部后台可配。
 
