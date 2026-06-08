@@ -59,10 +59,13 @@ func moderateOutputText(text string, cfg ModerationSettingsConfig, sensitiveWord
 		return true, ""
 	}
 	if provider := resolveModerationProvider(cfg); provider != nil {
-		if res, err := provider.CheckText(text); err == nil && !res.Pass {
-			return false, res.Label
+		if res, err := provider.CheckText(text); err == nil {
+			if !res.Pass {
+				return false, res.Label
+			}
+			return true, ""
 		}
-		return true, ""
+		// 供应商报错：不盲目放行（防 fail-open 绕过 block），回退敏感词兜底。
 	}
 	// 兜底：敏感词
 	if containsSensitiveWord(text, sensitiveWords) {

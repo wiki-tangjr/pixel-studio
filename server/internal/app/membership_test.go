@@ -94,6 +94,19 @@ func TestActivateAndCurrentMembership(t *testing.T) {
 	}
 }
 
+// 安全审整改：创建后被下架的档位，支付回调不得开通会员（防拿到已废止档位权益）。
+func TestActivateMembershipRejectsDisabledTier(t *testing.T) {
+	b := NewBusinessStateStore(newIsolatedRuntimeStore(t))
+	s := MembershipSettingsConfig{Enabled: true, Tiers: []MembershipTierConfig{
+		{ID: "gone", Name: "已下架", PriceMonthly: 99, CreditsPerCycle: 1000, Enabled: false},
+	}}
+	order := RechargeOrderRecord{OrderNo: "SUB-X", UserID: 1, Metadata: map[string]interface{}{"kind": "subscription", "tier_id": "gone", "cycle": "month"}}
+	b.ActivateMembership(order, s)
+	if b.CurrentMembership(1, s).Active {
+		t.Fatal("disabled tier order must not activate membership")
+	}
+}
+
 func TestMembershipLazyExpiry(t *testing.T) {
 	b := NewBusinessStateStore(newIsolatedRuntimeStore(t))
 	s := testMembershipSettings()

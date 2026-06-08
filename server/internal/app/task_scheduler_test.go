@@ -43,6 +43,30 @@ func TestPickEligibleRespectsPerUserLimit(t *testing.T) {
 	}
 }
 
+// 抗饥饿：aging 轮（每 schedulerAgingEvery 次）改选「等待最久」的任务，无视优先级，防低优先级用户饿死。
+func TestSchedulerAgingPicksOldest(t *testing.T) {
+	s := &taskScheduler{running: map[int64]int{}, maxTotal: 8}
+	s.cond = sync.NewCond(&s.mu)
+	s.pickCount = schedulerAgingEvery - 1 // 下一次为 aging 轮
+	heap.Push(&s.pq, &scheduledJob{priority: 100, seq: 9, userID: 1, limit: 5}) // 高优先级、较新
+	heap.Push(&s.pq, &scheduledJob{priority: 1, seq: 2, userID: 2, limit: 5})   // 低优先级、最老
+	s.mu.Lock()
+	chosen := s.pickEligibleLocked()
+	s.mu.Unlock()
+	if chosen == nil || chosen.seq != 2 {
+		t.Fatalf("aging turn must pick oldest waiting job (seq=2) regardless of priority, got %+v", chosen)
+	}
+	// 非 aging 轮仍按优先级
+	s.pickCount = 0
+	heap.Push(&s.pq, &scheduledJob{priority: 100, seq: 9, userID: 1, limit: 5})
+	s.mu.Lock()
+	chosen2 := s.pickEligibleLocked()
+	s.mu.Unlock()
+	if chosen2 == nil || chosen2.priority != 100 {
+		t.Fatalf("non-aging turn must pick highest priority, got %+v", chosen2)
+	}
+}
+
 // 全局并发上限：达到 maxTotal 时不再调度。
 func TestPickEligibleGlobalLimit(t *testing.T) {
 	s := &taskScheduler{running: map[int64]int{}, maxTotal: 1}

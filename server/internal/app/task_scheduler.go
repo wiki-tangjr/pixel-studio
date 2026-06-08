@@ -36,14 +36,18 @@ func (pq *jobPQ) Pop() any {
 	return item
 }
 
+// schedulerAgingEvery：每 N 次调度强制选「等待最久」的任务（无视优先级），把低优先级用户的饥饿上界限制在 N 次内。
+const schedulerAgingEvery = 4
+
 type taskScheduler struct {
-	mu       sync.Mutex
-	cond     *sync.Cond
-	pq       jobPQ
-	running  map[int64]int // 各用户当前在跑数
-	total    int
-	maxTotal int
-	seq      int64
+	mu        sync.Mutex
+	cond      *sync.Cond
+	pq        jobPQ
+	running   map[int64]int // 各用户当前在跑数
+	total     int
+	maxTotal  int
+	seq       int64
+	pickCount int64
 }
 
 func newTaskScheduler(maxTotal int) *taskScheduler {
@@ -95,29 +99,48 @@ func (s *taskScheduler) dispatch() {
 	}
 }
 
-// pickEligibleLocked 取「全局未满、且该用户未达并发上限」的最高优先级任务；找不到返回 nil。
-// 跳过的（用户已达上限）暂存后放回堆，保持优先级顺序。
+// pickEligibleLocked 取一个「全局未满、且该用户未达并发上限」的可执行任务；找不到返回 nil。
+//   - 常规：选最高优先级的可执行任务；
+//   - 每第 schedulerAgingEvery 次：改选「等待最久(seq 最小)」的可执行任务（无视优先级），防止低优先级用户被高优先级持续插队而饥饿。
+// 未被选中的任务全部放回堆。
 func (s *taskScheduler) pickEligibleLocked() *scheduledJob {
 	if s.total >= s.maxTotal || s.pq.Len() == 0 {
 		return nil
 	}
-	skipped := make([]*scheduledJob, 0, 2)
-	var chosen *scheduledJob
+	fifoTurn := s.pickCount%schedulerAgingEvery == schedulerAgingEvery-1
+
+	// 弹出全部（按优先级序），在可执行者中按模式择一。
+	popped := make([]*scheduledJob, 0, s.pq.Len())
 	for s.pq.Len() > 0 {
-		top := heap.Pop(&s.pq).(*scheduledJob)
-		limit := top.limit
+		popped = append(popped, heap.Pop(&s.pq).(*scheduledJob))
+	}
+	chooseIdx := -1
+	for i, j := range popped {
+		limit := j.limit
 		if limit <= 0 {
 			limit = 1
 		}
-		if top.userID > 0 && s.running[top.userID] >= limit {
-			skipped = append(skipped, top)
+		if j.userID > 0 && s.running[j.userID] >= limit {
+			continue // 该用户已达并发上限，不可执行
+		}
+		if !fifoTurn {
+			chooseIdx = i // 最高优先级的可执行者（popped 已按优先级序）
+			break
+		}
+		if chooseIdx < 0 || popped[i].seq < popped[chooseIdx].seq {
+			chooseIdx = i // 等待最久的可执行者
+		}
+	}
+	var chosen *scheduledJob
+	for i, j := range popped {
+		if i == chooseIdx {
+			chosen = j
 			continue
 		}
-		chosen = top
-		break
-	}
-	for _, j := range skipped {
 		heap.Push(&s.pq, j)
+	}
+	if chosen != nil {
+		s.pickCount++
 	}
 	return chosen
 }

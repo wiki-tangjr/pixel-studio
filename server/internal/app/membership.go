@@ -123,7 +123,9 @@ func (s *BusinessStateStore) ActivateMembership(order RechargeOrderRecord, setti
 	tierID, _ := order.Metadata["tier_id"].(string)
 	cycle, _ := order.Metadata["cycle"].(string)
 	tier, ok := findMembershipTier(settings, tierID)
-	if !ok {
+	if !ok || !tier.Enabled {
+		// 档位不存在或已下架（创建后、支付前被下架）：不开通会员，避免发放已废止档位的权益。
+		// 积分已在 MarkRecharge 入账，用户至少获得对应积分。
 		return
 	}
 	_ = s.stateStore.Update(func(state *RuntimeState) {

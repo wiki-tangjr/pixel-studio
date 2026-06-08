@@ -179,6 +179,12 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 			c.JSON(http.StatusInternalServerError, APIResponse{Code: 5062, Message: cfgErr.Error(), RequestID: "task-retry-config-load-failed"})
 			return
 		}
+		// 实名强制：重试同样是「生成」，未实名不得绕过（与首次生成一致）。
+		if businessStore.RealNameRequired(auth.UserID, config.OperationsSettings.RealName, "first_generate") {
+			revertRetryClaim()
+			c.JSON(http.StatusForbidden, APIResponse{Code: 4075, Message: "请先完成实名认证后再生成", RequestID: "task-retry-realname-required"})
+			return
+		}
 		backend, realModel, berr := resolveTaskBackend(config, task.TaskType)
 		if berr != nil {
 			revertRetryClaim()

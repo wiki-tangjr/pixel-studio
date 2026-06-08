@@ -31,6 +31,25 @@ func applyVideoWatermark(_ string, _ WatermarkSettingsConfig) error {
 	return nil
 }
 
+// addJPEGComment 在 JPEG 的 SOI 之后插入 COM(0xFFFE) 注释段（隐式标识）。非 JPEG 原样返回。
+func addJPEGComment(data []byte, text string) []byte {
+	if len(data) < 2 || data[0] != 0xFF || data[1] != 0xD8 {
+		return data
+	}
+	comment := []byte(text)
+	segLen := len(comment) + 2
+	if segLen > 0xFFFF {
+		return data
+	}
+	seg := []byte{0xFF, 0xFE, byte(segLen >> 8), byte(segLen & 0xFF)}
+	seg = append(seg, comment...)
+	out := make([]byte, 0, len(data)+len(seg))
+	out = append(out, data[:2]...)
+	out = append(out, seg...)
+	out = append(out, data[2:]...)
+	return out
+}
+
 // addPNGTextChunk 在 PNG 的 IHDR 之后插入一个 tEXt 文本块（隐式标识）。非 PNG 原样返回。
 func addPNGTextChunk(data []byte, keyword, text string) []byte {
 	sig := []byte{0x89, 'P', 'N', 'G', 0x0d, 0x0a, 0x1a, 0x0a}
@@ -188,6 +207,8 @@ func applyImageWatermark(src []byte, cfg WatermarkSettingsConfig, removeAILabel 
 		if err := jpeg.Encode(&out, rgba, &jpeg.Options{Quality: 90}); err != nil {
 			return nil, fmt.Errorf("水印：jpeg 编码失败: %w", err)
 		}
+		// 隐式标识：写入 JPEG COM 注释段。
+		return addJPEGComment(out.Bytes(), aiImplicitLabel), nil
 	} else {
 		if err := png.Encode(&out, rgba); err != nil {
 			return nil, fmt.Errorf("水印：png 编码失败: %w", err)
@@ -195,5 +216,4 @@ func applyImageWatermark(src []byte, cfg WatermarkSettingsConfig, removeAILabel 
 		// 隐式标识：写入 PNG 元数据 tEXt（即便会员去掉可见 AI 标识，元数据仍标注 AI 生成）。
 		return addPNGTextChunk(out.Bytes(), "Comment", aiImplicitLabel), nil
 	}
-	return out.Bytes(), nil
 }

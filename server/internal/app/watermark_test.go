@@ -45,6 +45,17 @@ func TestImplicitLabelInWatermarkedPNG(t *testing.T) {
 	}
 }
 
+func TestAddJPEGComment(t *testing.T) {
+	jpegData := []byte{0xFF, 0xD8, 0xFF, 0xD9} // SOI + EOI 极简
+	out := addJPEGComment(jpegData, "AI生成")
+	if out[2] != 0xFF || out[3] != 0xFE || !bytes.Contains(out, []byte("AI生成")) {
+		t.Fatalf("COM segment with implicit label must follow SOI: %x", out)
+	}
+	if !bytes.Equal(addJPEGComment([]byte("not jpeg"), "AI生成"), []byte("not jpeg")) {
+		t.Fatal("non-JPEG must be returned unchanged")
+	}
+}
+
 func TestAddPNGTextChunkNonPNG(t *testing.T) {
 	if got := addPNGTextChunk([]byte("not a png at all"), "Comment", "AI生成"); !bytes.Equal(got, []byte("not a png at all")) {
 		t.Fatal("non-PNG input must be returned unchanged")
