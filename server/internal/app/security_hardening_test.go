@@ -71,8 +71,8 @@ func TestSanitizeTaskForUserHidesUpstream(t *testing.T) {
 	if got.Endpoint != "" || got.BackendType != "" || got.BackendID != "" {
 		t.Fatalf("upstream fields must be cleared, got endpoint=%q type=%q id=%q", got.Endpoint, got.BackendType, got.BackendID)
 	}
-	if got.BackendName != "像素工坊 Pro" {
-		t.Fatalf("branded BackendName must be kept, got %q", got.BackendName)
+	if got.BackendName != "" {
+		t.Fatalf("BackendName must be cleared (no model name leak), got %q", got.BackendName)
 	}
 	for _, leak := range []string{"model_mode", "execution_mode", "storage_mode", "endpoint"} {
 		if _, exists := got.Metadata[leak]; exists {

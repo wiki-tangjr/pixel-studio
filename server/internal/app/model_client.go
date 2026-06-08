@@ -541,8 +541,12 @@ func resolveImageURL(item ImageResult, taskID int64, index int, watermark Waterm
 		}
 		downloaded, _, err := loadImageBytes(u)
 		if err != nil {
-			// 下载失败：退回直接用远程 url（保证可用），但无法加水印/防泄露。
-			return u, "", nil
+			downloaded, _, err = loadImageBytes(u) // 重试一次，降低瞬时网络抖动导致的失败
+		}
+		if err != nil {
+			// 水印开启时不得把上游模型图片直链泄露给前端：下载失败则判该结果失败（上游会触发退款），
+			// 绝不退回远程 URL passthrough。
+			return "", "", fmt.Errorf("结果图下载失败（已开启水印，禁止暴露上游直链）: %w", err)
 		}
 		data = downloaded
 	default:

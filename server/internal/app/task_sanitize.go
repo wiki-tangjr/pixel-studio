@@ -37,6 +37,8 @@ func sanitizeTaskForUser(task TaskRecord) TaskRecord {
 	task.Endpoint = ""
 	task.BackendType = ""
 	task.BackendID = ""
+	// BackendName 默认即模型代号（如 gpt-image-1），同样不得泄露给前端；清空后前端回退通用「商业视觉模型」。
+	task.BackendName = ""
 	task.Metadata = sanitizeMetadataForUser(task.Metadata)
 	return task
 }

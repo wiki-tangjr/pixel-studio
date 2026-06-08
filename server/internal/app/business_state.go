@@ -1568,7 +1568,7 @@ func BuildWorksFromTasks(userID int64, tasks []TaskRecord, favoriteTaskIDs map[s
 			ImageURL:   imageURL,
 			Prompt:     task.Prompt,
 			Resolution: task.Resolution,
-			ModelName:  task.BackendName,
+			ModelName:  "", // 不暴露后端模型代号（白标）；前端回退通用「商业视觉模型」
 			Favorited:  favorites[taskFavoriteKey(userID, task.ID)],
 			Published:  false,
 			Metadata:   sanitizeMetadataForUser(task.Metadata),
