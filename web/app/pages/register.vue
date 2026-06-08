@@ -41,8 +41,9 @@
 
         <form class="space-y-4" @submit.prevent="handleSubmit">
           <div>
-            <label class="block text-sm font-medium text-foreground mb-1.5">姓名</label>
+            <label for="reg-name" class="block text-sm font-medium text-foreground mb-1.5">姓名</label>
             <input
+              id="reg-name"
               v-model="form.name"
               type="text"
               placeholder="你的姓名"
@@ -52,8 +53,9 @@
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-foreground mb-1.5">邮箱地址</label>
+            <label for="reg-email" class="block text-sm font-medium text-foreground mb-1.5">邮箱地址</label>
             <input
+              id="reg-email"
               v-model="form.email"
               type="email"
               placeholder="your@email.com"
@@ -63,9 +65,10 @@
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-foreground mb-1.5">手机号</label>
+            <label for="reg-phone" class="block text-sm font-medium text-foreground mb-1.5">手机号</label>
             <div class="flex gap-2">
               <input
+                id="reg-phone"
                 v-model="form.phone"
                 type="tel"
                 placeholder="13xxxxxxxxx"
@@ -84,8 +87,9 @@
           </div>
 
           <div v-if="codeSent">
-            <label class="block text-sm font-medium text-foreground mb-1.5">验证码</label>
+            <label for="reg-code" class="block text-sm font-medium text-foreground mb-1.5">验证码</label>
             <input
+              id="reg-code"
               v-model="form.code"
               type="text"
               placeholder="输入 6 位验证码"
@@ -94,15 +98,16 @@
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-foreground mb-1.5">密码</label>
+            <label for="reg-password" class="block text-sm font-medium text-foreground mb-1.5">密码</label>
             <div class="relative">
               <input
+                id="reg-password"
                 v-model="form.password"
                 :type="showPassword ? 'text' : 'password'"
                 placeholder="至少 8 位字符"
                 :class="['w-full px-3.5 py-2.5 bg-input-background border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold-400/50 focus:border-gold-400 transition-all pr-10', errors.password ? 'border-destructive' : 'border-border']"
               />
-              <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" @click="showPassword = !showPassword">
+              <button type="button" :aria-label="showPassword ? '隐藏密码' : '显示密码'" :title="showPassword ? '隐藏密码' : '显示密码'" class="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" @click="showPassword = !showPassword">
                 <EyeOff v-if="showPassword" class="w-4 h-4" />
                 <Eye v-else class="w-4 h-4" />
               </button>

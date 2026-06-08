@@ -45,8 +45,9 @@
 
         <form class="space-y-4" @submit.prevent="submitAuth">
           <div v-if="loginMethod === 'email'">
-            <label class="block text-sm font-medium text-foreground mb-1.5">邮箱地址</label>
+            <label for="login-email" class="block text-sm font-medium text-foreground mb-1.5">邮箱地址</label>
             <input
+              id="login-email"
               v-model="form.email"
               type="email"
               placeholder="your@email.com"
@@ -56,8 +57,9 @@
           </div>
 
           <div v-else-if="loginMethod === 'phone'">
-            <label class="block text-sm font-medium text-foreground mb-1.5">手机号</label>
+            <label for="login-mobile" class="block text-sm font-medium text-foreground mb-1.5">手机号</label>
             <input
+              id="login-mobile"
               v-model="form.mobile"
               type="tel"
               placeholder="请输入手机号"
@@ -73,11 +75,12 @@
 
           <div v-if="loginMethod !== 'wechat'">
             <div class="flex items-center justify-between mb-1.5">
-              <label class="text-sm font-medium text-foreground">{{ loginMethod === 'email' ? '密码' : '验证码 / 密码' }}</label>
+              <label for="login-password" class="text-sm font-medium text-foreground">{{ loginMethod === 'email' ? '密码' : '验证码 / 密码' }}</label>
               <button type="button" class="text-xs text-gold-600 dark:text-gold-400 hover:underline" @click="forgotPassword">忘记密码？</button>
             </div>
             <div class="relative">
               <input
+                id="login-password"
                 v-model="form.password"
                 :type="showPassword ? 'text' : 'password'"
                 placeholder="••••••••"
@@ -86,6 +89,8 @@
               />
               <button
                 type="button"
+                :aria-label="showPassword ? '隐藏密码' : '显示密码'"
+                :title="showPassword ? '隐藏密码' : '显示密码'"
                 class="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                 @click="showPassword = !showPassword"
               >
@@ -101,7 +106,7 @@
             class="w-full flex items-center gap-2.5 border border-border rounded-xl px-4 py-2.5 text-sm text-foreground hover:bg-muted transition-all"
           >
             <span class="w-4 h-4 rounded border border-gold-400 shrink-0" />
-            安全验证 · 点击完成人机校验
+            安全验证 • 点击完成人机校验
           </button>
 
           <Transition name="login-err">

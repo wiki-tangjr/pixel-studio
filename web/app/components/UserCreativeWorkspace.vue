@@ -2088,4 +2088,10 @@ function taskStatusLabel(value: string) {
 @media (max-width: 1080px) {
   .ws-studio { grid-template-columns: 1fr; min-height: 0; }
 }
+
+/* 触屏设备（无 hover）：常显结果操作、放大图标按钮可点区域，保证手机端可用 */
+@media (hover: none) {
+  .ws-result__hover { opacity: 1; background: linear-gradient(180deg, transparent 45%, rgba(0, 0, 0, .6)); align-items: flex-end; padding-bottom: 10px; }
+  .ws-icon, .icon-btn { min-width: 40px; min-height: 40px; }
+}
 </style>

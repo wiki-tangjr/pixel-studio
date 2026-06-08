@@ -669,4 +669,11 @@ function formatDate(value: string) {
 }
 .mw-more button:hover { border-color: var(--ds-accent); transform: translateY(-1px); }
 .mw-more small { color: var(--ds-muted); font-size: 12px; font-weight: 500; }
+
+/* 触屏设备（无 hover）：常显卡片操作、放大可点区域，避免下载/收藏等关键操作在手机上不可达 */
+@media (hover: none) {
+  .mw-media__hover { opacity: 1; background: linear-gradient(180deg, transparent 45%, rgba(0, 0, 0, .55)); align-items: flex-end; padding-bottom: 8px; }
+  .mw-check { opacity: 1; width: 28px; height: 28px; }
+  .mw-list__actions button { width: 40px; height: 40px; }
+}
 </style>
