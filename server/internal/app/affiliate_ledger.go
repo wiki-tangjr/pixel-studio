@@ -59,6 +59,10 @@ func maskCommissionFromUser(u AuthUserRecord) string {
 }
 
 // BindReferrer 注册后绑定推荐人：邀请码合法、推荐人存在、非本人、且该用户尚未绑定过，才写入 InvitedBy（防改绑）。
+//
+// 无环保证：本函数仅在【注册时】被调用（auth_handlers register），且推荐人必须先于被推荐人存在。
+// 因此推荐链按注册时间天然单向、不可能成环（A→B→A 需 A 在 B 之后再次绑定，而绑定只发生一次且在 A 注册时）。
+// 若未来新增「注册后改绑/换推荐人」入口，必须在此补环路检测。
 func (s *BusinessStateStore) BindReferrer(newUserID int64, inviteCode string) {
 	referrerID := resolveInviteCode(inviteCode)
 	if newUserID <= 0 || referrerID <= 0 || referrerID == newUserID {

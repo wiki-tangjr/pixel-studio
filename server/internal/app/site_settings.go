@@ -420,7 +420,7 @@ func DefaultOperationsSettingsConfig() OperationsSettingsConfig {
 		},
 		Billing: BillingSettingsConfig{
 			Currency:          "CNY",
-			CreditUnitName:    "算力点",
+			CreditUnitName:    "点数",
 			CreditRatio:       1,
 			MinRechargeAmount: 10,
 			FreeTrialCredits:  1,

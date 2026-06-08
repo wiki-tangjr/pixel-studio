@@ -919,6 +919,27 @@ func (s *BusinessStateStore) AdjustRechargeOrder(orderNo string, status string, 
 						CreatedAt: now,
 					}}, state.WalletTransactions...)
 					state.WalletTxnNextID++
+
+					// 分销返佣回收：订单退款 → 把该订单产生的已结算佣金置为 reversed，
+					// 受益人可提现余额据此实时下降（AffiliateOverview/CreateWithdraw 仅计 settled），
+					// 杜绝「充值→返佣→退款→提现」套利。已提现部分计平台损失，由本日志人工核对。
+					reversedCount := 0
+					for i := range state.AffiliateRecords {
+						if state.AffiliateRecords[i].RefOrder == item.OrderNo && state.AffiliateRecords[i].Status == "settled" {
+							state.AffiliateRecords[i].Status = "reversed"
+							reversedCount++
+						}
+					}
+					if reversedCount > 0 {
+						state.OperationLogs = append([]OperationLogRecord{{
+							ID:        nextOperationLogID(state.OperationLogs),
+							Actor:     actor,
+							Action:    fmt.Sprintf("订单 %s 退款，回收分销佣金 %d 笔", item.OrderNo, reversedCount),
+							Module:    "分销提现",
+							IP:        ip,
+							CreatedAt: now,
+						}}, state.OperationLogs...)
+					}
 				}
 			}
 			state.RechargeOrders[index] = item

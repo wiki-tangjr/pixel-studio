@@ -152,6 +152,36 @@ func TestCreateWithdrawBalanceEnforced(t *testing.T) {
 	}
 }
 
+// 退款回收佣金：被推荐人充值返佣后退款 → 佣金置 reversed，可提现余额归零，杜绝「充值→返佣→退款→提现」套利。
+func TestRefundReversesCommission(t *testing.T) {
+	b := NewBusinessStateStore(newIsolatedRuntimeStore(t))
+	seedAffiliateUser(b, 1, 0) // 推荐人
+	seedAffiliateUser(b, 2, 1) // 付款人（被 1 邀请）
+	settings := CommissionSettingsConfig{Enabled: true, Level1Rate: 0.25}
+
+	// 付款人 2 创建并支付订单 → 推荐人 1 得佣金
+	order := b.CreateRechargeOrder(2, CreateRechargeOrderRequest{ProviderID: "yipay", Amount: 80}, NormalizeBillingSettings(BillingSettingsConfig{}))
+	if _, _, err := b.MarkRechargeOrderPaidWithCallback(order.OrderNo, "yipay", map[string]interface{}{"callback_mode": "real"}); err != nil {
+		t.Fatalf("mark paid failed: %v", err)
+	}
+	b.CreditReferralCommission(RechargeOrderRecord{OrderNo: order.OrderNo, UserID: 2, Amount: 80, Status: "paid"}, settings)
+	if settledCommission(b, 1) != 20 {
+		t.Fatalf("referrer should have 20 settled before refund, got %v", settledCommission(b, 1))
+	}
+
+	// 退款该订单 → 佣金应被回收
+	if _, found, err := b.AdjustRechargeOrder(order.OrderNo, "refunded", "误充值", "admin", ""); !found || err != nil {
+		t.Fatalf("refund failed: found=%v err=%v", found, err)
+	}
+	if settledCommission(b, 1) != 0 {
+		t.Fatalf("commission must be reversed after refund, got settled=%v", settledCommission(b, 1))
+	}
+	// 退款后推荐人不能再提现该笔佣金
+	if _, err := b.CreateWithdraw(1, CreateWithdrawRequest{Amount: 20, Account: "acc"}); err == nil {
+		t.Fatal("withdraw must be blocked after commission reversed by refund")
+	}
+}
+
 // 审批状态机：approve→pay 合法；已打款不可驳回；未知操作/不存在拒绝。
 func TestReviewWithdrawStateMachine(t *testing.T) {
 	b := NewBusinessStateStore(newIsolatedRuntimeStore(t))
