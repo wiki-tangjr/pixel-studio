@@ -20,7 +20,7 @@
   --ds-text: #1d1f24;
   --ds-heading: #101114;
   --ds-muted: #676d79;
-  --ds-subtle: #8b919d;
+  --ds-subtle: #6e737d;
   --ds-placeholder: #979eaa;
   --ds-border: rgba(16, 17, 20, 0.085);
   --ds-border-strong: rgba(16, 17, 20, 0.145);
@@ -224,7 +224,7 @@ body,
 .px-btn-secondary,
 .px-btn-ghost,
 .px-chip {
-  min-height: 42px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1677,7 +1677,7 @@ body:has(.pixel-shell) {
 }
 
 :where(.px-btn, .primary-btn, .save-btn, .case-modal__cta) {
-  min-height: 42px;
+  min-height: 44px;
   border: 1px solid transparent !important;
   border-radius: var(--ds-radius-control) !important;
   background: var(--ds-primary) !important;
@@ -1695,7 +1695,7 @@ body:has(.pixel-shell) {
 }
 
 :where(.px-btn-secondary, .secondary-btn, .home-nav__start) {
-  min-height: 42px;
+  min-height: 44px;
   border: 1px solid var(--ds-border-strong) !important;
   border-radius: var(--ds-radius-control) !important;
   background: var(--ds-secondary) !important;
@@ -3304,7 +3304,7 @@ body:has(.pencil-home) {
 .case-gallery__filters button {
   justify-content: start !important;
   border-radius: var(--ds-radius-md) !important;
-  min-height: 42px !important;
+  min-height: 44px !important;
   padding: 0 11px !important;
 }
 
@@ -5133,7 +5133,7 @@ html body :is(a, button, input, textarea, select, [role="button"], [tabindex]):f
 }
 
 html body :is(button, [role="button"], a[class*="btn"], [class*="-btn"], [class*="__btn"]) {
-  min-height: 36px;
+  min-height: 44px;
   border-radius: var(--ds-radius-control) !important;
   letter-spacing: 0 !important;
   line-height: 1.2 !important;
@@ -5521,7 +5521,7 @@ html body .case-gallery__filters {
 }
 
 html body .case-gallery__filters button {
-  min-height: 42px !important;
+  min-height: 44px !important;
   padding-inline: 12px !important;
 }
 
@@ -5761,7 +5761,7 @@ html body .home-scenes > div {
 }
 
 html body .home-scenes button {
-  min-height: 42px !important;
+  min-height: 44px !important;
   padding-inline: 14px !important;
 }
 
@@ -6937,7 +6937,7 @@ html body .home-scenes__controls {
 }
 
 html body .home-scenes__controls button {
-  min-height: 42px !important;
+  min-height: 44px !important;
   border-radius: var(--mcpx-control-radius) !important;
   padding-inline: 12px !important;
   justify-content: center !important;
@@ -8668,7 +8668,7 @@ html body .home-generator {
 
 html body .home-generator__tabs {
   height: 42px !important;
-  min-height: 42px !important;
+  min-height: 44px !important;
   border-radius: 10px !important;
 }
 
@@ -9527,7 +9527,7 @@ html body .studio-task-panel .field-grid {
 }
 
 html body .studio-task-panel .field {
-  min-height: 42px !important;
+  min-height: 44px !important;
   border-radius: 9px !important;
 }
 
@@ -9823,4 +9823,53 @@ html body :where(a:focus-visible, button:focus-visible, input:focus-visible, tex
     scroll-behavior: auto !important;
     transition-duration: 1ms !important;
   }
+}
+
+/* ============================================================
+   UI/UX 审查整改（全前端审查后落地）
+   ============================================================ */
+
+/* 触控目标补偿：触屏/无悬停设备上，把全站图标/紧凑按钮统一抬到 ≥44×44px（WCAG 2.5.5），
+   桌面（有精确指针）保留原紧凑视觉。全局文本按钮基线已在上方统一为 min-height:44px。 */
+@media (hover: none) and (pointer: coarse) {
+  html body :where(
+    .ws-icon, .ws-rbtn, .icon-btn, .px-btn.mini, .px-btn-ghost.mini,
+    .app-toast__close, .app-theme-toggle, .proto-theme, .proto-burger,
+    .pixel-sidebar__item, .pixel-sidebar__group-title,
+    .mk-icon-btn, .mk-fav, .mk-use, .mk-filter,
+    .gl-hover button, .filter-btn, .gl-tags button,
+    .ord-pay, .acc-sec__btn, .empty-studio-state__action,
+    .card-icon-action, .ws-chips button, .secondary-action,
+    .ad-ghost, .au-ghost, .ao-ghost, .at-ghost, .al-ghost,
+    .am-edit, .ap-edit, .ap-del, .ar-edit, .ar-del, .ar-cta,
+    .save-btn, .nav-btn, .small-btn, .primary-btn
+  ) {
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+}
+
+/* reduced-motion 逃逸修补：以下 3 处用 transition:!important 重设了 duration 而绕过全局降级，
+   且含 transform/filter（前庭敏感用户敏感项）。在此用同选择器、后置覆盖中和位移与滤镜。 */
+@media (prefers-reduced-motion: reduce) {
+  html body .preview-card img,
+  html body .preview-card:hover img,
+  html body .case-card__media img,
+  html body .case-card:hover .case-card__media img,
+  html body .card-icon-action,
+  html body .card-icon-action:hover {
+    transition-property: opacity !important;
+    transition-duration: 1ms !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
+
+/* 等宽数字：动态数字（金额/余额/点数/点赞/统计）统一 tabular-nums，消除宽度跳动。 */
+html body :where(
+  .credit-badge strong, .ws-foot-row strong, .studio-table__row strong,
+  .gl-likes, .ord-sum__value, .bl-sum__value, .bl-plan__price strong,
+  .ws-balance strong, .ws-cost strong, .px-metric strong, .px-table td
+) {
+  font-variant-numeric: tabular-nums;
 }
