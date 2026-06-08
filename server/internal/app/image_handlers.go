@@ -55,18 +55,21 @@ func RegisterImageRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskR
 				return
 			}
 			effectiveBackend := backend
+			membership := businessStore.CurrentMembership(auth.UserID, config.OperationsSettings.Membership)
 			opts := TaskCompletionOptions{
-				UserID:        auth.UserID,
-				Actor:         auth.Nickname,
-				IP:            c.ClientIP(),
-				RefundOnFail:  true,
-				Notify:        true,
-				RecordModel:   true,
-				RecordStorage: true,
-				RecordAudit:   true,
-				RealModel:     realModel,
-				ModelBackend:  effectiveBackend,
-				Watermark:     config.OperationsSettings.Watermark,
+				UserID:           auth.UserID,
+				Actor:            auth.Nickname,
+				IP:               c.ClientIP(),
+				RefundOnFail:     true,
+				Notify:           true,
+				RecordModel:      true,
+				RecordStorage:    true,
+				RecordAudit:      true,
+				RealModel:        realModel,
+				ModelBackend:     effectiveBackend,
+				Watermark:        config.OperationsSettings.Watermark,
+				QueuePriority:    membership.QueuePriority,
+				ConcurrencyLimit: membership.ConcurrencyLimit,
 			}
 			// 异步：先置「生成中」立即返回，后台执行，前端轮询 /api/tasks/:id
 			if prepared.Metadata == nil {

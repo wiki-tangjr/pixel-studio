@@ -201,17 +201,21 @@ func RegisterUserStudioRoutes(r *gin.Engine, configStore *ConfigStore, businessS
 		task.Metadata["workflow_status"] = "processing"
 		task.Metadata["processing_started_at"] = time.Now()
 		task = taskRepo.UpdateTask(task)
+		vmem := businessStore.CurrentMembership(auth.UserID, config.OperationsSettings.Membership)
 		ExecuteTaskAsync(businessStore, taskRepo, task, TaskCompletionOptions{
-			UserID:        auth.UserID,
-			Actor:         auth.Nickname,
-			IP:            c.ClientIP(),
-			RefundOnFail:  true,
-			Notify:        true,
-			RecordModel:   true,
-			RecordStorage: true,
-			RecordAudit:   true,
-			RealModel:     realModel,
-			ModelBackend:  backend,
+			UserID:           auth.UserID,
+			Actor:            auth.Nickname,
+			IP:               c.ClientIP(),
+			RefundOnFail:     true,
+			Notify:           true,
+			RecordModel:      true,
+			RecordStorage:    true,
+			RecordAudit:      true,
+			RealModel:        realModel,
+			ModelBackend:     backend,
+			Watermark:        config.OperationsSettings.Watermark,
+			QueuePriority:    vmem.QueuePriority,
+			ConcurrencyLimit: vmem.ConcurrencyLimit,
 		})
 		c.JSON(http.StatusAccepted, SuccessResponse("video-task-accepted", sanitizeTaskForUser(task)))
 	})

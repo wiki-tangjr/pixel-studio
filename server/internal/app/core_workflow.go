@@ -472,7 +472,8 @@ func ExecuteTaskAsync(store *BusinessStateStore, repo TaskRepository, task TaskR
 		taskID := task.ID
 		opts.RefundClaim = func() bool { return repo.ClaimTaskRefund(taskID) }
 	}
-	go func() {
+	// M3：经调度器入队（带优先级 + 全局/按用户并发上限），替代无界 goroutine 直跑。
+	globalTaskScheduler.submit(opts.QueuePriority, opts.UserID, opts.ConcurrencyLimit, func() {
 		defer func() {
 			if r := recover(); r != nil {
 				// 用最新记录而非陈旧快照收尾，避免覆盖执行期间已落库的状态；退款由 RefundClaim 原子抢占，幂等。
@@ -504,7 +505,7 @@ func ExecuteTaskAsync(store *BusinessStateStore, repo TaskRepository, task TaskR
 		// 仅当任务仍归本 goroutine 所有（processing/retrying）时才写回；
 		// 若已被巡检抢占判失败并退款，丢弃本次结果，避免把记录覆盖回成功造成「退款 + 出图」（免费出图）。
 		repo.UpdateTaskIfStatus(finalized, "processing", "retrying")
-	}()
+	})
 }
 
 func taskCostAmount(req CreateTaskRequest) float64 {

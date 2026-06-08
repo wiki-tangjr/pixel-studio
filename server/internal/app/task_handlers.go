@@ -222,18 +222,21 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 			delete(task.Metadata, key)
 		}
 		task = taskRepo.UpdateTask(task)
+		retryMem := businessStore.CurrentMembership(userID, config.OperationsSettings.Membership)
 		ExecuteTaskAsync(businessStore, taskRepo, task, TaskCompletionOptions{
-			UserID:        userID,
-			Actor:         auth.Nickname,
-			IP:            c.ClientIP(),
-			RefundOnFail:  true,
-			Notify:        true,
-			RecordModel:   true,
-			RecordStorage: true,
-			RecordAudit:   true,
-			RealModel:     realModel,
-			ModelBackend:  backend,
-			Watermark:     config.OperationsSettings.Watermark,
+			UserID:           userID,
+			Actor:            auth.Nickname,
+			IP:               c.ClientIP(),
+			RefundOnFail:     true,
+			Notify:           true,
+			RecordModel:      true,
+			RecordStorage:    true,
+			RecordAudit:      true,
+			RealModel:        realModel,
+			ModelBackend:     backend,
+			Watermark:        config.OperationsSettings.Watermark,
+			QueuePriority:    retryMem.QueuePriority,
+			ConcurrencyLimit: retryMem.ConcurrencyLimit,
 		})
 		c.JSON(http.StatusAccepted, SuccessResponse("task-retry-accepted", sanitizeTaskForUser(task)))
 	})
