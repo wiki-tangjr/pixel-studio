@@ -42,6 +42,10 @@
 
       <!-- 订阅套餐 -->
       <template v-if="billingTab === 'plan'">
+        <p v-if="myMembership.active" class="bl-mem-now">
+          当前会员：<strong>{{ myMembership.tier_name }}</strong>
+          <span v-if="myMembership.current_period_end"> · 有效期至 {{ new Date(myMembership.current_period_end).toLocaleDateString('zh-CN') }}</span>
+        </p>
         <div class="bl-plans" role="radiogroup" aria-label="订阅套餐">
           <div
             v-for="plan in subscriptionTiers"
@@ -222,12 +226,39 @@ const enabledProviders = computed(() => (operations.value.payment?.providers || 
 const payMethods = computed(() => enabledProviders.value.length ? enabledProviders.value : [{ id: 'yipay', name: '在线支付' }])
 const planUnit = computed(() => operations.value.billing?.credit_unit_name || '点数')
 
-const subscriptionTiers = [
-  { id: 'starter', name: '入门版', price: 99, originalPrice: null as number | null, credits: 500, recommended: false, features: ['500 点数/月', '基础模型', '标清生成（1024px）', '个人使用授权', '邮件支持', '3 个项目空间'], notIncluded: ['高清模型', '商业授权', 'API 接入', '优先支持'] },
-  { id: 'pro', name: '专业版', price: 299, originalPrice: 399, credits: 2000, recommended: true, features: ['2,000 点数/月', '全部模型', '高清生成（2048px）', '商业授权', '优先客服支持', '无限项目空间', 'API 接入', '批量生成'], notIncluded: ['专属客服', '私有部署'] },
-  { id: 'enterprise', name: '企业版', price: 999, originalPrice: null as number | null, credits: 10000, recommended: false, features: ['10,000 点数/月', '专属定制模型', '超高清生成（4K）', '完整商业授权', '专属客服经理', 'API 接入（无限）', '私有部署选项', 'SLA 99.9% 保障'], notIncluded: [] }
+// 真实会员档位来自后台 /api/membership/tiers；为空时回退占位，避免页面空白。
+const membershipTiers = ref<any[]>([])
+const myMembership = ref<any>({})
+
+const fallbackTiers = [
+  { id: 'pro', name: '专业会员', price: 99, originalPrice: null as number | null, credits: 1000, recommended: true, features: ['1,000 点数/月', '可去 AI 标识水印', '更高并发与优先队列'], notIncluded: [] }
 ]
-const currentTier = computed(() => subscriptionTiers.find((t) => t.id === selectedTier.value) || subscriptionTiers[1])
+
+const subscriptionTiers = computed(() => {
+  const list = membershipTiers.value
+  if (!list.length) return fallbackTiers
+  const mid = Math.floor(list.length / 2)
+  return list.map((t: any, i: number) => ({
+    id: t.id,
+    name: t.name,
+    price: t.price_monthly,
+    originalPrice: t.price_yearly ? Math.round(t.price_yearly / 12 * 1.25) : null,
+    credits: Number(t.credits_per_cycle) || 0,
+    recommended: i === mid,
+    features: [
+      `${Number(t.credits_per_cycle || 0).toLocaleString()} ${planUnit.value}/月`,
+      t.watermark_removable ? '可关闭 AI 标识水印（仅留品牌）' : '标准 AI 标识水印',
+      `并发上限 ${t.concurrency_limit || 1} 路`,
+      `队列优先级 ${t.queue_priority || 0}`,
+      ...(t.description ? [t.description] : [])
+    ],
+    notIncluded: t.watermark_removable ? [] : ['关闭 AI 标识水印']
+  }))
+})
+const currentTier = computed(() => {
+  const list = subscriptionTiers.value
+  return list.find((t: any) => t.id === selectedTier.value) || list[Math.min(1, list.length - 1)] || list[0]
+})
 
 function formatPoints(value: number | string) {
   const n = Number(value) || 0
@@ -241,12 +272,14 @@ watch(enabledProviders, (providers) => {
 })
 
 async function load() {
-  const [walletResponse, configResponse, ordersResponse, plansResponse, txnResponse] = await Promise.all([
+  const [walletResponse, configResponse, ordersResponse, plansResponse, txnResponse, tiersResponse, memResponse] = await Promise.all([
     apiFetch<any>('/api/me/wallet'),
     apiFetch<any>('/api/public/config'),
     apiFetch<any>('/api/me/recharge-orders'),
     apiFetch<any>('/api/payment/plans'),
-    apiFetch<any>('/api/wallet/transactions')
+    apiFetch<any>('/api/wallet/transactions'),
+    apiFetch<any>('/api/membership/tiers').catch(() => ({ data: { tiers: [] } })),
+    apiFetch<any>('/api/membership/me').catch(() => ({ data: {} }))
   ])
   wallet.value = walletResponse.data || wallet.value
   operations.value = {
@@ -257,6 +290,13 @@ async function load() {
   orders.value = ordersResponse.data || []
   plans.value = plansResponse.data?.plans || []
   transactions.value = txnResponse.data || []
+  membershipTiers.value = tiersResponse.data?.tiers || []
+  myMembership.value = memResponse.data || {}
+  // 默认选中推荐档（中间档）
+  const tiers = subscriptionTiers.value
+  if (tiers.length && !tiers.some((t: any) => t.id === selectedTier.value)) {
+    selectedTier.value = (tiers.find((t: any) => t.recommended) || tiers[0]).id
+  }
   form.amount = operations.value.billing?.min_recharge_amount || 10
   if (enabledProviders.value.length > 0) form.provider_id = enabledProviders.value[0].id
 }
@@ -277,9 +317,26 @@ async function createOrder() {
   }
 }
 
-function subscribe() {
-  form.amount = currentTier.value?.price || form.amount
-  createOrder()
+// 订阅会员：调真实会员订阅接口创建订阅订单，再到「订单」页支付（支付成功后后端开通会员并发放每周期积分）。
+async function subscribe() {
+  const tier = currentTier.value
+  if (!tier?.id) { notifyWarning('请选择会员档位'); return }
+  if (!enabledProviders.value.length) { notifyWarning('暂无可用支付渠道', '请联系管理员开启支付方式。'); return }
+  // 后端无真实会员档位时回退为按价充值（兼容占位）。
+  if (!membershipTiers.value.length) { form.amount = tier.price || form.amount; return createOrder() }
+  submitting.value = true
+  try {
+    const response = await apiFetch<any>('/api/membership/subscribe', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: { tier_id: tier.id, cycle: 'month', provider_id: form.provider_id }
+    })
+    statusText.value = `订阅订单已创建：${response.data?.order_no || ''}`
+    notifySuccess('订阅订单已创建', '请到「订单」页完成支付，支付成功后自动开通会员。')
+    await load()
+    router.push('/orders')
+  } finally {
+    submitting.value = false
+  }
 }
 
 function selectPlan(plan: any) {
@@ -334,6 +391,8 @@ function selectPlan(plan: any) {
 .bl-tabs button.active::after { background: var(--ds-accent); }
 
 /* Subscription plans */
+.bl-mem-now { margin: 0 0 16px; padding: 10px 14px; border-radius: var(--ds-radius-control); background: var(--ds-surface-muted, rgba(127,127,127,.08)); border: 1px solid var(--ds-border); color: var(--ds-text); font-size: 13px; }
+.bl-mem-now strong { color: var(--ds-heading); }
 .bl-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 24px; }
 .bl-plan {
   position: relative; padding: 22px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card);

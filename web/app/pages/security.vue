@@ -67,6 +67,23 @@
         <span>密钥：{{ mfa.secret_masked || '-' }}</span>
       </div>
     </section>
+
+    <section v-if="realname.enabled" class="px-card">
+      <div class="px-section-head">
+        <div>
+          <p class="px-eyebrow">REAL-NAME</p>
+          <h2>实名认证</h2>
+        </div>
+        <span class="px-status" :class="realname.verified ? 'ok' : 'warn'">{{ realname.verified ? '已实名' : '未实名' }}</span>
+      </div>
+      <p v-if="realname.verified" class="px-muted">已认证：{{ realname.record?.real_name }} · {{ realname.record?.id_card_mask }}</p>
+      <div v-else class="px-form-stack">
+        <p class="px-muted">{{ realname.enforce ? '按平台要求需完成实名后方可使用相关功能。' : '完成实名以解锁更多能力。' }}身份证号仅用于核验，平台仅留存脱敏信息。</p>
+        <input v-model="realnameForm.real_name" class="px-field" placeholder="真实姓名" aria-label="真实姓名" />
+        <input v-model="realnameForm.id_card" class="px-field" placeholder="身份证号" aria-label="身份证号" />
+        <button class="px-btn" :disabled="submittingRealname" @click="submitRealname">{{ submittingRealname ? '核验中' : '提交认证' }}</button>
+      </div>
+    </section>
   </AppUserShell>
 </template>
 
@@ -81,6 +98,9 @@ const resetAccount = ref('')
 const statusText = ref('输入账号后可发送找回密码请求。')
 const sending = ref(false)
 const savingMfa = ref(false)
+const realname = ref<any>({ enabled: false, verified: false, record: {} })
+const realnameForm = reactive({ real_name: '', id_card: '' })
+const submittingRealname = ref(false)
 
 const contactLine = computed(() => {
   const values = [profile.value.email, profile.value.mobile].filter(Boolean)
@@ -95,13 +115,34 @@ const securityCards = [
 
 onMounted(load)
 
+async function submitRealname() {
+  if (!realnameForm.real_name.trim() || !realnameForm.id_card.trim()) {
+    notifyWarning('请填写姓名和身份证号')
+    return
+  }
+  submittingRealname.value = true
+  try {
+    await apiFetch('/api/realname/verify', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: { real_name: realnameForm.real_name.trim(), id_card: realnameForm.id_card.trim() }
+    })
+    notifySuccess('实名认证已通过')
+    realnameForm.id_card = ''
+    await load()
+  } finally {
+    submittingRealname.value = false
+  }
+}
+
 async function load() {
-  const [profileResponse, mfaResponse] = await Promise.all([
+  const [profileResponse, mfaResponse, realnameResponse] = await Promise.all([
     apiFetch<any>('/api/me/profile'),
-    apiFetch<any>('/api/me/security/mfa')
+    apiFetch<any>('/api/me/security/mfa'),
+    apiFetch<any>('/api/realname/status').catch(() => ({ data: { enabled: false } }))
   ])
   profile.value = profileResponse.data || {}
   mfa.value = mfaResponse.data || {}
+  realname.value = realnameResponse.data || { enabled: false, verified: false, record: {} }
   resetAccount.value = profile.value.email || profile.value.mobile || ''
 }
 

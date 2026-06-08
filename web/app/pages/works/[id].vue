@@ -20,7 +20,7 @@
             <button type="button" class="wd-zoom" aria-label="查看原图" title="查看原图" @click="openAsset(work.image_url)"><Maximize2 :size="16" aria-hidden="true" /></button>
           </div>
           <div class="wd-actions">
-            <button type="button" class="wd-primary" @click="openAsset(work.image_url)"><Download :size="16" aria-hidden="true" />下载原图</button>
+            <button type="button" class="wd-primary" @click="downloadOriginal(work)"><Download :size="16" aria-hidden="true" />下载原图</button>
             <button type="button" class="wd-reuse" @click="reuse"><RefreshCw :size="16" aria-hidden="true" />再次生成</button>
             <button type="button" class="wd-icon" :class="{ on: work.favorited }" :aria-label="work.favorited ? '取消收藏' : '收藏'" :title="work.favorited ? '取消收藏' : '收藏'" @click="favorite(work)">
               <Heart :size="17" :class="work.favorited ? 'wd-filled' : ''" aria-hidden="true" />
@@ -185,6 +185,34 @@ function shareWork() {
 
 function openAsset(url: string) {
   if (process.client && url) window.open(url, '_blank')
+}
+
+// 会员档下载：走鉴权端点取「按会员档加水印」的图（免费=AI标识+品牌；可去标识会员=仅品牌）。
+// 无干净副本(409)或失败时回退打开公开预览图（已带默认水印）。
+const { baseURL } = useApiClient()
+const { readToken } = useAuthToken()
+async function downloadOriginal(w: any) {
+  if (!process.client || !w) return
+  if (!w.task_id) { openAsset(w.image_url); return }
+  try {
+    const token = readToken()
+    const resp = await fetch(`${baseURL}/api/tasks/${w.task_id}/download`, {
+      credentials: 'include',
+      headers: token ? { Authorization: `Bearer ${token}` } : {}
+    })
+    if (!resp.ok) { openAsset(w.image_url); return }
+    const blob = await resp.blob()
+    const objURL = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = objURL
+    a.download = `pixel-${w.task_id}.png`
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    URL.revokeObjectURL(objURL)
+  } catch {
+    openAsset(w.image_url)
+  }
 }
 
 function sceneLabel(value: string) {
