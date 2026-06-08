@@ -310,7 +310,8 @@ function selectPlan(plan: any) {
   background: var(--ds-accent-soft);
 }
 .bl-balance__label { color: var(--ds-muted); font-size: 13px; margin-bottom: 4px; }
-.bl-balance__value { color: var(--ds-accent-strong); font-size: 34px; font-weight: 800; line-height: 1; }
+.bl-balance__value { color: var(--ds-accent-strong); font-size: 34px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.bl-pack__credits, .bl-pack__price, .bl-pay__total { font-variant-numeric: tabular-nums; }
 .bl-balance__value span { font-size: 16px; font-weight: 500; color: var(--ds-muted); }
 .bl-balance > div:first-child p { margin: 8px 0 0; color: var(--ds-muted); font-size: 12px; }
 .bl-balance__meta { display: flex; gap: 28px; margin-left: auto; }

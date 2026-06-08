@@ -349,6 +349,7 @@ body,
 .px-table {
   overflow: hidden;
   background: rgba(255, 253, 248, 0.74);
+  font-variant-numeric: tabular-nums;
 }
 
 .px-row {
@@ -409,6 +410,7 @@ body,
   font-size: clamp(32px, 3vw, 52px);
   line-height: 1.06;
   letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
