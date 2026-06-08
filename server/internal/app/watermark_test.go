@@ -31,6 +31,26 @@ func TestComposeWatermarkText(t *testing.T) {
 	}
 }
 
+func TestImplicitLabelInWatermarkedPNG(t *testing.T) {
+	cfg := WatermarkSettingsConfig{Enabled: true, AILabel: "AI生成", BrandText: "像素工坊", FontSize: 28, Opacity: 0.85}
+	src := makeTestPNG(256, 256)
+	out, _ := applyImageWatermark(src, cfg, false)
+	if !bytes.Contains(out, []byte("tEXt")) || !bytes.Contains(out, []byte("AI生成")) {
+		t.Fatal("watermarked PNG must carry implicit AI label in metadata")
+	}
+	// 去 AI 标识版（会员）：可见标识为品牌（像素），但隐式 AI 标识(元数据)仍在
+	brand, _ := applyImageWatermark(src, cfg, true)
+	if !bytes.Contains(brand, []byte("AI生成")) {
+		t.Fatal("implicit AI label must survive even when visible label removed")
+	}
+}
+
+func TestAddPNGTextChunkNonPNG(t *testing.T) {
+	if got := addPNGTextChunk([]byte("not a png at all"), "Comment", "AI生成"); !bytes.Equal(got, []byte("not a png at all")) {
+		t.Fatal("non-PNG input must be returned unchanged")
+	}
+}
+
 func TestIsSafeAssetName(t *testing.T) {
 	ok := []string{"model-1-1-123.png", "site-9-9.html"}
 	bad := []string{"", "../etc/passwd", "a/b.png", "a\\b.png", "..", "x..png/../y"}

@@ -3,7 +3,9 @@ package app
 import (
 	"bytes"
 	_ "embed"
+	"encoding/binary"
 	"fmt"
+	"hash/crc32"
 	"image"
 	"image/color"
 	"image/draw"
@@ -16,6 +18,38 @@ import (
 	"golang.org/x/image/font/opentype"
 	"golang.org/x/image/math/fixed"
 )
+
+// aiImplicitLabel 隐式标识文案，写入图片元数据（即便可见水印被会员去掉，隐式标识仍保留，符合深度合成管理规定）。
+const aiImplicitLabel = "AI生成"
+
+// addPNGTextChunk 在 PNG 的 IHDR 之后插入一个 tEXt 文本块（隐式标识）。非 PNG 原样返回。
+func addPNGTextChunk(data []byte, keyword, text string) []byte {
+	sig := []byte{0x89, 'P', 'N', 'G', 0x0d, 0x0a, 0x1a, 0x0a}
+	if len(data) < 33 || !bytes.Equal(data[:8], sig) {
+		return data
+	}
+	payload := append([]byte(keyword), 0x00)
+	payload = append(payload, []byte(text)...)
+	chunkType := []byte("tEXt")
+	crc := crc32.ChecksumIEEE(append(append([]byte{}, chunkType...), payload...))
+
+	var chunk bytes.Buffer
+	_ = binary.Write(&chunk, binary.BigEndian, uint32(len(payload)))
+	chunk.Write(chunkType)
+	chunk.Write(payload)
+	_ = binary.Write(&chunk, binary.BigEndian, crc)
+
+	ihdrLen := binary.BigEndian.Uint32(data[8:12])
+	insertAt := 8 + 4 + 4 + int(ihdrLen) + 4 // sig + (len+type+data+crc) of IHDR
+	if insertAt > len(data) {
+		return data
+	}
+	out := make([]byte, 0, len(data)+chunk.Len())
+	out = append(out, data[:insertAt]...)
+	out = append(out, chunk.Bytes()...)
+	out = append(out, data[insertAt:]...)
+	return out
+}
 
 // 平台水印引擎（M2）：在网站系统端给生成图片叠加「AI 显式标识 + 品牌」可见水印。
 // 默认对所有产出加 AI 标识；watermark_removable 会员下载时可去 AI 标识仅留品牌。
@@ -149,6 +183,8 @@ func applyImageWatermark(src []byte, cfg WatermarkSettingsConfig, removeAILabel 
 		if err := png.Encode(&out, rgba); err != nil {
 			return nil, fmt.Errorf("水印：png 编码失败: %w", err)
 		}
+		// 隐式标识：写入 PNG 元数据 tEXt（即便会员去掉可见 AI 标识，元数据仍标注 AI 生成）。
+		return addPNGTextChunk(out.Bytes(), "Comment", aiImplicitLabel), nil
 	}
 	return out.Bytes(), nil
 }
