@@ -236,6 +236,39 @@ func RegisterPublicRoutes(r *gin.Engine, store *ConfigStore, repos *AppRepositor
 		c.JSON(http.StatusOK, SuccessResponse("membership-subscribe-created", order))
 	})
 
+	// ---- 实名认证（M6）----
+	realname := r.Group("/api/realname")
+	realname.Use(RequireAuth())
+	realname.GET("/status", func(c *gin.Context) {
+		auth, _ := GetAuthContext(c)
+		config, _ := store.LoadPublicSiteConfig()
+		record, verified := repos.Business.RealNameStatus(auth.UserID)
+		c.JSON(http.StatusOK, SuccessResponse("realname-status", gin.H{
+			"enabled":  config.OperationsSettings.RealName.Enabled,
+			"enforce":  config.OperationsSettings.RealName.Enforce,
+			"verified": verified,
+			"record":   record, // 身份证号已脱敏
+		}))
+	})
+	realname.POST("/verify", func(c *gin.Context) {
+		auth, _ := GetAuthContext(c)
+		var payload struct {
+			RealName string `json:"real_name"`
+			IDCard   string `json:"id_card"`
+		}
+		if err := c.ShouldBindJSON(&payload); err != nil {
+			c.JSON(http.StatusBadRequest, APIResponse{Code: 4073, Message: err.Error(), RequestID: "realname-verify-invalid"})
+			return
+		}
+		config, _ := store.LoadPublicSiteConfig()
+		record, verifyErr := repos.Business.SubmitRealName(auth.UserID, payload.RealName, payload.IDCard, config.OperationsSettings.RealName)
+		if verifyErr != nil {
+			c.JSON(http.StatusBadRequest, APIResponse{Code: 4074, Message: verifyErr.Error(), RequestID: "realname-verify-rejected"})
+			return
+		}
+		c.JSON(http.StatusOK, SuccessResponse("realname-verified", record))
+	})
+
 	payment.Use(RequireAuth())
 	payment.POST("/orders", func(c *gin.Context) {
 		auth, _ := GetAuthContext(c)

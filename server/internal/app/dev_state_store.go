@@ -57,6 +57,7 @@ type RuntimeState struct {
 	FavoriteTaskIDs           map[string]bool             `json:"favorite_task_ids"`
 	AuthUsers                 []AuthUserRecord            `json:"auth_users"`
 	UserMemberships           []UserMembershipRecord      `json:"user_memberships"`
+	UserRealNames             []UserRealNameRecord        `json:"user_real_names"`
 }
 
 type RuntimeStateStore struct {

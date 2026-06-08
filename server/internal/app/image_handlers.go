@@ -47,6 +47,10 @@ func RegisterImageRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskR
 			payload.Endpoint = backend.BaseURL
 			payload.UserID = auth.UserID
 
+			if businessStore.RealNameRequired(auth.UserID, config.OperationsSettings.RealName, "first_generate") {
+				c.JSON(http.StatusForbidden, APIResponse{Code: 4075, Message: "请先完成实名认证后再生成", RequestID: "realname-required-generate"})
+				return
+			}
 			task := taskRepo.CreateTask(payload)
 			prepared, ok, billingErr := businessStore.PrepareTaskForBilling(auth.UserID, task, config.OperationsSettings.Billing, auth.Nickname, c.ClientIP())
 			if !ok {

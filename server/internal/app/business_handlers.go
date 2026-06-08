@@ -505,6 +505,12 @@ func RegisterBusinessRoutes(r *gin.Engine, configStore *ConfigStore, businessSto
 			c.JSON(http.StatusBadRequest, APIResponse{Code: 4028, Message: err.Error(), RequestID: "affiliate-withdraw-invalid"})
 			return
 		}
+		// 实名强制（若后台开启且时机=withdraw）：未实名不得提现。
+		if cfg, cfgErr := configStore.LoadPublicSiteConfig(); cfgErr == nil &&
+			businessStore.RealNameRequired(auth.UserID, cfg.OperationsSettings.RealName, "withdraw") {
+			c.JSON(http.StatusForbidden, APIResponse{Code: 4030, Message: "请先完成实名认证后再提现", RequestID: "affiliate-withdraw-realname-required"})
+			return
+		}
 		// 归属由登录态决定，绝不接受 client 传入 userID；余额不足/参数非法由 CreateWithdraw fail-closed。
 		record, withdrawErr := businessStore.CreateWithdraw(auth.UserID, payload)
 		if withdrawErr != nil {

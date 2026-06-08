@@ -231,6 +231,17 @@ type MembershipSettingsConfig struct {
 	Tiers   []MembershipTierConfig `json:"tiers"`
 }
 
+// RealNameSettingsConfig 实名认证配置（M6）。可配置二要素（姓名+身份证号），默认关；后台可开并选强制时机。
+type RealNameSettingsConfig struct {
+	Enabled   bool   `json:"enabled"`
+	Enforce   bool   `json:"enforce"`    // 是否强制（未实名拦截）
+	EnforceAt string `json:"enforce_at"` // register / first_generate / withdraw
+	Provider  string `json:"provider"`   // aliyun / juhe / ""（空=仅格式校验，不做三方二要素核验）
+	Endpoint  string `json:"endpoint"`
+	AccessKey string `json:"access_key"`
+	SecretKey string `json:"secret_key"`
+}
+
 // ModerationSettingsConfig 输出内容审核配置（M5）。供应商无关，后台可配/可切；未配置真实供应商时用敏感词兜底。
 type ModerationSettingsConfig struct {
 	Enabled   bool   `json:"enabled"`
@@ -260,6 +271,7 @@ type OperationsSettingsConfig struct {
 	Membership       MembershipSettingsConfig       `json:"membership"`
 	Watermark        WatermarkSettingsConfig        `json:"watermark"`
 	Moderation       ModerationSettingsConfig       `json:"moderation"`
+	RealName         RealNameSettingsConfig         `json:"real_name"`
 	Commission       CommissionSettingsConfig       `json:"commission"`
 	Agent            AgentSettingsConfig            `json:"agent"`
 	Storage          StorageSettingsConfig          `json:"storage"`
@@ -507,6 +519,12 @@ func DefaultOperationsSettingsConfig() OperationsSettingsConfig {
 			Enabled:  true,
 			Provider: "", // 默认仅敏感词兜底；接真实供应商后在后台填 provider+key
 			Action:   "flag",
+		},
+		RealName: RealNameSettingsConfig{
+			Enabled:   false, // 默认关；开放用户公开发布作品或需合规时在后台开启并设强制时机
+			Enforce:   false,
+			EnforceAt: "first_generate",
+			Provider:  "",
 		},
 		Commission: CommissionSettingsConfig{
 			Enabled:         true,
