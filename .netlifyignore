@@ -22,6 +22,12 @@ web/output/
 .playwright-cli/
 **/.DS_Store
 
+# Heavy source-generated showcase images. Keep thumbnails in the deploy so the
+# landing page and gallery render, but move full-resolution samples to CDN/object
+# storage before production.
+web/public/generated-showcases/gpt-image2-v2/
+web/public/generated-showcases/*.png
+
 # Local assistants / reference drafts
 .claude/
 .codex-backups/
