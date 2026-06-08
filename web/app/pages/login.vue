@@ -126,7 +126,7 @@
           </button>
 
           <Transition name="login-err">
-            <div v-if="statusError" class="bg-destructive/10 border border-destructive/20 rounded-xl px-4 py-3 text-sm text-destructive">
+            <div v-if="statusError" role="alert" aria-live="polite" class="bg-destructive/10 border border-destructive/20 rounded-xl px-4 py-3 text-sm text-destructive">
               {{ statusError }}
             </div>
           </Transition>

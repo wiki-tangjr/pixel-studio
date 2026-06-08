@@ -25,8 +25,8 @@
       </div>
 
       <div class="au-toolbar">
-        <label class="au-search"><Search :size="16" aria-hidden="true" /><input v-model="search" type="text" placeholder="搜索用户名、邮箱、手机..." /></label>
-        <select v-model="localeFilter" class="au-select">
+        <label class="au-search"><Search :size="16" aria-hidden="true" /><input v-model="search" type="text" placeholder="搜索用户名、邮箱、手机..." aria-label="搜索用户" /></label>
+        <select v-model="localeFilter" class="au-select" aria-label="按语言筛选">
           <option value="all">全部语言</option>
           <option value="zh-CN">简体中文</option>
           <option value="en-US">English</option>

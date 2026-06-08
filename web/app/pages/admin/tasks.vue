@@ -25,12 +25,12 @@
       </div>
 
       <div class="at-toolbar">
-        <label class="at-search"><Search :size="16" aria-hidden="true" /><input v-model="search" type="text" placeholder="搜索提示词、任务号..." /></label>
-        <select v-model="typeFilter" class="at-select">
+        <label class="at-search"><Search :size="16" aria-hidden="true" /><input v-model="search" type="text" placeholder="搜索提示词、任务号..." aria-label="搜索任务" /></label>
+        <select v-model="typeFilter" class="at-select" aria-label="按类型筛选">
           <option value="all">全部类型</option>
           <option v-for="t in typeOptions" :key="t" :value="t">{{ taskTypeLabel(t) }}</option>
         </select>
-        <select v-model="statusFilter" class="at-select">
+        <select v-model="statusFilter" class="at-select" aria-label="按状态筛选">
           <option value="all">全部状态</option><option value="succeeded">已完成</option><option value="running">生成中</option><option value="queued">排队中</option><option value="failed">失败</option>
         </select>
       </div>

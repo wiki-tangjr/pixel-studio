@@ -31,7 +31,7 @@
               <span class="ap-tier__icon"><Package :size="16" aria-hidden="true" /></span>
               <div><strong>{{ t.name }}</strong><span v-if="t.tag" class="ap-tag">{{ t.tag }}</span></div>
             </div>
-            <button type="button" class="ap-toggle" :aria-label="t.enabled ? '停用' : '启用'" @click="t.enabled = !t.enabled">
+            <button type="button" class="ap-toggle" :aria-label="(t.enabled ? '停用' : '启用') + ' ' + t.name" @click="t.enabled = !t.enabled">
               <component :is="t.enabled ? ToggleRight : ToggleLeft" :size="24" :class="t.enabled ? 'on' : ''" aria-hidden="true" />
             </button>
           </div>
@@ -42,7 +42,7 @@
           </ul>
           <div class="ap-tier__ops">
             <button type="button" class="ap-edit" @click="notifyInfo('套餐编辑', '订阅档位通过运营设置 / 后端配置管理。')"><Edit2 :size="14" aria-hidden="true" />编辑</button>
-            <button type="button" class="ap-del" aria-label="删除" @click="notifyInfo('套餐删除', '请在运营设置 / 后端操作。')"><Trash2 :size="15" aria-hidden="true" /></button>
+            <button type="button" class="ap-del" :aria-label="'删除 ' + t.name" @click="notifyInfo('套餐删除', '请在运营设置 / 后端操作。')"><Trash2 :size="15" aria-hidden="true" /></button>
           </div>
         </div>
       </div>

@@ -232,7 +232,7 @@
       <!-- scroll hint -->
       <div class="lp-scroll-hint absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-muted-foreground/60">
         <span class="text-[10px] tracking-[0.2em] uppercase">Scroll</span>
-        <ChevronDown class="w-4 h-4" />
+        <ChevronDown class="w-4 h-4" aria-hidden="true" />
       </div>
     </section>
 

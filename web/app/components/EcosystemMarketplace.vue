@@ -49,7 +49,18 @@
       </section>
 
       <section v-else-if="filteredItems.length" class="mk-grid">
-        <article v-for="item in filteredItems" :key="item.id" class="mk-card" :class="{ 'mk-card--featured': item.featured }" @click="openDetail(item)">
+        <article
+          v-for="item in filteredItems"
+          :key="item.id"
+          class="mk-card"
+          :class="{ 'mk-card--featured': item.featured }"
+          role="button"
+          tabindex="0"
+          :aria-label="`查看 ${item.name} 详情`"
+          @click="openDetail(item)"
+          @keydown.enter.prevent="openDetail(item)"
+          @keydown.space.prevent="openDetail(item)"
+        >
           <header class="mk-card__top">
             <span class="mk-card__icon"><component :is="resolveIcon(item.icon)" :size="20" /></span>
             <span class="mk-card__status" :class="statusClass(item)">{{ item.status }}</span>
@@ -98,13 +109,13 @@
     <!-- ══ 详情预览弹窗（免登录）══════════════════════════════════ -->
     <Transition name="mk-fade">
       <div v-if="detail" class="mk-modal" @click.self="detail = null">
-        <div class="mk-modal__panel" role="dialog" aria-modal="true">
+        <div class="mk-modal__panel" role="dialog" aria-modal="true" aria-labelledby="mk-modal-title">
           <button class="mk-modal__close" type="button" aria-label="关闭" @click="detail = null"><X :size="18" /></button>
           <div class="mk-modal__head">
             <span class="mk-card__icon mk-card__icon--lg"><component :is="resolveIcon(detail.icon)" :size="26" /></span>
             <div>
               <p class="mk-card__cat">{{ detail.category }}</p>
-              <h2>{{ detail.name }}</h2>
+              <h2 id="mk-modal-title">{{ detail.name }}</h2>
             </div>
             <span class="mk-card__status" :class="statusClass(detail)">{{ detail.status }}</span>
           </div>
@@ -294,9 +305,18 @@ async function favorite(item: MarketItem) {
   notifySuccess('已收藏', item.name)
 }
 
+function onKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape' && detail.value) detail.value = null
+}
+
 onMounted(() => {
   loggedIn.value = hasToken()
   load()
+  window.addEventListener('keydown', onKeydown)
+})
+
+onBeforeUnmount(() => {
+  if (process.client) window.removeEventListener('keydown', onKeydown)
 })
 </script>
 
@@ -367,9 +387,9 @@ onMounted(() => {
 .mk-card__top { display: flex; align-items: center; justify-content: space-between; }
 .mk-card__icon { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 12px; background: var(--ds-accent-soft); color: var(--ds-accent); }
 .mk-card__icon--lg { width: 56px; height: 56px; flex: 0 0 auto; }
-.mk-card__status { font-size: 11px; font-weight: 760; padding: 3px 9px; border-radius: 999px; background: var(--ds-surface-2); color: var(--ds-muted); }
-.mk-card__status--hot { background: color-mix(in srgb, var(--ds-accent) 16%, transparent); color: var(--ds-accent-strong, var(--ds-accent)); }
-.mk-card__status--soon { background: color-mix(in srgb, var(--ds-muted) 14%, transparent); color: var(--ds-muted); }
+.mk-card__status { font-size: 11px; font-weight: 760; padding: 3px 9px; border-radius: 999px; border: 1px solid transparent; background: var(--ds-surface-2); color: var(--ds-muted); }
+.mk-card__status--hot { background: color-mix(in srgb, var(--ds-accent) 16%, transparent); color: var(--ds-accent-strong, var(--ds-accent)); border-color: color-mix(in srgb, var(--ds-accent) 45%, transparent); }
+.mk-card__status--soon { background: color-mix(in srgb, var(--ds-muted) 14%, transparent); color: var(--ds-muted); border-style: dashed; border-color: color-mix(in srgb, var(--ds-muted) 45%, transparent); }
 .mk-card__cat { margin: 2px 0 0; color: var(--ds-accent); font-size: 11px; font-weight: 740; letter-spacing: .04em; }
 .mk-card__name { margin: 0; color: var(--ds-heading); font-size: 16px; font-weight: 780; line-height: 1.25; }
 .mk-card__desc { margin: 0; color: var(--ds-muted); font-size: 13px; line-height: 1.6; flex: 1; }

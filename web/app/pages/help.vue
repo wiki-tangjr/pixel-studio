@@ -15,7 +15,7 @@
           <h1>帮助中心</h1>
           <p>把游客试用、用户创作、充值扣点、代理商申请和常见合规问题整理成清晰入口。</p>
         </div>
-        <input class="px-field" placeholder="搜索：水印、积分、修复、代理商..." />
+        <input class="px-field" placeholder="搜索：水印、积分、修复、代理商..." aria-label="搜索帮助" />
       </section>
 
       <section class="px-grid-3">
@@ -80,7 +80,7 @@ const faqs = [
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #101d33;
+  color: var(--ds-heading);
   font-weight: 950;
   text-decoration: none;
 }
@@ -115,7 +115,7 @@ const faqs = [
 
 .faq-list p {
   margin: 8px 0 0;
-  color: #667188;
+  color: var(--ds-muted);
   line-height: 1.8;
 }
 </style>

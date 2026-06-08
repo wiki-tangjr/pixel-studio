@@ -20,8 +20,8 @@
       </div>
 
       <!-- Tabs -->
-      <div class="acc-tabs">
-        <button v-for="t in tabs" :key="t.key" type="button" :class="{ active: tab === t.key }" @click="tab = t.key">
+      <div class="acc-tabs" role="tablist">
+        <button v-for="t in tabs" :key="t.key" type="button" role="tab" :aria-selected="tab === t.key" :class="{ active: tab === t.key }" @click="tab = t.key">
           <component :is="t.icon" :size="15" aria-hidden="true" />{{ t.label }}
         </button>
       </div>
@@ -132,7 +132,7 @@
                 <div class="acc-nrow__label">{{ item.label }}</div>
                 <div class="acc-nrow__desc">{{ item.desc }}</div>
               </div>
-              <button type="button" class="acc-switch" :class="{ on: item.enabled }" :aria-pressed="item.enabled" @click="item.enabled = !item.enabled">
+              <button type="button" role="switch" class="acc-switch" :class="{ on: item.enabled }" :aria-pressed="item.enabled" :aria-checked="item.enabled" :aria-label="item.label" @click="item.enabled = !item.enabled">
                 <span />
               </button>
             </div>

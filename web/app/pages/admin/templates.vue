@@ -7,12 +7,12 @@
       </button>
     </AppTopbar>
     <section class="panel form-grid">
-      <input v-model="form.title" class="field" placeholder="模板标题" />
-      <select v-model="form.scene_code" class="field">
+      <input v-model="form.title" class="field" placeholder="模板标题" aria-label="模板标题" />
+      <select v-model="form.scene_code" class="field" aria-label="选择行业场景">
         <option v-for="scene in scenes" :key="scene.code" :value="scene.code">{{ scene.label }}</option>
       </select>
-      <input v-model="form.category" class="field" placeholder="分类" />
-      <textarea v-model="form.prompt" class="textarea" placeholder="提示词内容"></textarea>
+      <input v-model="form.category" class="field" placeholder="分类" aria-label="模板分类" />
+      <textarea v-model="form.prompt" class="textarea" placeholder="提示词内容" aria-label="提示词内容"></textarea>
     </section>
     <section class="template-grid">
       <article v-for="item in templates" :key="item.id" class="panel template-card">

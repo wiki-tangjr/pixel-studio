@@ -14,7 +14,7 @@
           <h1>数据大盘</h1>
           <p>平台整体运营数据一览 · 实时同步</p>
         </div>
-        <button class="ad-ghost" type="button" :disabled="loading" @click="refreshDashboard">{{ loading ? '刷新中…' : '刷新数据' }}</button>
+        <button class="ad-ghost" type="button" :disabled="loading" :aria-busy="loading" @click="refreshDashboard">{{ loading ? '刷新中…' : '刷新数据' }}</button>
       </div>
 
       <!-- KPI cards -->
@@ -40,9 +40,9 @@
           <svg class="ad-line" viewBox="0 0 480 180" preserveAspectRatio="none" aria-hidden="true">
             <line v-for="y in [40,80,120]" :key="y" x1="0" :y1="y" x2="480" :y2="y" stroke="var(--ds-border)" stroke-dasharray="3 3" />
             <path :d="trend.usersArea" fill="url(#adBlue)" />
-            <path :d="trend.usersLine" fill="none" stroke="#3B82F6" stroke-width="2" />
+            <path :d="trend.usersLine" fill="none" stroke="var(--ds-info)" stroke-width="2" />
             <path :d="trend.ordersLine" fill="none" stroke="var(--ds-accent)" stroke-width="2" />
-            <defs><linearGradient id="adBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3B82F6" stop-opacity="0.16" /><stop offset="100%" stop-color="#3B82F6" stop-opacity="0" /></linearGradient></defs>
+            <defs><linearGradient id="adBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--ds-info)" stop-opacity="0.16" /><stop offset="100%" stop-color="var(--ds-info)" stop-opacity="0" /></linearGradient></defs>
           </svg>
           <div class="ad-line__labels"><span v-for="d in dailyData" :key="d.day">{{ d.day }}</span></div>
         </div>
@@ -111,10 +111,10 @@ const loading = ref(false)
 const kpis = computed(() => {
   const o = dashboard.value.overview || {}
   return [
-    { label: '累计充值', value: `¥${formatNum(o.total_recharge)}`, change: '实时', sub: `订单 ${o.orders ?? o.recent_orders ?? '—'}`, icon: TrendingUp, color: '#16A34A', bg: 'color-mix(in srgb, #16A34A 12%, transparent)' },
-    { label: '生成任务', value: formatNum(o.tasks), change: `成功 ${o.succeeded_tasks ?? 0}`, sub: `失败 ${o.failed_tasks ?? 0}`, icon: ImageIcon, color: '#7C3AED', bg: 'color-mix(in srgb, #7C3AED 12%, transparent)' },
+    { label: '累计充值', value: `¥${formatNum(o.total_recharge)}`, change: '实时', sub: `订单 ${o.orders ?? o.recent_orders ?? '—'}`, icon: TrendingUp, color: 'var(--ds-success)', bg: 'color-mix(in srgb, var(--ds-success) 12%, transparent)' },
+    { label: '生成任务', value: formatNum(o.tasks), change: `成功 ${o.succeeded_tasks ?? 0}`, sub: `失败 ${o.failed_tasks ?? 0}`, icon: ImageIcon, color: 'var(--ds-info)', bg: 'color-mix(in srgb, var(--ds-info) 12%, transparent)' },
     { label: '模型节点', value: formatNum(o.enabled_backends), change: '权重调度', sub: '生产受保护', icon: ShoppingBag, color: 'var(--ds-accent)', bg: 'var(--ds-accent-soft)' },
-    { label: '模型调用', value: formatNum(o.model_calls), change: '受保护', sub: `回调 ${o.payment_callbacks ?? 0}`, icon: Users, color: '#2563EB', bg: 'color-mix(in srgb, #2563EB 12%, transparent)' }
+    { label: '模型调用', value: formatNum(o.model_calls), change: '受保护', sub: `回调 ${o.payment_callbacks ?? 0}`, icon: Users, color: 'var(--ds-accent)', bg: 'color-mix(in srgb, var(--ds-accent) 12%, transparent)' }
   ]
 })
 
@@ -208,7 +208,7 @@ async function refreshDashboard() { await loadDashboard(); notifySuccess('数据
 .ad-kpi { border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); padding: 18px; }
 .ad-kpi__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .ad-kpi__icon { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9px; }
-.ad-kpi__chg { display: inline-flex; align-items: center; gap: 2px; color: #16A34A; font-size: 12px; }
+.ad-kpi__chg { display: inline-flex; align-items: center; gap: 2px; color: var(--ds-success); font-size: 12px; }
 .ad-kpi__value { color: var(--ds-heading); font-size: 24px; font-weight: 800; margin-bottom: 2px; }
 .ad-kpi__label { color: var(--ds-muted); font-size: 12px; }
 .ad-kpi__sub { color: var(--ds-subtle); font-size: 12px; margin-top: 3px; }
@@ -217,7 +217,7 @@ async function refreshDashboard() { await loadDashboard(); notifySuccess('数据
 .ad-trend { display: grid; grid-template-rows: auto 1fr auto; }
 .ad-legend { display: inline-flex; align-items: center; gap: 5px; color: var(--ds-muted); font-size: 12px; }
 .ad-legend i { width: 9px; height: 9px; border-radius: 999px; margin-left: 8px; display: inline-block; }
-.ad-legend i.b { background: #3B82F6; }
+.ad-legend i.b { background: var(--ds-info); }
 .ad-legend i.g { background: var(--ds-accent); }
 .ad-line { width: 100%; height: 180px; display: block; }
 .ad-line__labels { display: flex; justify-content: space-between; margin-top: 6px; }
@@ -231,8 +231,8 @@ async function refreshDashboard() { await loadDashboard(); notifySuccess('数据
 .ad-model__rate { text-align: right; color: var(--ds-subtle); font-size: 11px; margin-top: 2px; }
 
 .ad-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.ad-ok { display: inline-flex; align-items: center; gap: 6px; color: #16A34A; font-size: 12px; }
-.ad-ok .dot, .ad-service .dot { width: 7px; height: 7px; border-radius: 999px; background: #16A34A; display: inline-block; }
+.ad-ok { display: inline-flex; align-items: center; gap: 6px; color: var(--ds-success); font-size: 12px; }
+.ad-ok .dot, .ad-service .dot { width: 7px; height: 7px; border-radius: 999px; background: var(--ds-success); display: inline-block; }
 .ad-services { display: grid; }
 .ad-service { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--ds-border); }
 .ad-service:last-child { border-bottom: 0; }
@@ -243,10 +243,10 @@ async function refreshDashboard() { await loadDashboard(); notifySuccess('数据
 .ad-alert { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--ds-border); }
 .ad-alert:last-child { border-bottom: 0; }
 .ad-alert__icon { flex: 0 0 auto; margin-top: 1px; }
-.ad-alert__icon.warn { color: #EA9A2E; }
-.ad-alert__icon.info { color: #2563EB; }
-.ad-alert__icon.ok { color: #16A34A; }
-.ad-alert__icon.err { color: #DC2626; }
+.ad-alert__icon.warn { color: var(--ds-warning); }
+.ad-alert__icon.info { color: var(--ds-accent); }
+.ad-alert__icon.ok { color: var(--ds-success); }
+.ad-alert__icon.err { color: var(--ds-danger); }
 .ad-alert__msg { color: var(--ds-text); font-size: 13px; line-height: 1.4; }
 .ad-alert__time { color: var(--ds-subtle); font-size: 12px; margin-top: 2px; }
 .ad-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--ds-border); }

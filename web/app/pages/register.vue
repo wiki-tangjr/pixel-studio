@@ -47,9 +47,10 @@
               v-model="form.name"
               type="text"
               placeholder="你的姓名"
+              :aria-describedby="errors.name ? 'reg-name-error' : undefined"
               :class="['w-full px-3.5 py-2.5 bg-input-background border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold-400/50 focus:border-gold-400 transition-all', errors.name ? 'border-destructive' : 'border-border']"
             />
-            <p v-if="errors.name" class="text-xs text-destructive mt-1">{{ errors.name }}</p>
+            <p v-if="errors.name" id="reg-name-error" class="text-xs text-destructive mt-1">{{ errors.name }}</p>
           </div>
 
           <div>
@@ -59,9 +60,10 @@
               v-model="form.email"
               type="email"
               placeholder="your@email.com"
+              :aria-describedby="errors.email ? 'reg-email-error' : undefined"
               :class="['w-full px-3.5 py-2.5 bg-input-background border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold-400/50 focus:border-gold-400 transition-all', errors.email ? 'border-destructive' : 'border-border']"
             />
-            <p v-if="errors.email" class="text-xs text-destructive mt-1">{{ errors.email }}</p>
+            <p v-if="errors.email" id="reg-email-error" class="text-xs text-destructive mt-1">{{ errors.email }}</p>
           </div>
 
           <div>
@@ -72,6 +74,7 @@
                 v-model="form.phone"
                 type="tel"
                 placeholder="13xxxxxxxxx"
+                :aria-describedby="errors.phone ? 'reg-phone-error' : undefined"
                 :class="['flex-1 px-3.5 py-2.5 bg-input-background border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold-400/50 focus:border-gold-400 transition-all', errors.phone ? 'border-destructive' : 'border-border']"
               />
               <button
@@ -83,7 +86,7 @@
                 {{ codeCountdown > 0 ? `${codeCountdown}s` : '发送验证码' }}
               </button>
             </div>
-            <p v-if="errors.phone" class="text-xs text-destructive mt-1">{{ errors.phone }}</p>
+            <p v-if="errors.phone" id="reg-phone-error" class="text-xs text-destructive mt-1">{{ errors.phone }}</p>
           </div>
 
           <div v-if="codeSent">
@@ -105,6 +108,7 @@
                 v-model="form.password"
                 :type="showPassword ? 'text' : 'password'"
                 placeholder="至少 8 位字符"
+                :aria-describedby="errors.password ? 'reg-password-error' : undefined"
                 :class="['w-full px-3.5 py-2.5 bg-input-background border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold-400/50 focus:border-gold-400 transition-all pr-10', errors.password ? 'border-destructive' : 'border-border']"
               />
               <button type="button" :aria-label="showPassword ? '隐藏密码' : '显示密码'" :title="showPassword ? '隐藏密码' : '显示密码'" class="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" @click="showPassword = !showPassword">
@@ -112,19 +116,19 @@
                 <Eye v-else class="w-4 h-4" />
               </button>
             </div>
-            <p v-if="errors.password" class="text-xs text-destructive mt-1">{{ errors.password }}</p>
+            <p v-if="errors.password" id="reg-password-error" class="text-xs text-destructive mt-1">{{ errors.password }}</p>
           </div>
 
           <div class="flex items-start gap-2.5">
-            <input id="agree" v-model="form.agree" type="checkbox" class="mt-0.5 rounded border-border accent-gold-600" />
+            <input id="agree" v-model="form.agree" type="checkbox" :aria-describedby="errors.agree ? 'reg-agree-error' : undefined" class="mt-0.5 rounded border-border accent-gold-600" />
             <label for="agree" class="text-sm text-muted-foreground leading-relaxed">
               我已阅读并同意
-              <NuxtLink to="/terms" class="text-gold-600 dark:text-gold-400 hover:underline">用户协议</NuxtLink>
+              <NuxtLink to="/terms" target="_blank" rel="noopener noreferrer" class="text-gold-600 dark:text-gold-400 hover:underline">用户协议</NuxtLink>
               和
-              <NuxtLink to="/privacy" class="text-gold-600 dark:text-gold-400 hover:underline">隐私政策</NuxtLink>
+              <NuxtLink to="/privacy" target="_blank" rel="noopener noreferrer" class="text-gold-600 dark:text-gold-400 hover:underline">隐私政策</NuxtLink>
             </label>
           </div>
-          <p v-if="errors.agree" class="text-xs text-destructive">{{ errors.agree }}</p>
+          <p v-if="errors.agree" id="reg-agree-error" class="text-xs text-destructive">{{ errors.agree }}</p>
 
           <button
             type="submit"

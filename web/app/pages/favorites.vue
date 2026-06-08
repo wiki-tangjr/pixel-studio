@@ -21,7 +21,7 @@
     <section class="library-controls" aria-label="收藏筛选">
       <label class="library-search">
         <HomeIcon name="search" />
-        <input v-model="searchQuery" placeholder="搜索收藏作品或提示词" />
+        <input v-model="searchQuery" placeholder="搜索收藏作品或提示词" aria-label="搜索收藏作品或提示词" />
       </label>
       <span class="library-count">{{ filteredWorks.length }} 件收藏</span>
     </section>

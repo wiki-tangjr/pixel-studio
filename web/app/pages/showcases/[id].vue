@@ -53,11 +53,11 @@
             <WandSparkles :size="16" aria-hidden="true" />
             使用这个方向开始创作
           </NuxtLink>
-          <button class="secondary-action" @click="favoriteShowcase">
+          <button type="button" class="secondary-action" @click="favoriteShowcase">
             <Heart :size="16" aria-hidden="true" />
             收藏案例
           </button>
-          <button class="secondary-action" @click="reuseShowcase">
+          <button type="button" class="secondary-action" @click="reuseShowcase">
             <Copy :size="16" aria-hidden="true" />
             复制方向
           </button>
@@ -70,7 +70,7 @@
       <SearchX :size="26" aria-hidden="true" />
       <h2>{{ isRemoteId ? '正在载入案例详情' : '没有找到这个案例' }}</h2>
       <p>{{ isRemoteId ? '如果等待较久，可以重新加载一次。' : '这个案例地址不是有效编号，先回到案例广场继续浏览。' }}</p>
-      <button v-if="isRemoteId" class="secondary-action" @click="refresh">
+      <button v-if="isRemoteId" type="button" class="secondary-action" @click="refresh">
         <RefreshCcw :size="16" aria-hidden="true" />
         重新加载
       </button>

@@ -58,7 +58,7 @@ defineProps<{
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #101d33;
+  color: var(--ds-heading);
   font-weight: 950;
   text-decoration: none;
 }
@@ -99,13 +99,13 @@ defineProps<{
 
 .policy-doc h2 {
   margin: 0;
-  color: #101d33;
+  color: var(--ds-heading);
   font-size: 28px;
 }
 
 .policy-doc p {
   margin: 10px 0 0;
-  color: #667188;
+  color: var(--ds-muted);
   line-height: 1.9;
 }
 

@@ -70,7 +70,7 @@ const values = [
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #101d33;
+  color: var(--ds-heading);
   font-weight: 950;
   text-decoration: none;
 }

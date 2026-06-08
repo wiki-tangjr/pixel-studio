@@ -24,8 +24,8 @@
       </div>
 
       <div class="al-toolbar">
-        <label class="al-search"><Search :size="16" aria-hidden="true" /><input v-model="search" type="text" placeholder="搜索操作、操作人、IP..." /></label>
-        <select v-model="moduleFilter" class="al-select">
+        <label class="al-search"><Search :size="16" aria-hidden="true" /><input v-model="search" type="text" placeholder="搜索操作、操作人、IP..." aria-label="搜索日志" /></label>
+        <select v-model="moduleFilter" class="al-select" aria-label="按模块筛选">
           <option value="all">全部模块</option>
           <option v-for="m in moduleOptions" :key="m" :value="m">{{ m }}</option>
         </select>

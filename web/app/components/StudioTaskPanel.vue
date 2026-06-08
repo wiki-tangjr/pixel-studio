@@ -44,7 +44,7 @@
 
       <div v-if="requiresAsset" class="asset-zone">
         <label class="upload-drop">
-          <input accept="image/*" type="file" @change="uploadAsset" />
+          <input accept="image/*" type="file" aria-label="上传素材" @change="uploadAsset" />
           <span>上传素材图</span>
           <strong>{{ uploadStatus }}</strong>
         </label>

@@ -81,7 +81,7 @@
               </div>
               <div class="prompt-search">
                 <Search :size="15" aria-hidden="true" />
-                <input v-model="promptKeyword" placeholder="搜索行业、场景或关键词" @keyup.enter="loadPrompts" />
+                <input v-model="promptKeyword" aria-label="搜索提示词" placeholder="搜索行业、场景或关键词" @keyup.enter="loadPrompts" />
                 <button class="px-btn-ghost mini" type="button" @click="loadPrompts">搜索</button>
               </div>
             </div>
@@ -177,7 +177,7 @@
                 </div>
 
                 <label v-if="toolNeedsUpload" class="ws-upload" :class="{ active: Boolean(toolForm.input_asset_url) }">
-                  <input accept="image/*" type="file" @change="uploadAsset" />
+                  <input accept="image/*" type="file" aria-label="上传参考图" @change="uploadAsset" />
                   <UploadCloud :size="20" aria-hidden="true" />
                   <strong>{{ toolForm.input_asset_url ? '已选择参考图' : '上传参考图' }}</strong>
                   <span>{{ uploadStatus }}</span>
@@ -265,7 +265,7 @@
                 </div>
 
                 <div class="ws-field">
-                  <button type="button" class="ws-adv-toggle" @click="showAdvanced = !showAdvanced">
+                  <button type="button" class="ws-adv-toggle" :aria-expanded="showAdvanced" @click="showAdvanced = !showAdvanced">
                     <Sliders :size="14" aria-hidden="true" />
                     高级参数
                     <ChevronRight :size="14" class="ws-adv-caret" :class="{ open: showAdvanced }" aria-hidden="true" />
@@ -325,7 +325,7 @@
                     <span class="ws-webout__url" :title="lastTaskWebUrl">{{ lastTaskWebUrl }}</span>
                     <button class="ws-rbtn" type="button" aria-label="新窗口打开" title="新窗口打开" @click="openAsset(lastTaskWebUrl)"><ExternalLink :size="15" aria-hidden="true" /></button>
                   </div>
-                  <iframe class="ws-webout__frame" :src="lastTaskWebUrl" title="网站预览" sandbox="allow-scripts allow-popups"></iframe>
+                  <iframe class="ws-webout__frame" :src="lastTaskWebUrl" title="生成的网站预览" sandbox="allow-scripts allow-popups"></iframe>
                   <div class="ws-webout__foot">
                     <a class="px-btn" :href="lastTaskWebUrl" target="_blank" rel="noopener" download><Download :size="15" aria-hidden="true" />下载 HTML</a>
                     <button class="px-btn-ghost" type="button" @click="submitTool"><RefreshCcw :size="15" aria-hidden="true" />重新生成</button>
@@ -333,8 +333,8 @@
                 </div>
                 <div v-else-if="isImageOutput && lastTaskAssets.length" class="ws-grid">
                   <article v-for="asset in lastTaskAssets" :key="asset.url || asset.index" class="ws-result">
-                    <video v-if="asset.type === 'video'" class="ws-result__video" :src="asset.url" controls playsinline preload="metadata"></video>
-                    <img v-else :src="asset.url" :alt="`结果 ${asset.index || 1}`" />
+                    <video v-if="asset.type === 'video'" class="ws-result__video" :src="asset.url" controls playsinline preload="metadata" aria-label="生成的结果视频"></video>
+                    <img v-else :src="asset.url" :alt="`生成的结果图片 ${asset.index || 1}`" />
                     <div class="ws-result__hover">
                       <button class="ws-rbtn" type="button" :aria-label="asset.type === 'video' ? '查看视频' : '查看图片'" title="查看" @click="openAsset(asset.url)"><Eye :size="16" aria-hidden="true" /></button>
                       <button class="ws-rbtn" type="button" :aria-label="asset.type === 'video' ? '下载视频' : '下载图片'" title="下载" @click="openAsset(asset.url)"><Download :size="16" aria-hidden="true" /></button>

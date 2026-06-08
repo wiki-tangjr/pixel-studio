@@ -37,7 +37,7 @@
       <div class="mw-toolbar">
         <label class="mw-search">
           <Search :size="16" aria-hidden="true" />
-          <input v-model="searchQuery" type="text" placeholder="搜索作品..." />
+          <input v-model="searchQuery" type="text" placeholder="搜索作品..." aria-label="搜索作品" />
         </label>
 
         <div class="mw-scenes">

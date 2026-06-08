@@ -34,7 +34,7 @@
                 <span class="am-cap">{{ capabilityLabel(m.capability) }}</span>
               </div>
             </div>
-            <button type="button" class="am-toggle" :aria-label="m.enabled ? '停用' : '启用'" @click="notifyInfo('模型开关', '模型启用 / 权重通过模型路由或后端配置。')">
+            <button type="button" class="am-toggle" :aria-label="(m.enabled ? '停用' : '启用') + ' ' + m.name" @click="notifyInfo('模型开关', '模型启用 / 权重通过模型路由或后端配置。')">
               <component :is="m.enabled ? ToggleRight : ToggleLeft" :size="24" :class="m.enabled ? 'on' : ''" aria-hidden="true" />
             </button>
           </div>

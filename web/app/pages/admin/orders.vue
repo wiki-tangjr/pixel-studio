@@ -25,8 +25,8 @@
       </div>
 
       <div class="ao-toolbar">
-        <label class="ao-search"><Search :size="16" aria-hidden="true" /><input v-model="search" type="text" placeholder="搜索订单号..." /></label>
-        <select v-model="statusFilter" class="ao-select">
+        <label class="ao-search"><Search :size="16" aria-hidden="true" /><input v-model="search" type="text" placeholder="搜索订单号..." aria-label="搜索订单" /></label>
+        <select v-model="statusFilter" class="ao-select" aria-label="按状态筛选">
           <option value="all">全部状态</option><option value="paid">已支付</option><option value="pending">待支付</option><option value="failed">支付失败</option><option value="canceled">已取消</option>
         </select>
       </div>

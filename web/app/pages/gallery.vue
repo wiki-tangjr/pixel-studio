@@ -15,7 +15,7 @@
 
       <label class="gl-search">
         <Search :size="16" aria-hidden="true" />
-        <input v-model="search" type="text" placeholder="搜索作品..." />
+        <input v-model="search" type="text" placeholder="搜索作品..." aria-label="搜索作品" />
       </label>
 
       <div class="gl-tags">
@@ -123,7 +123,7 @@ function openAsset(url: string) {
   font-size: 13px; font-weight: 720; cursor: pointer; transition: background 160ms ease, color 160ms ease, transform 160ms ease;
 }
 .gl-tags button:hover { color: var(--ds-heading); transform: translateY(-1px); }
-.gl-tags button.active { background: var(--ds-accent); color: #fff; }
+.gl-tags button.active { background: var(--ds-accent); color: #fff; border: 2px solid var(--ds-accent-strong); }
 
 .gl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .gl-card { overflow: hidden; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); box-shadow: var(--ds-shadow); transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease; }
@@ -153,4 +153,6 @@ function openAsset(url: string) {
 
 @media (max-width: 1180px) { .gl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .gl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+@media (hover: none) { .gl-hover { opacity: 1; } }
 </style>

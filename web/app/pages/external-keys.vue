@@ -37,9 +37,27 @@
           </button>
         </div>
         <div class="px-form-stack">
-          <input v-model="form.name" class="px-field" placeholder="密钥名称" />
-          <input v-model="form.base_url" class="px-field" placeholder="接口地址，例如 https://api.example.cn/v1" />
-          <input v-model="form.api_key" class="px-field" placeholder="API Key" type="password" />
+          <input v-model="form.name" class="px-field" placeholder="密钥名称" aria-label="密钥名称" />
+          <input v-model="form.base_url" class="px-field" placeholder="接口地址，例如 https://api.example.cn/v1" aria-label="接口地址" />
+          <div class="key-field">
+            <input
+              v-model="form.api_key"
+              class="px-field"
+              placeholder="API Key"
+              aria-label="API Key"
+              :type="showKey ? 'text' : 'password'"
+            />
+            <button
+              type="button"
+              class="key-field__toggle"
+              :aria-label="showKey ? '隐藏 API Key' : '显示 API Key'"
+              :title="showKey ? '隐藏 API Key' : '显示 API Key'"
+              @click="showKey = !showKey"
+            >
+              <EyeOff v-if="showKey" :size="16" aria-hidden="true" />
+              <Eye v-else :size="16" aria-hidden="true" />
+            </button>
+          </div>
           <p class="px-muted">{{ statusText }}</p>
         </div>
       </article>
@@ -69,6 +87,7 @@
 </template>
 
 <script setup lang="ts">
+import { Eye, EyeOff } from 'lucide-vue-next'
 import { userNavItems, userShellNote } from '../utils/pixelNav'
 
 definePageMeta({ middleware: ['auth'] })
@@ -79,6 +98,7 @@ const siteLogo = '/brand/pixel-workshop-logo.svg'
 const keys = ref<any[]>([])
 const statusText = ref('密钥只在保存时提交，页面列表仅显示脱敏结果。')
 const saving = ref(false)
+const showKey = ref(false)
 const checkingId = ref<number | null>(null)
 const form = reactive({ provider: 'external-gateway', name: '', base_url: '', api_key: '' })
 
@@ -134,6 +154,36 @@ async function remove(id: number) {
 </script>
 
 <style scoped>
+.key-field {
+  position: relative;
+  display: flex;
+}
+
+.key-field .px-field {
+  width: 100%;
+  padding-right: 44px;
+}
+
+.key-field__toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--ds-muted);
+  cursor: pointer;
+  padding: 0;
+  transition: color 160ms ease;
+}
+
+.key-field__toggle:hover {
+  color: var(--ds-heading);
+}
+
 .keys-grid {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);

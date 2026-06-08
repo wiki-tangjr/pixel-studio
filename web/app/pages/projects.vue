@@ -24,7 +24,7 @@
     <section class="library-controls" aria-label="项目筛选">
       <label class="library-search">
         <HomeIcon name="search" />
-        <input v-model="searchQuery" placeholder="搜索任务、场景或提示词" />
+        <input v-model="searchQuery" placeholder="搜索任务、场景或提示词" aria-label="搜索任务、场景或提示词" />
       </label>
       <div class="library-filter-row">
         <button type="button" :class="{ active: statusFilter === 'all' }" @click="statusFilter = 'all'">全部</button>

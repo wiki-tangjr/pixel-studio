@@ -42,13 +42,19 @@
 
       <!-- 订阅套餐 -->
       <template v-if="billingTab === 'plan'">
-        <div class="bl-plans">
+        <div class="bl-plans" role="radiogroup" aria-label="订阅套餐">
           <div
             v-for="plan in subscriptionTiers"
             :key="plan.id"
             class="bl-plan"
+            role="radio"
+            :aria-checked="selectedTier === plan.id"
+            :aria-label="plan.name"
+            tabindex="0"
             :class="{ recommended: plan.recommended, active: selectedTier === plan.id }"
             @click="selectedTier = plan.id"
+            @keydown.enter.prevent="selectedTier = plan.id"
+            @keydown.space.prevent="selectedTier = plan.id"
           >
             <span v-if="plan.recommended" class="bl-plan__badge">最受欢迎</span>
             <div class="bl-plan__top">
@@ -151,7 +157,7 @@
 
           <div class="bl-amount">
             <label>自定义金额</label>
-            <input v-model.number="form.amount" type="number" step="1" min="1" />
+            <input v-model.number="form.amount" type="number" step="1" min="1" aria-label="自定义充值金额" />
             <span class="bl-muted">元</span>
           </div>
 

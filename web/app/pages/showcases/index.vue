@@ -13,8 +13,10 @@
       <button
         v-for="scene in sceneFilters"
         :key="scene.code"
+        type="button"
         class="filter-btn"
         :class="{ active: activeScene === scene.code }"
+        :aria-pressed="activeScene === scene.code"
         @click="activeScene = scene.code"
       >
         {{ scene.label }}
@@ -42,7 +44,7 @@
 
     <section v-else class="empty-state">
       <p>正在载入案例内容...</p>
-      <button class="detail-link" @click="refresh">重新加载</button>
+      <button type="button" class="detail-link" @click="refresh">重新加载</button>
     </section>
   </div>
 </template>
@@ -124,6 +126,10 @@ onMounted(() => {
   background: var(--ds-primary);
   color: var(--ds-primary-text);
   box-shadow: var(--ds-shadow);
+}
+
+.filter-btn.active {
+  border: 2px solid var(--ds-accent-strong);
 }
 
 .gallery-rail {
