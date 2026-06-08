@@ -759,9 +759,13 @@ func (s *BusinessStateStore) MarkRechargeOrderPaidWithCallback(orderNo string, p
 			item.PaidAt = &paidAt
 			item.FailReason = ""
 			state.RechargeOrders[index] = item
-			// 流水备注按回调模式区分，避免真实支付被错误标记为「沙箱」。
-			remarkPrefix := "沙箱支付入账 "
+			// 回调模式：真实支付与沙箱的审计字段（流水备注/回调记录/操作日志）必须区分，否则对账/反欺诈失真。
+			isRealCallback := false
 			if mode, _ := callbackMetadata["callback_mode"].(string); mode == "real" || mode == "production" {
+				isRealCallback = true
+			}
+			remarkPrefix := "沙箱支付入账 "
+			if isRealCallback {
 				remarkPrefix = "支付入账 "
 			}
 			state.Wallets = creditWallet(state.Wallets, item.UserID, item.Credits)
@@ -777,35 +781,49 @@ func (s *BusinessStateStore) MarkRechargeOrderPaidWithCallback(orderNo string, p
 				CreatedAt: paidAt,
 			}}, state.WalletTransactions...)
 			state.WalletTxnNextID++
-			metadata := map[string]interface{}{
-				"credits": item.Credits,
-				"amount":  item.Amount,
-			}
+			// 先并入回调元数据，再写入内部权威字段，确保 credits/amount 不会被回调内容覆盖（防对账被污染）。
+			metadata := map[string]interface{}{}
 			for key, value := range callbackMetadata {
 				metadata[key] = value
 			}
+			metadata["credits"] = item.Credits
+			metadata["amount"] = item.Amount
+			verifiedFlag := true
+			if v, ok := metadata["signature_verified"].(bool); ok {
+				verifiedFlag = v
+			}
+			callbackMode := "sandbox"
+			callbackActor := "payment-sandbox"
+			callbackIP := "127.0.0.1"
 			message := "沙箱回调验签占位通过，订单已入账。"
-			if verified, ok := metadata["signature_verified"].(bool); ok && verified {
+			if isRealCallback {
+				callbackMode = "real"
+				callbackActor = "payment-callback"
+				if ip, _ := metadata["remote_ip"].(string); strings.TrimSpace(ip) != "" {
+					callbackIP = strings.TrimSpace(ip)
+				}
+				message = "真实支付回调验签通过，订单已入账。"
+			} else if verifiedFlag {
 				message = "沙箱回调验签通过，订单已入账。"
 			}
 			state.PaymentCallbacks = append([]PaymentCallbackRecord{{
 				ID:         state.PaymentCallbackNextID,
 				OrderNo:    item.OrderNo,
 				ProviderID: item.ProviderID,
-				Mode:       "sandbox",
+				Mode:       callbackMode,
 				Status:     "verified",
 				Message:    message,
-				Verified:   true,
+				Verified:   verifiedFlag,
 				Metadata:   metadata,
 				CreatedAt:  paidAt,
 			}}, state.PaymentCallbacks...)
 			state.PaymentCallbackNextID++
 			state.OperationLogs = append([]OperationLogRecord{{
 				ID:        nextOperationLogID(state.OperationLogs),
-				Actor:     "payment-sandbox",
+				Actor:     callbackActor,
 				Action:    "订单支付成功 " + item.OrderNo,
 				Module:    "支付回调",
-				IP:        "127.0.0.1",
+				IP:        callbackIP,
 				CreatedAt: paidAt,
 			}}, state.OperationLogs...)
 			record = item

@@ -35,6 +35,10 @@ import (
 func collectCallbackParams(c *gin.Context) map[string]string {
 	params := map[string]string{}
 	_ = c.Request.ParseForm()
+	// 防参数洪水 DoS：正常支付回调参数 <20 个，超过 200 视为异常，返回空 map（后续验签必然失败而拒绝）。
+	if len(c.Request.Form) > 200 {
+		return params
+	}
 	for key, values := range c.Request.Form {
 		if len(values) > 0 {
 			params[key] = values[0]
@@ -99,6 +103,10 @@ func parseRSAPublicKey(raw string) (*rsa.PublicKey, error) {
 	if raw == "" {
 		return nil, errors.New("渠道公钥未配置")
 	}
+	// 防御超大公钥/证书导致的解析资源耗尽：正常 RSA4096 公钥 PEM 约 3KB、含扩展证书很少超 8KB，16KB 已留足余量。
+	if len(raw) > 16384 {
+		return nil, errors.New("渠道公钥/证书超长（最大 16KB）")
+	}
 	var der []byte
 	if strings.Contains(raw, "-----BEGIN") {
 		block, _ := pem.Decode([]byte(raw))
@@ -161,9 +169,10 @@ func verifyAlipayCallback(params map[string]string, provider PaymentProviderConf
 	if err != nil {
 		return false, "支付宝公钥(配置中心 public_key)无效: " + err.Error()
 	}
+	// sign_type 必传且必须为 RSA2：杜绝缺失被静默当作 RSA2 处理、以及向弱算法(RSA/SHA1)降级。
 	signType := strings.ToUpper(strings.TrimSpace(params["sign_type"]))
-	if signType != "" && signType != "RSA2" {
-		return false, "仅支持 RSA2 签名，收到: " + signType
+	if signType != "RSA2" {
+		return false, "支付宝回调 sign_type 必须为 RSA2，收到: " + signType
 	}
 	sign := strings.TrimSpace(params["sign"])
 	if sign == "" {
@@ -314,13 +323,38 @@ func handleRealPaymentCallback(c *gin.Context, config PublicSiteConfig, provider
 		return
 	}
 
+	// 单一赢家入账：跨进程抢占订单入账资格，防多实例 last-write-wins 双入账与回调重放（同一订单只入账一次）。
+	claimed, claimErr := repos.StateStore.ClaimRechargeCallback(orderNo)
+	if claimErr != nil {
+		// 存储错误 → fail-closed，让渠道稍后重推，避免漏账。
+		meta["reject_reason"] = "入账抢占存储错误：" + claimErr.Error()
+		repos.Business.RecordExternalServiceTest(ExternalServiceTestRecord{
+			Service: "payment", Action: "real_callback", Status: "blocked", Mode: "production",
+			Message: "真实支付回调入账抢占失败（存储错误），已拒绝。", Actor: "payment-callback", IP: c.ClientIP(), Metadata: meta,
+		})
+		c.String(http.StatusServiceUnavailable, "fail")
+		return
+	}
+	if !claimed {
+		// 已被并发/先前回调抢占（重复回调或重放）：幂等处理，不重复入账、不刷审计日志。
+		if existing, ok := repos.Business.FindRechargeOrder(orderNo); ok && existing.Status == "paid" {
+			c.String(http.StatusOK, realPaymentAck(provider.ID))
+			return
+		}
+		// 赢家仍在入账中（或已失败释放）：让渠道稍后重推。
+		c.String(http.StatusServiceUnavailable, "fail")
+		return
+	}
+
 	paidOrder, found, txErr := repos.Business.MarkRechargeOrderPaidWithCallback(orderNo, provider.ID, meta)
 	if !found {
+		repos.StateStore.ReleaseRechargeCallback(orderNo)
 		c.String(http.StatusNotFound, "fail")
 		return
 	}
 	if txErr != nil {
 		// 订单状态机拒绝（如已关闭/已退款）。已支付的重复回调不会进入这里（幂等返回 nil）。
+		repos.StateStore.ReleaseRechargeCallback(orderNo)
 		meta["reject_reason"] = txErr.Error()
 		repos.Business.RecordExternalServiceTest(ExternalServiceTestRecord{
 			Service:  "payment",

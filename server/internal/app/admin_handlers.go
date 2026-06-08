@@ -350,7 +350,7 @@ func RegisterAdminRoutes(r *gin.Engine, store *ConfigStore, businessStore *Busin
 			c.JSON(http.StatusBadRequest, APIResponse{Code: 4044, Message: record.Message, Data: SandboxPaymentActionResponse{OK: false, Status: "blocked", Mode: "sandbox-only", Message: record.Message, Order: &order, Record: record}, RequestID: "admin-sandbox-callback-provider-mismatch"})
 			return
 		}
-		signedPayload, callbackMeta, verified, _ := buildSandboxPaymentCallbackEvidence(order, provider, payload)
+		signedPayload, callbackMeta, verified, autoSigned := buildSandboxPaymentCallbackEvidence(order, provider, payload)
 		callbackMeta["order_status_before"] = order.Status
 		if !verified {
 			callbackMeta["status"] = order.Status
@@ -390,12 +390,17 @@ func RegisterAdminRoutes(r *gin.Engine, store *ConfigStore, businessStore *Busin
 			return
 		}
 		callbackMeta["status"] = order.Status
+		// 明确标注是否由系统自动补签（管理员未提供签名）：沙箱测试便利但不应静默，便于审计区分「真实签名验证」与「自动补签」。
+		successMessage := "沙箱回调验签通过，订单状态已更新。"
+		if autoSigned {
+			successMessage = "沙箱回调入账成功（注意：签名为系统自动补签，未验证外部真实签名，仅限沙箱测试）。"
+		}
 		record := businessStore.RecordExternalServiceTest(ExternalServiceTestRecord{
 			Service:   "payment",
 			Action:    "simulate_callback",
 			Status:    "ready",
 			Mode:      "sandbox-only",
-			Message:   "沙箱回调验签通过，订单状态已更新。",
+			Message:   successMessage,
 			Actor:     auth.Nickname,
 			IP:        c.ClientIP(),
 			Metadata:  callbackMeta,
@@ -858,12 +863,12 @@ func validateConfigCenterPayload(config PublicSiteConfig) []ConfigValidationIssu
 	if config.OperationsSettings.Storage.MaxUploadMB < 1 {
 		issues = append(issues, ConfigValidationIssue{Level: "error", Module: "存储配置", Message: "上传限制至少 1MB"})
 	}
-	if IsProductionEnv() && config.OperationsSettings.Payment.SandboxEnabled {
-		issues = append(issues, ConfigValidationIssue{Level: "error", Module: "支付配置", Message: "生产环境不能开启支付沙箱"})
+	if IsReleaseEnv() && config.OperationsSettings.Payment.SandboxEnabled {
+		issues = append(issues, ConfigValidationIssue{Level: "error", Module: "支付配置", Message: "非本地环境（staging/preprod/production）不能开启支付沙箱"})
 	}
 	for _, origin := range config.OperationsSettings.Security.CORSAllowedOrigins {
-		if IsProductionEnv() && strings.TrimSpace(origin) == "*" {
-			issues = append(issues, ConfigValidationIssue{Level: "error", Module: "安全配置", Message: "生产环境 CORS 不能使用 *"})
+		if IsReleaseEnv() && strings.TrimSpace(origin) == "*" {
+			issues = append(issues, ConfigValidationIssue{Level: "error", Module: "安全配置", Message: "非本地环境 CORS 不能使用 *"})
 		}
 	}
 	return issues

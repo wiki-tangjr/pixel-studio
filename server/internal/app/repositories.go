@@ -4,6 +4,8 @@ type ConversationRepository interface {
 	Prepare() error
 	CreateConversation(req CreateConversationRequest) ConversationRecord
 	ListConversations() []ConversationRecord
+	// ListConversationsByUserID 仅返回归属指定用户的会话，用于防止跨租户越权读取会话列表。
+	ListConversationsByUserID(userID int64) []ConversationRecord
 	FindConversation(id int64) (ConversationRecord, bool)
 	AddMessage(conversationID int64, req AddConversationMessageRequest) ConversationMessageRecord
 	ListMessages(conversationID int64) []ConversationMessageRecord

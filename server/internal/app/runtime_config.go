@@ -71,15 +71,18 @@ func EnvList(key string, fallback []string) []string {
 }
 
 func LocalDevAuthEnabled() bool {
-	return EnvBool("AUTH_LOCAL_DEV_ENABLED", !IsProductionEnv())
+	// 默认仅在非 release（dev/local/test）放行；staging/preprod/production 默认关闭，必须显式开启。
+	return EnvBool("AUTH_LOCAL_DEV_ENABLED", !IsReleaseEnv())
 }
 
 func PaymentSandboxEnabled() bool {
-	return EnvBool("PAYMENT_SANDBOX_ENABLED", !IsProductionEnv())
+	// 默认仅在非 release（dev/local/test）放行；杜绝 staging/preprod 误用 APP_ENV 中间态默认开启沙箱绕过真实验签。
+	return EnvBool("PAYMENT_SANDBOX_ENABLED", !IsReleaseEnv())
 }
 
 func PaymentSandboxRuntimeEnabled(config PublicSiteConfig) bool {
-	return PaymentSandboxEnabled() && config.OperationsSettings.Payment.SandboxEnabled && !IsProductionEnv()
+	// 任何 release 环境一律禁用沙箱回调，强制走真实渠道验签（防白拿积分）。
+	return PaymentSandboxEnabled() && config.OperationsSettings.Payment.SandboxEnabled && !IsReleaseEnv()
 }
 
 func E2ERateLimitBypassEnabled() bool {
@@ -108,6 +111,14 @@ func ValidateRuntimeConfig() error {
 	}
 	if IsReleaseEnv() && CurrentStorageDriver() != "postgres" {
 		return errors.New("APP_STORAGE_DRIVER must be postgres in release environments")
+	}
+	// 任何 release 环境（staging/preprod/production）都不得开启支付沙箱或本地模拟登录，
+	// 否则可绕过真实支付验签白拿积分 / 绕过真实鉴权（覆盖 APP_ENV 中间态盲区）。
+	if IsReleaseEnv() && PaymentSandboxEnabled() {
+		return errors.New("PAYMENT_SANDBOX_ENABLED must be false in release environments")
+	}
+	if IsReleaseEnv() && LocalDevAuthEnabled() {
+		return errors.New("AUTH_LOCAL_DEV_ENABLED must be false in release environments")
 	}
 	if !IsProductionEnv() {
 		return nil

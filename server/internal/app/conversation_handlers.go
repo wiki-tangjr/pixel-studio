@@ -12,10 +12,13 @@ func RegisterConversationRoutes(r *gin.Engine, configStore *ConfigStore, convers
 	conversations.Use(RequireAuth())
 
 	conversations.GET("", func(c *gin.Context) {
-		c.JSON(http.StatusOK, SuccessResponse("conversation-list", conversationRepo.ListConversations()))
+		auth, _ := GetAuthContext(c)
+		// 仅返回当前用户自己的会话，绝不返回全站会话（防跨租户数据泄露）。
+		c.JSON(http.StatusOK, SuccessResponse("conversation-list", conversationRepo.ListConversationsByUserID(auth.UserID)))
 	})
 
 	conversations.POST("", func(c *gin.Context) {
+		auth, _ := GetAuthContext(c)
 		var payload CreateConversationRequest
 		if err := c.ShouldBindJSON(&payload); err != nil {
 			c.JSON(http.StatusBadRequest, APIResponse{
@@ -26,11 +29,14 @@ func RegisterConversationRoutes(r *gin.Engine, configStore *ConfigStore, convers
 			return
 		}
 
+		// 归属由登录态注入，client 无法伪造。
+		payload.UserID = auth.UserID
 		record := conversationRepo.CreateConversation(payload)
 		c.JSON(http.StatusOK, SuccessResponse("conversation-created", record))
 	})
 
 	conversations.GET("/:id", func(c *gin.Context) {
+		auth, _ := GetAuthContext(c)
 		id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, APIResponse{
@@ -42,7 +48,8 @@ func RegisterConversationRoutes(r *gin.Engine, configStore *ConfigStore, convers
 		}
 
 		record, found := conversationRepo.FindConversation(id)
-		if !found {
+		if !found || !conversationOwnedBy(record, auth.UserID) {
+			// 非本人会话一律按「不存在」处理，避免泄露他人会话是否存在（防 ID 枚举）。
 			c.JSON(http.StatusNotFound, APIResponse{
 				Code:      4041,
 				Message:   "conversation not found",
@@ -59,6 +66,7 @@ func RegisterConversationRoutes(r *gin.Engine, configStore *ConfigStore, convers
 	})
 
 	conversations.GET("/:id/messages", func(c *gin.Context) {
+		auth, _ := GetAuthContext(c)
 		id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, APIResponse{
@@ -69,8 +77,8 @@ func RegisterConversationRoutes(r *gin.Engine, configStore *ConfigStore, convers
 			return
 		}
 
-		_, found := conversationRepo.FindConversation(id)
-		if !found {
+		record, found := conversationRepo.FindConversation(id)
+		if !found || !conversationOwnedBy(record, auth.UserID) {
 			c.JSON(http.StatusNotFound, APIResponse{
 				Code:      4044,
 				Message:   "conversation not found",
@@ -83,6 +91,7 @@ func RegisterConversationRoutes(r *gin.Engine, configStore *ConfigStore, convers
 	})
 
 	conversations.POST("/:id/messages", func(c *gin.Context) {
+		auth, _ := GetAuthContext(c)
 		id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, APIResponse{
@@ -93,8 +102,8 @@ func RegisterConversationRoutes(r *gin.Engine, configStore *ConfigStore, convers
 			return
 		}
 
-		_, found := conversationRepo.FindConversation(id)
-		if !found {
+		record, found := conversationRepo.FindConversation(id)
+		if !found || !conversationOwnedBy(record, auth.UserID) {
 			c.JSON(http.StatusNotFound, APIResponse{
 				Code:      4045,
 				Message:   "conversation not found",
@@ -129,8 +138,8 @@ func RegisterConversationRoutes(r *gin.Engine, configStore *ConfigStore, convers
 			return
 		}
 
-		_, found := conversationRepo.FindConversation(id)
-		if !found {
+		record, found := conversationRepo.FindConversation(id)
+		if !found || !conversationOwnedBy(record, auth.UserID) {
 			c.JSON(http.StatusNotFound, APIResponse{
 				Code:      4042,
 				Message:   "conversation not found",
@@ -216,6 +225,7 @@ func RegisterConversationRoutes(r *gin.Engine, configStore *ConfigStore, convers
 	})
 
 	conversations.POST("/:id/refine", func(c *gin.Context) {
+		auth, _ := GetAuthContext(c)
 		id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, APIResponse{
@@ -226,8 +236,8 @@ func RegisterConversationRoutes(r *gin.Engine, configStore *ConfigStore, convers
 			return
 		}
 
-		_, found := conversationRepo.FindConversation(id)
-		if !found {
+		record, found := conversationRepo.FindConversation(id)
+		if !found || !conversationOwnedBy(record, auth.UserID) {
 			c.JSON(http.StatusNotFound, APIResponse{
 				Code:      4046,
 				Message:   "conversation not found",
@@ -259,4 +269,10 @@ func RegisterConversationRoutes(r *gin.Engine, configStore *ConfigStore, convers
 		payload := BuildTextAssistPayload(conversationRepo.ListMessages(id), backend)
 		c.JSON(http.StatusOK, SuccessResponse("conversation-refine-preview", payload))
 	})
+}
+
+// conversationOwnedBy 判断会话是否归属当前登录用户。userID<=0（未登录/游客）一律视为无权访问；
+// 历史无归属（UserID==0）的旧会话对任何用户都不可访问（安全默认）。
+func conversationOwnedBy(record ConversationRecord, userID int64) bool {
+	return userID > 0 && record.UserID == userID
 }

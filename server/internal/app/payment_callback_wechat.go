@@ -145,6 +145,11 @@ func handleWechatV3Callback(c *gin.Context, config PublicSiteConfig, repos *AppR
 		fail(http.StatusBadRequest, "回调体解析失败")
 		return
 	}
+	// 纵深防御：微信支付成功通知的 associated_data 固定为 "transaction"，拒绝其它值（防密文移植/AD 混淆）。
+	if ad := strings.TrimSpace(notif.Resource.AssociatedData); ad != "transaction" {
+		fail(http.StatusBadRequest, "associated_data 非法（期望 transaction，收到: "+ad+"）")
+		return
+	}
 	plain, err := decryptWechatV3Resource(strings.TrimSpace(provider.APIKey), notif.Resource.Ciphertext, notif.Resource.Nonce, notif.Resource.AssociatedData)
 	if err != nil {
 		fail(http.StatusBadRequest, err.Error())
@@ -191,12 +196,29 @@ func handleWechatV3Callback(c *gin.Context, config PublicSiteConfig, repos *AppR
 	meta["channel_amount"] = fmt.Sprintf("%.2f", float64(tx.Amount.Total)/100.0)
 	meta["signature_verified"] = true
 
+	// 单一赢家入账：跨进程抢占订单入账资格，防多实例双入账与回调重放（同一订单只入账一次，重放不刷审计）。
+	claimed, claimErr := repos.StateStore.ClaimRechargeCallback(orderNo)
+	if claimErr != nil {
+		fail(http.StatusServiceUnavailable, "入账抢占存储错误："+claimErr.Error())
+		return
+	}
+	if !claimed {
+		if existing, ok := repos.Business.FindRechargeOrder(orderNo); ok && existing.Status == "paid" {
+			c.JSON(http.StatusOK, gin.H{"code": "SUCCESS", "message": "成功"})
+			return
+		}
+		c.JSON(http.StatusServiceUnavailable, gin.H{"code": "FAIL", "message": "处理中，请稍后重试"})
+		return
+	}
+
 	paidOrder, found, txErr := repos.Business.MarkRechargeOrderPaidWithCallback(orderNo, "wechat_pay", meta)
 	if !found {
+		repos.StateStore.ReleaseRechargeCallback(orderNo)
 		fail(http.StatusNotFound, "订单不存在")
 		return
 	}
 	if txErr != nil {
+		repos.StateStore.ReleaseRechargeCallback(orderNo)
 		fail(http.StatusConflict, txErr.Error())
 		return
 	}

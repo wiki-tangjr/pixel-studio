@@ -7,6 +7,7 @@ import (
 
 type ConversationRecord struct {
 	ID        int64     `json:"id"`
+	UserID    int64     `json:"user_id"`
 	Title     string    `json:"title"`
 	SceneCode string    `json:"scene_code"`
 	Status    string    `json:"status"`
@@ -22,6 +23,8 @@ type ConversationMessageRecord struct {
 }
 
 type CreateConversationRequest struct {
+	// UserID 由服务端从登录态注入，client 无法伪造（json:"-"）。
+	UserID    int64  `json:"-"`
 	Title     string `json:"title"`
 	SceneCode string `json:"scene_code"`
 }
@@ -77,6 +80,7 @@ func (s *ConversationStore) CreateConversation(req CreateConversationRequest) Co
 
 	record := ConversationRecord{
 		ID:        s.nextID,
+		UserID:    req.UserID,
 		Title:     req.Title,
 		SceneCode: req.SceneCode,
 		Status:    "active",
@@ -95,6 +99,23 @@ func (s *ConversationStore) ListConversations() []ConversationRecord {
 
 	result := make([]ConversationRecord, len(s.conversations))
 	copy(result, s.conversations)
+	return result
+}
+
+// ListConversationsByUserID 仅返回归属指定用户的会话，防止越权读取他人会话列表。
+func (s *ConversationStore) ListConversationsByUserID(userID int64) []ConversationRecord {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	result := make([]ConversationRecord, 0)
+	if userID <= 0 {
+		return result
+	}
+	for _, item := range s.conversations {
+		if item.UserID == userID {
+			result = append(result, item)
+		}
+	}
 	return result
 }
 

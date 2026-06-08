@@ -23,6 +23,7 @@ func (r *PostgresConversationRepository) Prepare() error {
 	_, err := r.db.Exec(`
 		CREATE TABLE IF NOT EXISTS app_conversations (
 			id BIGSERIAL PRIMARY KEY,
+			user_id BIGINT NOT NULL DEFAULT 0,
 			title TEXT NOT NULL,
 			scene_code TEXT NOT NULL,
 			status TEXT NOT NULL DEFAULT 'active',
@@ -30,6 +31,14 @@ func (r *PostgresConversationRepository) Prepare() error {
 		)
 	`)
 	if err != nil {
+		return err
+	}
+
+	// 既有库迁移：补充 user_id 列（旧会话归属未知，置 0 → 任何用户都无法读取，安全默认）。
+	if _, err = r.db.Exec(`ALTER TABLE app_conversations ADD COLUMN IF NOT EXISTS user_id BIGINT NOT NULL DEFAULT 0`); err != nil {
+		return err
+	}
+	if _, err = r.db.Exec(`CREATE INDEX IF NOT EXISTS idx_app_conversations_user_id ON app_conversations (user_id)`); err != nil {
 		return err
 	}
 
@@ -54,13 +63,13 @@ func (r *PostgresConversationRepository) CreateConversation(req CreateConversati
 	}
 
 	row := r.db.QueryRow(`
-		INSERT INTO app_conversations (title, scene_code, status, created_at)
-		VALUES ($1, $2, 'active', NOW())
-		RETURNING id, title, scene_code, status, created_at
-	`, req.Title, req.SceneCode)
+		INSERT INTO app_conversations (user_id, title, scene_code, status, created_at)
+		VALUES ($1, $2, $3, 'active', NOW())
+		RETURNING id, user_id, title, scene_code, status, created_at
+	`, req.UserID, req.Title, req.SceneCode)
 
 	var item ConversationRecord
-	if err := row.Scan(&item.ID, &item.Title, &item.SceneCode, &item.Status, &item.CreatedAt); err != nil {
+	if err := row.Scan(&item.ID, &item.UserID, &item.Title, &item.SceneCode, &item.Status, &item.CreatedAt); err != nil {
 		panic(err)
 	}
 	return item
@@ -68,7 +77,7 @@ func (r *PostgresConversationRepository) CreateConversation(req CreateConversati
 
 func (r *PostgresConversationRepository) ListConversations() []ConversationRecord {
 	rows, err := r.db.Query(`
-		SELECT id, title, scene_code, status, created_at
+		SELECT id, user_id, title, scene_code, status, created_at
 		FROM app_conversations
 		ORDER BY id DESC
 	`)
@@ -80,7 +89,34 @@ func (r *PostgresConversationRepository) ListConversations() []ConversationRecor
 	result := make([]ConversationRecord, 0)
 	for rows.Next() {
 		var item ConversationRecord
-		if err := rows.Scan(&item.ID, &item.Title, &item.SceneCode, &item.Status, &item.CreatedAt); err != nil {
+		if err := rows.Scan(&item.ID, &item.UserID, &item.Title, &item.SceneCode, &item.Status, &item.CreatedAt); err != nil {
+			continue
+		}
+		result = append(result, item)
+	}
+
+	return result
+}
+
+func (r *PostgresConversationRepository) ListConversationsByUserID(userID int64) []ConversationRecord {
+	if userID <= 0 {
+		return []ConversationRecord{}
+	}
+	rows, err := r.db.Query(`
+		SELECT id, user_id, title, scene_code, status, created_at
+		FROM app_conversations
+		WHERE user_id = $1
+		ORDER BY id DESC
+	`, userID)
+	if err != nil {
+		return []ConversationRecord{}
+	}
+	defer rows.Close()
+
+	result := make([]ConversationRecord, 0)
+	for rows.Next() {
+		var item ConversationRecord
+		if err := rows.Scan(&item.ID, &item.UserID, &item.Title, &item.SceneCode, &item.Status, &item.CreatedAt); err != nil {
 			continue
 		}
 		result = append(result, item)
@@ -91,13 +127,13 @@ func (r *PostgresConversationRepository) ListConversations() []ConversationRecor
 
 func (r *PostgresConversationRepository) FindConversation(id int64) (ConversationRecord, bool) {
 	row := r.db.QueryRow(`
-		SELECT id, title, scene_code, status, created_at
+		SELECT id, user_id, title, scene_code, status, created_at
 		FROM app_conversations
 		WHERE id = $1
 	`, id)
 
 	var item ConversationRecord
-	if err := row.Scan(&item.ID, &item.Title, &item.SceneCode, &item.Status, &item.CreatedAt); err != nil {
+	if err := row.Scan(&item.ID, &item.UserID, &item.Title, &item.SceneCode, &item.Status, &item.CreatedAt); err != nil {
 		return ConversationRecord{}, false
 	}
 	return item, true

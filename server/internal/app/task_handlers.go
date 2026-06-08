@@ -113,13 +113,31 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 			c.JSON(http.StatusConflict, APIResponse{Code: 4090, Message: message, Data: task, RequestID: requestID})
 			return
 		}
+		// 原子抢占重试资格：failed → retrying，确保并发/重复点击重试只有一个赢家，
+		// 关闭「两个请求都读到 failed → 都重新计费」的双扣窗口（计费失败下方会回滚为 failed）。
+		claimRecord := task
+		claimRecord.Status = "retrying"
+		claimedTask, won := taskRepo.UpdateTaskIfStatus(claimRecord, "failed")
+		if !won {
+			c.JSON(http.StatusConflict, APIResponse{Code: 4090, Message: "任务正在执行中，请稍候", Data: claimedTask, RequestID: "task-retry-in-progress"})
+			return
+		}
+		task = claimedTask
+		// revertRetryClaim 在抢占后、真正进入执行前的任何失败路径上，把任务从 retrying 退回 failed，避免卡在 retrying。
+		revertRetryClaim := func() {
+			reverted := task
+			reverted.Status = "failed"
+			taskRepo.UpdateTask(reverted)
+		}
 		config, cfgErr := configStore.LoadPublicSiteConfig()
 		if cfgErr != nil {
+			revertRetryClaim()
 			c.JSON(http.StatusInternalServerError, APIResponse{Code: 5062, Message: cfgErr.Error(), RequestID: "task-retry-config-load-failed"})
 			return
 		}
 		backend, realModel, berr := resolveTaskBackend(config, task.TaskType)
 		if berr != nil {
+			revertRetryClaim()
 			c.JSON(http.StatusInternalServerError, APIResponse{Code: 5063, Message: berr.Error(), RequestID: "task-retry-backend-not-found"})
 			return
 		}
@@ -136,6 +154,8 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 		if billingStatus, _ := task.Metadata["billing_status"].(string); billingStatus != "charged" {
 			rebilled, ok, billingErr := businessStore.PrepareTaskForBilling(userID, task, config.OperationsSettings.Billing, auth.Nickname, c.ClientIP())
 			if !ok {
+				// 计费失败：退回 failed，让用户充值后可再次重试（已抢占为 retrying，必须显式回滚）。
+				rebilled.Status = "failed"
 				rebilled = taskRepo.UpdateTask(rebilled)
 				c.JSON(http.StatusPaymentRequired, APIResponse{Code: 4083, Message: billingErr.Error(), Data: rebilled, RequestID: "task-retry-credit-insufficient"})
 				return
@@ -273,7 +293,17 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 		}
 
 		preview := BuildImageGeneratePayload(payload, backend)
-		c.JSON(http.StatusOK, SuccessResponse("task-preview-generation-service", preview))
+		// 脱敏：preview 仅用于前端展示参数与「将使用的模型名」，不暴露上游 endpoint / model_code / 超时重试等
+		// 内部路由细节，避免任何登录用户探测后端供应商/直连上游绕过计费。
+		c.JSON(http.StatusOK, SuccessResponse("task-preview-generation-service", gin.H{
+			"backend_name":   preview.BackendName,
+			"task_type":      preview.TaskType,
+			"scene_code":     preview.SceneCode,
+			"prompt":         preview.Prompt,
+			"generate_count": preview.GenerateCount,
+			"resolution":     preview.Resolution,
+			"reference_urls": preview.ReferenceURLs,
+		}))
 	}
 
 	tasks.POST("/preview-generation-service", previewGenerationService)

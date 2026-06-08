@@ -3,9 +3,11 @@ package app
 import (
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 )
@@ -60,6 +62,11 @@ type RuntimeStateStore struct {
 	mu          sync.RWMutex
 	db          *sql.DB
 	documentKey string
+
+	// 充值回调去重：Postgres 模式用 app_recharge_callback_claims 唯一约束跨进程兜底；
+	// 本地 JSON 模式用进程内 set（单进程足够）。两者都保证同一订单的并发/重放回调只入账一次。
+	callbackClaimMu sync.Mutex
+	callbackClaims  map[string]struct{}
 }
 
 func NewRuntimeStateStore() *RuntimeStateStore {
@@ -82,7 +89,69 @@ func (s *RuntimeStateStore) Prepare() error {
 			updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 		)
 	`)
+	if err != nil {
+		return err
+	}
+
+	// 充值回调去重表：order_no 作主键唯一约束，跨进程保证单一赢家入账（防多实例 last-write-wins 双入账 + 回调重放）。
+	_, err = s.db.Exec(`
+		CREATE TABLE IF NOT EXISTS app_recharge_callback_claims (
+			order_no TEXT PRIMARY KEY,
+			claimed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+		)
+	`)
 	return err
+}
+
+// ClaimRechargeCallback 尝试为某充值订单抢占「入账资格」：
+//   - 返回 (true, nil)  ：本次赢得资格，调用方应继续入账；若入账失败需调用 ReleaseRechargeCallback 释放以便重试。
+//   - 返回 (false, nil) ：该订单已被并发/先前的回调抢占（重复回调/重放），调用方应做幂等处理（不再入账）。
+//   - 返回 (_, err)     ：存储错误，调用方应 fail-closed 拒绝（让渠道稍后重推），避免漏账。
+//
+// Postgres 模式用 INSERT ... ON CONFLICT DO NOTHING 的唯一约束实现跨进程原子抢占；
+// 本地 JSON 模式用进程内 set（单进程部署足够）。
+func (s *RuntimeStateStore) ClaimRechargeCallback(orderNo string) (bool, error) {
+	orderNo = strings.TrimSpace(orderNo)
+	if orderNo == "" {
+		return false, errors.New("order_no 不能为空")
+	}
+	if s.db != nil {
+		res, err := s.db.Exec(`INSERT INTO app_recharge_callback_claims (order_no) VALUES ($1) ON CONFLICT (order_no) DO NOTHING`, orderNo)
+		if err != nil {
+			return false, err
+		}
+		affected, err := res.RowsAffected()
+		if err != nil {
+			return false, err
+		}
+		return affected == 1, nil
+	}
+
+	s.callbackClaimMu.Lock()
+	defer s.callbackClaimMu.Unlock()
+	if s.callbackClaims == nil {
+		s.callbackClaims = make(map[string]struct{})
+	}
+	if _, exists := s.callbackClaims[orderNo]; exists {
+		return false, nil
+	}
+	s.callbackClaims[orderNo] = struct{}{}
+	return true, nil
+}
+
+// ReleaseRechargeCallback 释放此前抢占的入账资格（仅当抢占后入账失败时调用，以便渠道重推可再次抢占）。
+func (s *RuntimeStateStore) ReleaseRechargeCallback(orderNo string) {
+	orderNo = strings.TrimSpace(orderNo)
+	if orderNo == "" {
+		return
+	}
+	if s.db != nil {
+		_, _ = s.db.Exec(`DELETE FROM app_recharge_callback_claims WHERE order_no = $1`, orderNo)
+		return
+	}
+	s.callbackClaimMu.Lock()
+	defer s.callbackClaimMu.Unlock()
+	delete(s.callbackClaims, orderNo)
 }
 
 func (s *RuntimeStateStore) DriverName() string {
