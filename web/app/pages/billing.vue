@@ -28,7 +28,7 @@
         </div>
         <div class="bl-balance__meta">
           <div><strong>{{ orders.length }}</strong><span>累计订单</span></div>
-          <div><strong>{{ transactions.length }}</strong><span>积分流水</span></div>
+          <div><strong>{{ transactions.length }}</strong><span>点数明细</span></div>
         </div>
         <NuxtLink to="/orders" class="bl-balance__link">
           <Wallet :size="16" aria-hidden="true" />查看订单
@@ -69,9 +69,19 @@
             </div>
             <div class="bl-plan__credits">{{ plan.credits.toLocaleString() }} {{ planUnit }}/月</div>
             <ul>
-              <li v-for="f in plan.features" :key="f"><Check :size="15" class="bl-ok" aria-hidden="true" />{{ f }}</li>
-              <li v-for="f in plan.notIncluded" :key="f" class="muted"><span class="bl-dash">—</span>{{ f }}</li>
+              <li v-for="f in (expandedTier === plan.id ? plan.features : plan.features.slice(0, 3))" :key="f"><Check :size="15" class="bl-ok" aria-hidden="true" />{{ f }}</li>
+              <template v-if="expandedTier === plan.id">
+                <li v-for="f in plan.notIncluded" :key="f" class="muted"><span class="bl-dash">—</span>{{ f }}</li>
+              </template>
             </ul>
+            <button
+              v-if="plan.features.length > 3 || plan.notIncluded.length"
+              type="button"
+              class="bl-plan__more"
+              @click.stop="toggleTierFeatures(plan.id)"
+            >
+              {{ expandedTier === plan.id ? '收起权益' : '查看完整权益' }}
+            </button>
           </div>
         </div>
 
@@ -102,22 +112,6 @@
           </div>
         </div>
 
-        <div class="bl-compare">
-          <h3>套餐权益对比</h3>
-          <div class="bl-compare__table">
-            <table>
-              <thead>
-                <tr><th>权益</th><th v-for="p in subscriptionTiers" :key="p.id">{{ p.name }}</th></tr>
-              </thead>
-              <tbody>
-                <tr v-for="row in comparisonRows" :key="row[0]">
-                  <td class="bl-muted">{{ row[0] }}</td>
-                  <td v-for="(val, i) in row.slice(1)" :key="i" :class="cellClass(val)">{{ val }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
       </template>
 
       <!-- 购买积分 -->
@@ -137,7 +131,7 @@
             <div class="bl-pack__price">¥{{ plan.amount }}</div>
             <div class="bl-pack__per">{{ plan.label }}</div>
           </button>
-          <p v-if="!plans.length" class="bl-muted">暂无积分套餐。</p>
+          <p v-if="!plans.length" class="bl-muted">暂无点数套餐。</p>
         </div>
 
         <div class="bl-pay">
@@ -172,7 +166,7 @@
               {{ submitting ? '创建中…' : '立即购买' }}
             </button>
           </div>
-          <p class="bl-note">积分充值后立即到账，永不过期。创建订单后可在「订单」页完成沙箱支付。</p>
+          <p class="bl-note">点数充值后立即到账，永不过期。创建订单后可在「订单」页完成沙箱支付。</p>
         </div>
       </template>
     </div>
@@ -211,39 +205,29 @@ const isRecommended = (plan: any) => Boolean(plan.popular) || plan.amount === re
 
 const billingTab = ref<'plan' | 'credits'>('credits')
 const billingTabs = [
-  { key: 'plan' as const, label: '订阅套餐' },
-  { key: 'credits' as const, label: '购买积分' }
+  { key: 'credits' as const, label: '购买点数' },
+  { key: 'plan' as const, label: '订阅套餐' }
 ]
 const selectedTier = ref('pro')
+
+// 套餐卡「查看完整权益」局部展开状态（纯前端折叠）
+const expandedTier = ref<string | null>(null)
+function toggleTierFeatures(id: string) {
+  expandedTier.value = expandedTier.value === id ? null : id
+}
 
 const form = reactive({ provider_id: 'yipay', amount: 10 })
 
 const enabledProviders = computed(() => (operations.value.payment?.providers || []).filter((p: any) => p.enabled))
 const payMethods = computed(() => enabledProviders.value.length ? enabledProviders.value : [{ id: 'yipay', name: '在线支付' }])
-const planUnit = computed(() => operations.value.billing?.credit_unit_name || '积分')
+const planUnit = computed(() => operations.value.billing?.credit_unit_name || '点数')
 
 const subscriptionTiers = [
-  { id: 'starter', name: '入门版', price: 99, originalPrice: null as number | null, credits: 500, recommended: false, features: ['500 积分/月', '基础模型', '标清生成（1024px）', '个人使用授权', '邮件支持', '3 个项目空间'], notIncluded: ['高清模型', '商业授权', 'API 接入', '优先支持'] },
-  { id: 'pro', name: '专业版', price: 299, originalPrice: 399, credits: 2000, recommended: true, features: ['2,000 积分/月', '全部模型', '高清生成（2048px）', '商业授权', '优先客服支持', '无限项目空间', 'API 接入', '批量生成'], notIncluded: ['专属客服', '私有部署'] },
-  { id: 'enterprise', name: '企业版', price: 999, originalPrice: null as number | null, credits: 10000, recommended: false, features: ['10,000 积分/月', '专属定制模型', '超高清生成（4K）', '完整商业授权', '专属客服经理', 'API 接入（无限）', '私有部署选项', 'SLA 99.9% 保障'], notIncluded: [] }
+  { id: 'starter', name: '入门版', price: 99, originalPrice: null as number | null, credits: 500, recommended: false, features: ['500 点数/月', '基础模型', '标清生成（1024px）', '个人使用授权', '邮件支持', '3 个项目空间'], notIncluded: ['高清模型', '商业授权', 'API 接入', '优先支持'] },
+  { id: 'pro', name: '专业版', price: 299, originalPrice: 399, credits: 2000, recommended: true, features: ['2,000 点数/月', '全部模型', '高清生成（2048px）', '商业授权', '优先客服支持', '无限项目空间', 'API 接入', '批量生成'], notIncluded: ['专属客服', '私有部署'] },
+  { id: 'enterprise', name: '企业版', price: 999, originalPrice: null as number | null, credits: 10000, recommended: false, features: ['10,000 点数/月', '专属定制模型', '超高清生成（4K）', '完整商业授权', '专属客服经理', 'API 接入（无限）', '私有部署选项', 'SLA 99.9% 保障'], notIncluded: [] }
 ]
 const currentTier = computed(() => subscriptionTiers.find((t) => t.id === selectedTier.value) || subscriptionTiers[1])
-
-const comparisonRows: string[][] = [
-  ['月积分', '500', '2,000', '10,000'],
-  ['支持模型', '基础', '全部', '专属'],
-  ['最大分辨率', '1024px', '2048px', '4096px'],
-  ['商业授权', '×', '✓', '✓'],
-  ['API 接入', '×', '✓', '✓'],
-  ['私有部署', '×', '×', '✓'],
-  ['客服支持', '邮件', '优先', '专属']
-]
-
-function cellClass(val: string) {
-  if (val === '×') return 'bl-x'
-  if (val === '✓') return 'bl-ok-cell'
-  return ''
-}
 
 function formatPoints(value: number | string) {
   const n = Number(value) || 0
@@ -326,7 +310,7 @@ function selectPlan(plan: any) {
   background: var(--ds-accent-soft);
 }
 .bl-balance__label { color: var(--ds-muted); font-size: 13px; margin-bottom: 4px; }
-.bl-balance__value { color: var(--ds-accent-strong); font-size: 34px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.bl-balance__value { color: var(--ds-accent-strong); font-size: 48px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 .bl-pack__credits, .bl-pack__price, .bl-pay__total { font-variant-numeric: tabular-nums; }
 .bl-balance__value span { font-size: 16px; font-weight: 500; color: var(--ds-muted); }
 .bl-balance > div:first-child p { margin: 8px 0 0; color: var(--ds-muted); font-size: 12px; }
@@ -353,11 +337,13 @@ function selectPlan(plan: any) {
 .bl-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 24px; }
 .bl-plan {
   position: relative; padding: 22px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card);
-  background: var(--ds-surface); cursor: pointer; transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  background: var(--ds-surface); cursor: pointer; transform: scale(0.96); z-index: 1;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
-.bl-plan:hover { transform: translateY(-2px); border-color: var(--ds-border-strong); }
+.bl-plan:hover { transform: scale(0.96) translateY(-2px); border-color: var(--ds-border-strong); }
 .bl-plan.active { border-color: color-mix(in srgb, var(--ds-accent) 55%, var(--ds-border)); }
-.bl-plan.recommended { border-color: color-mix(in srgb, var(--ds-accent) 55%, var(--ds-border)); box-shadow: 0 16px 40px color-mix(in srgb, var(--ds-accent) 16%, transparent); }
+.bl-plan.recommended { transform: scale(1.06); z-index: 2; border-color: color-mix(in srgb, var(--ds-accent) 55%, var(--ds-border)); box-shadow: 0 16px 40px color-mix(in srgb, var(--ds-accent) 16%, transparent); }
+.bl-plan.recommended:hover { transform: scale(1.06) translateY(-2px); }
 .bl-plan__badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--ds-accent); color: #fff; font-size: 12px; font-weight: 600; padding: 3px 14px; border-radius: 999px; white-space: nowrap; }
 .bl-plan__top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
 .bl-plan__name { color: var(--ds-muted); font-size: 13px; font-weight: 600; margin-bottom: 4px; }
@@ -374,6 +360,11 @@ function selectPlan(plan: any) {
 .bl-plan li.muted { color: var(--ds-subtle); }
 .bl-ok { color: #16A34A; flex: 0 0 auto; margin-top: 1px; }
 .bl-dash { width: 15px; text-align: center; color: var(--ds-subtle); flex: 0 0 auto; }
+.bl-plan__more {
+  margin-top: 12px; padding: 0; border: 0; background: transparent; color: var(--ds-accent);
+  font-size: 12px; font-weight: 720; cursor: pointer; transition: color 160ms ease;
+}
+.bl-plan__more:hover { color: var(--ds-accent-strong); text-decoration: underline; }
 
 /* Credit packs */
 .bl-packs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-bottom: 24px; }
@@ -414,34 +405,22 @@ function selectPlan(plan: any) {
 .bl-pay__foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 16px; border-top: 1px solid var(--ds-border); }
 .bl-pay__total { color: var(--ds-heading); font-size: 20px; font-weight: 800; margin-top: 2px; }
 .bl-primary {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 22px;
-  border: 0; border-radius: var(--ds-radius-control); background: var(--ds-accent); color: #fff;
-  font-size: 14px; font-weight: 800; cursor: pointer; transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; min-width: 180px; padding: 0 28px;
+  border: 0; border-radius: var(--ds-radius-control); background: var(--ds-accent-strong); color: #fff;
+  font-size: 15px; font-weight: 800; cursor: pointer; transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
 }
-.bl-primary:hover:not(:disabled) { background: var(--ds-accent-strong); transform: translateY(-1px); box-shadow: 0 12px 26px color-mix(in srgb, var(--ds-accent) 36%, transparent); }
+.bl-primary:hover:not(:disabled) { background: var(--ds-accent); transform: translateY(-1px); box-shadow: 0 12px 26px color-mix(in srgb, var(--ds-accent) 36%, transparent); }
 .bl-primary:disabled { opacity: .55; cursor: not-allowed; }
 .bl-note { margin: 14px 0 0; color: var(--ds-subtle); font-size: 12px; }
 .bl-muted { color: var(--ds-muted); font-size: 13px; }
-
-/* Comparison */
-.bl-compare { margin-top: 28px; }
-.bl-compare h3 { margin: 0 0 16px; color: var(--ds-heading); font-size: 15px; font-weight: 760; }
-.bl-compare__table { overflow: hidden; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); }
-.bl-compare table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.bl-compare thead tr { background: var(--ds-bg-soft); border-bottom: 1px solid var(--ds-border); }
-.bl-compare th { padding: 12px 16px; text-align: center; color: var(--ds-heading); font-weight: 700; }
-.bl-compare th:first-child { text-align: left; color: var(--ds-muted); }
-.bl-compare td { padding: 11px 16px; text-align: center; color: var(--ds-text); border-bottom: 1px solid var(--ds-border); }
-.bl-compare tbody tr:last-child td { border-bottom: 0; }
-.bl-compare td:first-child { text-align: left; color: var(--ds-muted); }
-.bl-x { color: var(--ds-subtle); }
-.bl-ok-cell { color: #16A34A; }
 
 .spin { animation: bl-spin 820ms linear infinite; }
 @keyframes bl-spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 1040px) {
   .bl-plans { grid-template-columns: 1fr; }
+  .bl-plan, .bl-plan:hover, .bl-plan.recommended, .bl-plan.recommended:hover { transform: none; }
+  .bl-plan:hover, .bl-plan.recommended:hover { transform: translateY(-2px); }
   .bl-packs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bl-balance { gap: 16px; }
   .bl-balance__meta { margin-left: 0; }

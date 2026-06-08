@@ -66,17 +66,17 @@
             <div class="proto-market-menu" role="menu" aria-label="市场子菜单">
               <div class="proto-market-menu__eyebrow">市场</div>
               <div class="proto-market-grid">
-                <NuxtLink class="proto-market-card" to="/market/agents" role="menuitem">
+                <NuxtLink class="proto-market-card" to="/market?kind=agents" role="menuitem">
                   <span class="proto-market-card__icon"><Bot :size="20" aria-hidden="true" /></span>
-                  <strong class="proto-market-card__title">智能体</strong>
+                  <strong class="proto-market-card__title">行业助手</strong>
                   <small class="proto-market-card__desc">行业助手，开箱即用</small>
                 </NuxtLink>
-                <NuxtLink class="proto-market-card" to="/market/tools" role="menuitem">
+                <NuxtLink class="proto-market-card" to="/market?kind=tools" role="menuitem">
                   <span class="proto-market-card__icon"><Grid2X2 :size="20" aria-hidden="true" /></span>
                   <strong class="proto-market-card__title">工具</strong>
                   <small class="proto-market-card__desc">连接器，扩展能力</small>
                 </NuxtLink>
-                <NuxtLink class="proto-market-card" to="/market/skills" role="menuitem">
+                <NuxtLink class="proto-market-card" to="/market?kind=skills" role="menuitem">
                   <span class="proto-market-card__icon"><Sparkles :size="20" aria-hidden="true" /></span>
                   <strong class="proto-market-card__title">技能</strong>
                   <small class="proto-market-card__desc">提示词，工作流</small>
@@ -183,9 +183,27 @@
             </span>
           </h1>
 
-          <p class="lp-fade-3 text-muted-foreground mb-10 leading-relaxed max-w-sm" style="font-size: clamp(15px, 1.2vw, 18px)">
-            为电商、服饰、家装、广告等行业打造。输入提示词，秒级生成商业可用的图像、视频与网站代码。
+          <p class="lp-fade-3 text-muted-foreground mb-8 leading-relaxed max-w-md" style="font-size: clamp(15px, 1.2vw, 18px)">
+            上传粗糙商品图 → 10 秒输出白底精修主图；输入「中国风茶具，白底」→ 直接生成 4 张可商用成品。电商、服饰、家装、广告全行业开箱即用。
           </p>
+
+          <!-- 快速体验：3 个预设入口，让新手 5 秒知道能做什么 -->
+          <div class="lp-fade-3 mb-9">
+            <div class="lp-quick-eyebrow">快速体验</div>
+            <div class="lp-quick-row flex flex-wrap gap-2.5">
+              <button
+                v-for="q in QUICK_PRESETS"
+                :key="q.preset"
+                type="button"
+                class="lp-quick-chip group"
+                @click="navigateTo(`/workspace?tool=image-generate&preset=${q.preset}`)"
+              >
+                <component :is="q.icon" class="lp-quick-chip__ic" aria-hidden="true" />
+                {{ q.label }}
+                <ArrowRight class="lp-quick-chip__arrow" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
 
           <div class="lp-fade-4 flex items-center gap-4 mb-12">
             <NuxtLink to="/register" class="lp-glow-md group flex items-center gap-2 bg-gold-600 hover:bg-gold-500 text-white px-7 py-3.5 rounded-xl text-sm font-semibold transition-colors">
@@ -534,6 +552,13 @@ const { theme, toggleTheme } = useThemeMode()
 const showcase = (name: string) => `/generated-showcases/thumb/${name}-hero.jpg`
 
 const HERO_TAGS = ['无需设计基础', '3 秒极速生成', '专业品质保障']
+
+// 快速体验：3 个预设入口，点击带不同 preset query 进入图形工作台
+const QUICK_PRESETS = [
+  { label: '生成电商商品图', preset: 'ecommerce', icon: ImagePlus },
+  { label: '修复老照片', preset: 'photo-repair', icon: Eraser },
+  { label: '生成短视频封面', preset: 'video-cover', icon: Clapperboard }
+]
 
 const HERO_CARDS = [
   { img: showcase('china-fashion-beauty'), tag: '服饰美妆' },
@@ -1020,6 +1045,64 @@ onBeforeUnmount(() => {
 @keyframes lp-rise {
   from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── 快速体验预设入口 ───────────────────────────────────────────────── */
+.lp-quick-eyebrow {
+  color: var(--ds-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.lp-quick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--ds-border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ds-surface) 88%, var(--ds-bg) 12%);
+  color: var(--ds-text);
+  font-size: 13.5px;
+  font-weight: 640;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+.lp-quick-chip:hover,
+.lp-quick-chip:focus-visible {
+  border-color: color-mix(in srgb, var(--ds-accent) 46%, var(--ds-border));
+  background: color-mix(in srgb, var(--ds-accent) 9%, var(--ds-surface));
+  color: var(--ds-heading);
+  outline: none;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--ds-accent) 60%, transparent);
+}
+.lp-quick-chip:active { transform: translateY(0); }
+.lp-quick-chip__ic {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  color: var(--ds-accent);
+}
+.lp-quick-chip__arrow {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+.lp-quick-chip:hover .lp-quick-chip__arrow,
+.lp-quick-chip:focus-visible .lp-quick-chip__arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-quick-chip,
+  .lp-quick-chip__arrow { transition: none; }
 }
 
 /* ── Hero 暖浅基调背景（与导航统一）──────────────────────────────────── */

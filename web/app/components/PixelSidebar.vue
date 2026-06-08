@@ -128,6 +128,9 @@ function isActive(to: string) {
 
 const collapsedGroups = reactive<Record<string, boolean>>({})
 
+// 默认展开的分组（前台：创作中心/我的资产；后台：日常运营），其余分组默认收起
+const defaultOpenGroups = new Set(['创作中心', '我的资产', '日常运营'])
+
 const groupedItems = computed(() => {
   const groups: Array<{ name: string; items: Array<{ label: string; to: string; icon?: string; group?: string }> }> = []
   for (const item of props.items) {
@@ -136,6 +139,10 @@ const groupedItems = computed(() => {
     if (!group) {
       group = { name, items: [] }
       groups.push(group)
+      // 仅在首次遇到该分组时设定默认折叠态：白名单内默认展开，其余默认收起
+      if (name && !(name in collapsedGroups)) {
+        collapsedGroups[name] = !defaultOpenGroups.has(name)
+      }
     }
     group.items.push(item)
   }
@@ -160,12 +167,6 @@ const navIcons: Record<string, Component> = {
   '/workspace?tool=downloads': Download,
   '/workspace?tool=ledger': WalletCards,
   '/market': Store,
-  '/market/agents': Bot,
-  '/market/tools': PlugZap,
-  '/market/skills': Sparkles,
-  '/market/models': Cpu,
-  '/market/prompts': FileText,
-  '/market/templates': LayoutTemplate,
   '/rewards': BadgePercent,
   '/client': Download,
   '/docs': FileText,

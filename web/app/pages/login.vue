@@ -59,7 +59,7 @@
         <h1 class="text-2xl font-bold text-foreground mb-1.5">欢迎回来</h1>
         <p class="text-muted-foreground mb-8 text-sm">登录你的像素工坊账号继续创作</p>
 
-        <form class="space-y-4" @submit.prevent="submitAuth">
+        <form class="space-y-3" @submit.prevent="submitAuth">
           <div v-if="loginMethod === 'email'">
             <label for="login-email" class="block text-sm font-medium text-foreground mb-1.5">邮箱地址</label>
             <input
@@ -90,10 +90,7 @@
           </div>
 
           <div v-if="loginMethod !== 'wechat'">
-            <div class="flex items-center justify-between mb-1.5">
-              <label for="login-password" class="text-sm font-medium text-foreground">{{ loginMethod === 'email' ? '密码' : '验证码 / 密码' }}</label>
-              <button type="button" class="text-xs text-gold-600 dark:text-gold-400 hover:underline" @click="forgotPassword">忘记密码？</button>
-            </div>
+            <label for="login-password" class="block text-sm font-medium text-foreground mb-1.5">{{ loginMethod === 'email' ? '密码' : '验证码 / 密码' }}</label>
             <div class="relative">
               <input
                 id="login-password"
@@ -134,11 +131,15 @@
           <button
             type="submit"
             :disabled="submitting"
-            class="login-cta w-full bg-gold-600 hover:bg-gold-500 disabled:opacity-60 disabled:cursor-not-allowed text-white py-2.5 rounded-xl font-semibold transition-colors flex items-center justify-center gap-2"
+            class="login-cta w-full bg-gold-600 hover:bg-gold-500 disabled:opacity-60 disabled:cursor-not-allowed text-white py-3.5 rounded-xl font-semibold transition-colors flex items-center justify-center gap-2"
           >
             <Loader2 v-if="submitting" class="w-4 h-4 animate-spin" />
             {{ submitting ? '登录中...' : '登录' }}
           </button>
+
+          <div v-if="loginMethod !== 'wechat'" class="text-center">
+            <button type="button" class="text-xs text-gold-600 dark:text-gold-400 hover:underline" @click="forgotPassword">忘记密码？</button>
+          </div>
         </form>
 
         <div v-if="otherMethods.length" class="relative my-6">
@@ -291,7 +292,7 @@ async function forgotPassword() {
 .login-logo { transition: transform 0.2s ease; }
 .login-logo:hover { transform: scale(1.1) rotate(8deg); }
 
-.login-cta { transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease; }
+.login-cta { min-height: 52px; transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease; }
 .login-cta:hover:not(:disabled) { transform: scale(1.02); box-shadow: 0 6px 24px rgba(176, 122, 30, 0.35); }
 .login-cta:active:not(:disabled) { transform: scale(0.98); }
 .login-alt { transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease; }

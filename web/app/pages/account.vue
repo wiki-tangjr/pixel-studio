@@ -104,27 +104,28 @@
           </div>
           <button type="button" class="acc-sec__btn" :class="{ danger: item.danger }" @click="item.handler">{{ item.action }}</button>
         </div>
-      </section>
-
-      <!-- API Key -->
-      <section v-else-if="tab === 'apikeys'" class="acc-pane">
-        <div class="acc-warn">
-          <AlertTriangle :size="18" aria-hidden="true" />
-          <span>API Key 具有账号操作权限，请妥善保管，不要泄露给他人或提交到公开代码仓库。</span>
-        </div>
-        <div class="acc-apikey">
-          <div class="acc-apikey__icon"><Key :size="20" aria-hidden="true" /></div>
-          <div class="acc-apikey__body">
-            <strong>外部密钥与 API 接入</strong>
-            <p>平台的 API 接入与第三方中转站密钥在「外部密钥」中统一管理，可创建、查看和停用。</p>
+        <div class="acc-sec">
+          <div class="acc-sec__text">
+            <Key :size="18" class="acc-sec__warn acc-sec__key" aria-hidden="true" />
+            <div>
+              <div class="acc-sec__title">API 密钥管理</div>
+              <div class="acc-sec__desc">管理平台 API 接入与第三方中转站密钥，可创建、查看和停用</div>
+            </div>
           </div>
-          <NuxtLink to="/external-keys" class="acc-primary">前往管理</NuxtLink>
+          <NuxtLink to="/external-keys" class="acc-sec__btn acc-sec__link">前往管理</NuxtLink>
         </div>
       </section>
 
       <!-- 通知设置 -->
       <section v-else class="acc-pane acc-stack">
-        <div v-for="group in notifyGroups" :key="group.group" class="acc-ngroup">
+        <div class="acc-nhead">
+          <span>{{ showAllNotify ? '全部通知设置' : '核心通知' }}</span>
+          <button type="button" class="acc-nmore" :aria-expanded="showAllNotify" @click="showAllNotify = !showAllNotify">
+            {{ showAllNotify ? '收起细项' : '全部通知设置' }}
+            <ChevronDown :size="15" class="acc-nmore__chev" :class="{ open: showAllNotify }" aria-hidden="true" />
+          </button>
+        </div>
+        <div v-for="group in visibleNotifyGroups" :key="group.group" class="acc-ngroup">
           <div class="acc-ngroup__head">{{ group.group }}</div>
           <div class="acc-ngroup__list">
             <div v-for="item in group.items" :key="item.label" class="acc-nrow">
@@ -145,7 +146,7 @@
 </template>
 
 <script setup lang="ts">
-import { User, Lock, Key, Bell, AlertTriangle, Check } from 'lucide-vue-next'
+import { User, Lock, Key, Bell, AlertTriangle, Check, ChevronDown } from 'lucide-vue-next'
 import { userNavItems, userShellNote } from '../utils/pixelNav'
 
 definePageMeta({ middleware: ['auth'] })
@@ -158,7 +159,7 @@ const fallbackAvatar = '/generated-showcases/thumb/china-brand-ip-character-hero
 
 const profile = ref<any>({})
 const wallet = ref<any>({ balance: 0, frozen_balance: 0, currency: 'CNY' })
-const tab = ref<'profile' | 'security' | 'apikeys' | 'notifications'>('profile')
+const tab = ref<'profile' | 'security' | 'notifications'>('profile')
 const statusText = ref('修改资料后点击保存，新的头像、昵称、语言和主题会同步到当前账号。')
 const saving = ref(false)
 const justSaved = ref(false)
@@ -166,7 +167,6 @@ const justSaved = ref(false)
 const tabs = [
   { key: 'profile' as const, label: '基本信息', icon: User },
   { key: 'security' as const, label: '账号安全', icon: Lock },
-  { key: 'apikeys' as const, label: 'API Key', icon: Key },
   { key: 'notifications' as const, label: '通知设置', icon: Bell }
 ]
 
@@ -179,21 +179,29 @@ const securityItems = [
   { title: '账号注销', desc: '永久删除你的账号和所有数据，此操作不可逆', action: '注销账号', danger: true, handler: () => notifyWarning('账号注销', '请联系客服或在账号安全页提交注销申请。') }
 ]
 
+const showAllNotify = ref(false)
+
 const notifyGroups = reactive([
   { group: '创作通知', items: [
-    { label: '生图任务完成', desc: 'AI 生图任务完成时通知', enabled: true },
-    { label: '生图任务失败', desc: 'AI 生图任务失败时通知', enabled: true }
+    { label: '生图任务完成', desc: 'AI 生图任务完成时通知', enabled: true, core: true },
+    { label: '生图任务失败', desc: 'AI 生图任务失败时通知', enabled: true, core: true }
   ] },
   { group: '账户通知', items: [
-    { label: '积分余额不足', desc: '余额低于 100 积分时提醒', enabled: true },
-    { label: '套餐即将到期', desc: '套餐到期前 7 天提醒', enabled: true },
-    { label: '登录提醒', desc: '新设备登录时通知', enabled: false }
+    { label: '点数余额不足', desc: '余额低于 100 点数时提醒', enabled: true, core: true },
+    { label: '套餐即将到期', desc: '套餐到期前 7 天提醒', enabled: true, core: false },
+    { label: '登录提醒', desc: '新设备登录时通知', enabled: false, core: false }
   ] },
   { group: '营销通知', items: [
-    { label: '产品更新通知', desc: '新功能和模型上线提醒', enabled: false },
-    { label: '优惠活动通知', desc: '折扣和促销活动提醒', enabled: false }
+    { label: '产品更新通知', desc: '新功能和模型上线提醒', enabled: false, core: false },
+    { label: '优惠活动通知', desc: '折扣和促销活动提醒', enabled: false, core: false }
   ] }
 ])
+
+const visibleNotifyGroups = computed(() =>
+  notifyGroups
+    .map(group => ({ ...group, items: group.items.filter(item => showAllNotify.value || item.core) }))
+    .filter(group => group.items.length > 0)
+)
 
 function formatPoints(value: number | string) {
   return (Number(value) || 0).toLocaleString('zh-CN', { maximumFractionDigits: 1 })
@@ -317,16 +325,16 @@ async function saveProfile() {
 .acc-sec__btn { min-height: 36px; padding: 0 16px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); background: var(--ds-surface); color: var(--ds-text); font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background 160ms ease; }
 .acc-sec__btn:hover { background: var(--ds-surface-2); }
 .acc-sec__btn.danger { border-color: color-mix(in srgb, #DC2626 30%, var(--ds-border)); color: #DC2626; }
-
-/* API key */
-.acc-warn { display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--ds-warning) 30%, var(--ds-border)); border-radius: var(--ds-radius-card); background: var(--ds-warning-soft); color: var(--ds-warning); font-size: 13px; line-height: 1.5; }
-.acc-apikey { display: flex; align-items: center; gap: 16px; padding: 20px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); }
-.acc-apikey__icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--ds-accent-soft); color: var(--ds-accent); flex: 0 0 auto; }
-.acc-apikey__body { flex: 1; min-width: 0; }
-.acc-apikey__body strong { display: block; color: var(--ds-heading); font-size: 14px; font-weight: 700; }
-.acc-apikey__body p { margin: 4px 0 0; color: var(--ds-muted); font-size: 13px; line-height: 1.5; }
+.acc-sec__key { color: var(--ds-accent); }
+.acc-sec__link { display: inline-flex; align-items: center; text-decoration: none; border-color: color-mix(in srgb, var(--ds-accent) 30%, var(--ds-border)); color: var(--ds-accent-strong); }
 
 /* Notifications */
+.acc-nhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.acc-nhead > span { color: var(--ds-heading); font-size: 14px; font-weight: 760; }
+.acc-nmore { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; padding: 4px 2px; color: var(--ds-accent); font-size: 13px; font-weight: 720; cursor: pointer; transition: color 160ms ease; }
+.acc-nmore:hover { color: var(--ds-accent-strong); }
+.acc-nmore__chev { transition: transform 160ms ease; }
+.acc-nmore__chev.open { transform: rotate(180deg); }
 .acc-ngroup { overflow: hidden; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); }
 .acc-ngroup__head { padding: 11px 16px; border-bottom: 1px solid var(--ds-border); background: var(--ds-bg-soft); color: var(--ds-muted); font-size: 12px; font-weight: 760; letter-spacing: .04em; }
 .acc-nrow { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; border-bottom: 1px solid var(--ds-border); }

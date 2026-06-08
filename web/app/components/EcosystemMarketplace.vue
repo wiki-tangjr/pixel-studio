@@ -175,9 +175,12 @@ const detail = ref<MarketItem | null>(null)
 const loggedIn = ref(false)
 
 const KIND_TABS = [
-  { kind: 'agents', label: '智能体', to: '/market/agents', icon: Bot },
-  { kind: 'tools', label: '工具', to: '/market/tools', icon: Grid2X2 },
-  { kind: 'skills', label: '技能', to: '/market/skills', icon: Sparkles }
+  { kind: 'agents', label: '行业助手', to: { path: '/market', query: { kind: 'agents' } }, icon: Bot },
+  { kind: 'models', label: '模型', to: { path: '/market', query: { kind: 'models' } }, icon: Cpu },
+  { kind: 'prompts', label: '提示词', to: { path: '/market', query: { kind: 'prompts' } }, icon: FileText },
+  { kind: 'skills', label: '技能', to: { path: '/market', query: { kind: 'skills' } }, icon: Sparkles },
+  { kind: 'templates', label: '模板', to: { path: '/market', query: { kind: 'templates' } }, icon: LayoutTemplate },
+  { kind: 'tools', label: '工具', to: { path: '/market', query: { kind: 'tools' } }, icon: Grid2X2 }
 ]
 
 const eyebrow = computed(() => collection.value?.eyebrow || props.eyebrow)
@@ -209,19 +212,19 @@ function statusClass(item: MarketItem) {
 // ══ 内置高质量示例内容（有后端真实数据时自动覆盖）══════════════════
 const SEED: Record<string, MarketCollection> = {
   agents: {
-    title: '行业智能体', eyebrow: 'AI AGENTS', actionLabel: '启用',
+    title: '行业助手', eyebrow: 'AI AGENTS', actionLabel: '启用',
     description: '能自主跑完整流程的 AI 工作者——自动调用技能与连接器，按行业把活从头干到尾。',
     categories: ['全部', '电商', '营销', '设计', '客服', '运营'],
     items: [
-      { id: 'a1', name: '电商运营智能体', category: '电商', description: '自动完成选品文案、主图详情与日常改图，一个智能体顶半个运营。', icon: 'Bot', tags: ['选品', '出图', '上架'], credit_label: '按用量', status: '热门', enabled: true, featured: true },
-      { id: 'a2', name: '内容营销智能体', category: '营销', description: '围绕一个主题自动产出图文、短视频脚本与多平台分发文案。', icon: 'Megaphone', tags: ['图文', '脚本', '分发'], credit_label: '按用量', status: '热门', enabled: true, featured: true },
-      { id: 'a3', name: '视觉设计智能体', category: '设计', description: '从需求到成稿，自动产出 KV、海报、Banner 多版本备选。', icon: 'Palette', tags: ['KV', '海报', '多版本'], credit_label: '按用量', status: '可用', enabled: true, featured: false },
-      { id: 'a4', name: '服饰上新智能体', category: '电商', description: '平铺款式一键变模特大片，自动配文案与尺码表，整季上新。', icon: 'UserRoundCheck', tags: ['模特', '上新', '整季'], credit_label: '按用量', status: '可用', enabled: true, featured: false },
-      { id: 'a5', name: '直播切片智能体', category: '营销', description: '自动从直播与长视频里切爆款短视频，并配字幕封面。', icon: 'Clapperboard', tags: ['切片', '短视频', '字幕'], credit_label: '按用量', status: '可用', enabled: true, featured: false },
-      { id: 'a6', name: '私域客服智能体', category: '客服', description: '7×24 接待咨询、智能答疑回图、留资与转化跟进。', icon: 'Bot', tags: ['接待', '答疑', '转化'], credit_label: '按用量', status: '可用', enabled: true, featured: false },
-      { id: 'a7', name: '家装方案智能体', category: '设计', description: '按户型与预算，自动出多风格软装方案与效果图。', icon: 'House', tags: ['户型', '软装', '方案'], credit_label: '按用量', status: '可用', enabled: true, featured: false },
-      { id: 'a8', name: '数据复盘智能体', category: '运营', description: '汇总投放与销售数据，生成可视化日报与优化建议。', icon: 'ChartNoAxesCombined', tags: ['日报', '可视化', '建议'], credit_label: '按用量', status: '可用', enabled: true, featured: false },
-      { id: 'a9', name: '跨境本地化智能体', category: '运营', description: '图文一键多语言本地化，适配各国市场与合规要求。', icon: 'PanelTop', tags: ['多语言', '本地化', '合规'], credit_label: 'Pro 专享', status: '即将上线', enabled: false, featured: false }
+      { id: 'a1', name: '电商运营行业助手', category: '电商', description: '自动完成选品文案、主图详情与日常改图，一个行业助手顶半个运营。', icon: 'Bot', tags: ['选品', '出图', '上架'], credit_label: '按用量', status: '热门', enabled: true, featured: true },
+      { id: 'a2', name: '内容营销行业助手', category: '营销', description: '围绕一个主题自动产出图文、短视频脚本与多平台分发文案。', icon: 'Megaphone', tags: ['图文', '脚本', '分发'], credit_label: '按用量', status: '热门', enabled: true, featured: true },
+      { id: 'a3', name: '视觉设计行业助手', category: '设计', description: '从需求到成稿，自动产出 KV、海报、Banner 多版本备选。', icon: 'Palette', tags: ['KV', '海报', '多版本'], credit_label: '按用量', status: '可用', enabled: true, featured: false },
+      { id: 'a4', name: '服饰上新行业助手', category: '电商', description: '平铺款式一键变模特大片，自动配文案与尺码表，整季上新。', icon: 'UserRoundCheck', tags: ['模特', '上新', '整季'], credit_label: '按用量', status: '可用', enabled: true, featured: false },
+      { id: 'a5', name: '直播切片行业助手', category: '营销', description: '自动从直播与长视频里切爆款短视频，并配字幕封面。', icon: 'Clapperboard', tags: ['切片', '短视频', '字幕'], credit_label: '按用量', status: '可用', enabled: true, featured: false },
+      { id: 'a6', name: '私域客服行业助手', category: '客服', description: '7×24 接待咨询、智能答疑回图、留资与转化跟进。', icon: 'Bot', tags: ['接待', '答疑', '转化'], credit_label: '按用量', status: '可用', enabled: true, featured: false },
+      { id: 'a7', name: '家装方案行业助手', category: '设计', description: '按户型与预算，自动出多风格软装方案与效果图。', icon: 'House', tags: ['户型', '软装', '方案'], credit_label: '按用量', status: '可用', enabled: true, featured: false },
+      { id: 'a8', name: '数据复盘行业助手', category: '运营', description: '汇总投放与销售数据，生成可视化日报与优化建议。', icon: 'ChartNoAxesCombined', tags: ['日报', '可视化', '建议'], credit_label: '按用量', status: '可用', enabled: true, featured: false },
+      { id: 'a9', name: '跨境本地化行业助手', category: '运营', description: '图文一键多语言本地化，适配各国市场与合规要求。', icon: 'PanelTop', tags: ['多语言', '本地化', '合规'], credit_label: 'Pro 专享', status: '即将上线', enabled: false, featured: false }
     ]
   },
   tools: {
@@ -242,13 +245,13 @@ const SEED: Record<string, MarketCollection> = {
   },
   skills: {
     title: '技能与工作流', eyebrow: 'SKILLS', actionLabel: '套用',
-    description: '把「怎么做得专业」沉淀成可复用单元——行业 SOP、提示词工程与批处理工作流，给智能体装上专业知识。',
+    description: '把「怎么做得专业」沉淀成可复用单元——行业 SOP、提示词工程与批处理工作流，给行业助手装上专业知识。',
     categories: ['全部', '行业SOP', '提示词', '工作流', '风格'],
     items: [
       { id: 's1', name: '电商爆款出图 SOP', category: '行业SOP', description: '从选品到主图详情的全套出图方法论，照做即出爆款。', icon: 'FileText', tags: ['电商', 'SOP', '爆款'], credit_label: '免费', status: '热门', enabled: true, featured: true },
       { id: 's2', name: '小红书种草工作流', category: '工作流', description: '选题 → 封面 → 图文 → 话题的一站式种草流程。', icon: 'NotebookTabs', tags: ['小红书', '种草', '流程'], credit_label: '免费', status: '可用', enabled: true, featured: false },
       { id: 's3', name: '服饰季节企划 SOP', category: '行业SOP', description: '按季度规划的服饰视觉企划与上新节奏方法。', icon: 'LayoutTemplate', tags: ['服饰', '企划', '上新'], credit_label: '免费', status: '可用', enabled: true, featured: false },
-      { id: 's4', name: '高转化提示词包', category: '提示词', description: '覆盖主图、场景、详情的高转化中文提示词库。', icon: 'FileText', tags: ['提示词', '高转化', '中文'], credit_label: '免费', status: '热门', enabled: true, featured: true },
+      { id: 's4', name: '高转化提示词包', category: '提示词', description: '覆盖主图、场景、详情的高转化中文灵感库。', icon: 'FileText', tags: ['提示词', '高转化', '中文'], credit_label: '免费', status: '热门', enabled: true, featured: true },
       { id: 's5', name: '批量改图工作流', category: '工作流', description: '按规则批量替换背景、文案与尺寸，百图一次跑完。', icon: 'Rows3', tags: ['批量', '规则', '自动'], credit_label: '按量计费', status: '可用', enabled: true, featured: false },
       { id: 's6', name: '品牌视觉规范技能', category: '风格', description: '锁定品牌色、字体与构图，让全店出图风格统一。', icon: 'Palette', tags: ['品牌', '规范', '统一'], credit_label: '免费', status: '可用', enabled: true, featured: false },
       { id: 's7', name: '节日营销日历 SOP', category: '行业SOP', description: '全年营销节点的视觉排期与成套出图方法。', icon: 'Megaphone', tags: ['节日', '排期', '营销'], credit_label: '免费', status: '可用', enabled: true, featured: false },
@@ -271,7 +274,7 @@ function clearFilters() { keyword.value = ''; activeCategory.value = '全部' }
 function openDetail(item: MarketItem) { detail.value = item }
 
 function requireLogin() {
-  navigateTo(`/login?redirect=${encodeURIComponent(`/market/${props.kind}`)}`)
+  navigateTo(`/login?redirect=${encodeURIComponent(`/market?kind=${props.kind}`)}`)
 }
 
 function act(item: MarketItem) {

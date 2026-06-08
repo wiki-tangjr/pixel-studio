@@ -179,7 +179,10 @@
         <div class="mw-empty__icon"><ImageIcon :size="30" aria-hidden="true" /></div>
         <strong>暂无作品</strong>
         <span>{{ works.length === 0 ? '还没有创作任何作品，去工作台开始吧。' : '没有符合筛选条件的作品。' }}</span>
-        <NuxtLink to="/workspace" class="mw-cta"><Sparkles :size="16" aria-hidden="true" />开始创作</NuxtLink>
+        <div class="mw-empty__cta">
+          <NuxtLink to="/workspace" class="mw-cta"><Sparkles :size="16" aria-hidden="true" />开始创作</NuxtLink>
+          <NuxtLink to="/showcases" class="mw-empty__link">浏览案例库找灵感</NuxtLink>
+        </div>
       </div>
     </div>
   </PixelShell>
@@ -500,7 +503,7 @@ function formatDate(value: string) {
 /* Grid */
 .mw-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 .mw-card {
@@ -653,6 +656,14 @@ function formatDate(value: string) {
 }
 .mw-empty strong { color: var(--ds-heading); font-size: 15px; }
 .mw-empty span { color: var(--ds-muted); font-size: 13px; max-width: 320px; line-height: 1.6; margin-bottom: 8px; }
+.mw-empty__cta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.mw-empty__link {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px;
+  border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control);
+  color: var(--ds-muted); font-size: 14px; font-weight: 720; text-decoration: none;
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+.mw-empty__link:hover { color: var(--ds-accent-strong); border-color: color-mix(in srgb, var(--ds-accent) 40%, var(--ds-border)); background: var(--ds-accent-soft); }
 
 @media (max-width: 1180px) {
   .mw-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

@@ -21,12 +21,21 @@
           </div>
           <div class="wd-actions">
             <button type="button" class="wd-primary" @click="openAsset(work.image_url)"><Download :size="16" aria-hidden="true" />下载原图</button>
+            <button type="button" class="wd-reuse" @click="reuse"><RefreshCw :size="16" aria-hidden="true" />再次生成</button>
             <button type="button" class="wd-icon" :class="{ on: work.favorited }" :aria-label="work.favorited ? '取消收藏' : '收藏'" :title="work.favorited ? '取消收藏' : '收藏'" @click="favorite(work)">
               <Heart :size="17" :class="work.favorited ? 'wd-filled' : ''" aria-hidden="true" />
             </button>
-            <NuxtLink to="/projects" class="wd-icon" aria-label="保存到项目" title="保存到项目"><FolderPlus :size="17" aria-hidden="true" /></NuxtLink>
-            <button type="button" class="wd-icon" aria-label="复制链接" title="复制链接" @click="shareWork"><Share2 :size="17" aria-hidden="true" /></button>
-            <button type="button" class="wd-reuse" @click="reuse"><RefreshCw :size="16" aria-hidden="true" />再次生成</button>
+            <div class="wd-more" @keydown.escape="showMore = false">
+              <button type="button" class="wd-icon" :class="{ on: showMore }" aria-label="更多操作" title="更多" :aria-expanded="showMore" @click="showMore = !showMore">
+                <MoreHorizontal :size="17" aria-hidden="true" />
+              </button>
+              <Transition name="wd-menu">
+                <div v-if="showMore" class="wd-menu">
+                  <NuxtLink to="/projects" class="wd-menu__item" @click="showMore = false"><FolderPlus :size="15" aria-hidden="true" />保存到项目</NuxtLink>
+                  <button type="button" class="wd-menu__item" @click="shareWork(); showMore = false"><Share2 :size="15" aria-hidden="true" />复制链接</button>
+                </div>
+              </Transition>
+            </div>
           </div>
         </div>
 
@@ -95,7 +104,7 @@
 </template>
 
 <script setup lang="ts">
-import { Download, Heart, FolderPlus, RefreshCw, Share2, ArrowLeft, Maximize2, Copy, Check, ArrowUpRight, Image as ImageIcon } from 'lucide-vue-next'
+import { Download, Heart, FolderPlus, RefreshCw, Share2, MoreHorizontal, ArrowLeft, Maximize2, Copy, Check, ArrowUpRight, Image as ImageIcon } from 'lucide-vue-next'
 import { userNavItems, userShellNote } from '../../utils/pixelNav'
 import { studioSceneLabel } from '../../utils/studioCatalog'
 
@@ -110,6 +119,13 @@ const siteLogo = '/brand/pixel-workshop-logo.svg'
 const works = ref<any[]>([])
 const loaded = ref(false)
 const copied = ref(false)
+const showMore = ref(false)
+
+function closeMore(event: Event) {
+  if (!(event.target as HTMLElement)?.closest('.wd-more')) showMore.value = false
+}
+onMounted(() => { if (process.client) document.addEventListener('click', closeMore) })
+onBeforeUnmount(() => { if (process.client) document.removeEventListener('click', closeMore) })
 
 const work = computed(() => works.value.find((w) => String(w.id) === String(route.params.id)) || null)
 const related = computed(() => works.value.filter((w) => w.id !== work.value?.id && (!work.value?.scene_code || w.scene_code === work.value?.scene_code)).slice(0, 4))
@@ -202,9 +218,9 @@ function formatDate(value: string) {
   width: 36px; height: 36px; border: 0; border-radius: 10px; background: rgba(0,0,0,.35); color: #fff; cursor: pointer; backdrop-filter: blur(6px); transition: background 150ms ease;
 }
 .wd-zoom:hover { background: rgba(0,0,0,.5); }
-.wd-actions { display: flex; align-items: center; gap: 8px; }
+.wd-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .wd-primary {
-  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px;
+  flex: 0 0 auto; max-width: 160px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px;
   border: 0; border-radius: var(--ds-radius-control); background: var(--ds-accent); color: #fff; font-size: 14px; font-weight: 760; text-decoration: none; cursor: pointer;
   transition: background 160ms ease, transform 160ms ease;
 }
@@ -219,10 +235,29 @@ function formatDate(value: string) {
 .wd-filled { fill: currentColor; }
 .wd-reuse {
   display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px; flex: 0 0 auto;
-  border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); background: var(--ds-surface); color: var(--ds-text); font-size: 13px; font-weight: 720; cursor: pointer;
-  transition: background 160ms ease;
+  border: 1px solid color-mix(in srgb, var(--ds-accent) 50%, var(--ds-border)); border-radius: var(--ds-radius-control);
+  background: var(--ds-accent-soft); color: var(--ds-accent-strong); font-size: 13px; font-weight: 760; cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
 }
-.wd-reuse:hover { background: var(--ds-surface-2); }
+.wd-reuse:hover { background: color-mix(in srgb, var(--ds-accent) 16%, var(--ds-surface)); border-color: var(--ds-accent); transform: translateY(-1px); }
+
+/* 更多下拉 */
+.wd-more { position: relative; flex: 0 0 auto; }
+.wd-menu {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 10; min-width: 168px;
+  display: grid; gap: 2px; padding: 6px;
+  border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card);
+  background: var(--ds-surface); box-shadow: var(--ds-shadow-lg);
+}
+.wd-menu__item {
+  display: flex; align-items: center; gap: 9px; min-height: 38px; padding: 0 10px;
+  border: 0; border-radius: 8px; background: transparent; color: var(--ds-text);
+  font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; text-align: left;
+  transition: background 140ms ease, color 140ms ease;
+}
+.wd-menu__item:hover { background: var(--ds-surface-2); color: var(--ds-heading); }
+.wd-menu-enter-active, .wd-menu-leave-active { transition: opacity 150ms ease, transform 150ms ease; }
+.wd-menu-enter-from, .wd-menu-leave-to { opacity: 0; transform: translateY(-6px); }
 
 .wd-info { display: grid; gap: 16px; align-content: start; }
 .wd-info h1 { margin: 0 0 6px; color: var(--ds-heading); font-size: 20px; font-weight: 760; line-height: 1.2; }
@@ -266,5 +301,9 @@ function formatDate(value: string) {
 @media (max-width: 980px) {
   .wd-grid { grid-template-columns: 1fr; }
   .wd-related__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* 移动端 4 个操作按钮一行不折行：下载主按钮自适应，其余固定 */
+  .wd-actions { flex-wrap: nowrap; }
+  .wd-primary { flex: 1 1 auto; max-width: none; min-width: 0; padding: 0 12px; }
+  .wd-reuse { padding: 0 12px; }
 }
 </style>

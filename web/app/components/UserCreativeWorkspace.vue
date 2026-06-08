@@ -77,7 +77,7 @@
             <div class="studio-panel__head">
               <div>
                 <p class="px-eyebrow">PROMPT LIBRARY</p>
-                <h2>提示词库</h2>
+                <h2>灵感库</h2>
               </div>
               <div class="prompt-search">
                 <Search :size="15" aria-hidden="true" />
@@ -134,7 +134,7 @@
               <div v-for="item in visibleLedgerRows" :key="item.id" class="studio-table__row">
                 <span>{{ item.type }}</span><strong>{{ formatNumber(item.amount) }}</strong><span>{{ formatNumber(item.balance) }}</span><span>{{ item.remark }}</span><span>{{ formatDate(item.created_at) }}</span>
               </div>
-              <EmptyStudioState v-if="ledger.length === 0" title="暂无积分流水" text="充值、生成、退款都会在这里留下记录。" />
+              <EmptyStudioState v-if="ledger.length === 0" title="暂无点数明细" text="充值、生成、退款都会在这里留下记录。" />
               <p v-else-if="ledger.length > visibleLedgerRows.length" class="table-footnote">已显示最近 {{ visibleLedgerRows.length }} 条，共 {{ ledger.length }} 条。</p>
             </div>
 
@@ -172,8 +172,30 @@
                     <label class="ws-flabel">提示词</label>
                     <span class="status-pill" :class="{ sandbox: activeTool?.sandbox }">{{ activeTool?.sandbox ? '沙箱' : '可用' }}</span>
                   </div>
-                  <textarea v-model="toolForm.prompt" class="ws-textarea" :placeholder="promptPlaceholder" rows="5" :maxlength="promptMaxLen"></textarea>
+                  <textarea v-model="toolForm.prompt" class="ws-textarea" :placeholder="promptPlaceholder" rows="7" :maxlength="promptMaxLen"></textarea>
                   <div class="ws-charcount" :class="{ 'is-warn': toolForm.prompt.length > promptMaxLen * 0.9 }">{{ toolForm.prompt.length }} / {{ promptMaxLen }} 字</div>
+                </div>
+
+                <!-- 主操作闭环：提示词 → 行业/数量 → 预计消耗 → 生成（贴近输入） -->
+                <div v-if="isImageOutput" class="ws-primary">
+                  <div class="ws-field">
+                    <label class="ws-flabel">行业场景</label>
+                    <div class="ws-chips">
+                      <button v-for="ind in industries" :key="ind" type="button" :class="{ active: toolForm.industry === ind }" @click="toolForm.industry = ind">{{ ind }}</button>
+                    </div>
+                  </div>
+                  <div v-if="activeToolId !== 'video'" class="ws-field">
+                    <label class="ws-flabel">生成数量</label>
+                    <div class="ws-segrow">
+                      <button v-for="n in countOptions" :key="n" type="button" :class="{ active: toolForm.generate_count === n }" @click="toolForm.generate_count = n">{{ n }}</button>
+                    </div>
+                  </div>
+                  <div class="ws-foot-row"><span>预计消耗</span><strong>{{ estimatedCostLabel }}</strong></div>
+                  <button class="ws-generate" type="button" :disabled="creatingTask" @click="submitTool">
+                    <Loader2 v-if="creatingTask" class="spin" :size="17" aria-hidden="true" />
+                    <Sparkles v-else :size="17" aria-hidden="true" />
+                    {{ creatingTask ? '生成中…' : submitLabel }}
+                  </button>
                 </div>
 
                 <label v-if="toolNeedsUpload" class="ws-upload" :class="{ active: Boolean(toolForm.input_asset_url) }">
@@ -210,81 +232,84 @@
                 </div>
 
                 <template v-if="isImageOutput">
-                <div class="ws-field">
-                  <label class="ws-flabel">行业场景</label>
-                  <div class="ws-chips">
-                    <button v-for="ind in industries" :key="ind" type="button" :class="{ active: toolForm.industry === ind }" @click="toolForm.industry = ind">{{ ind }}</button>
+                <!-- 新手 / 专业模式切换：新手隐藏负向提示词与生成策略，专业全显示 -->
+                <div class="ws-mode">
+                  <span class="ws-flabel">参数模式</span>
+                  <div class="ws-mode__seg" role="group" aria-label="参数模式切换">
+                    <button type="button" :class="{ active: !proMode }" :aria-pressed="!proMode" @click="proMode = false">新手</button>
+                    <button type="button" :class="{ active: proMode }" :aria-pressed="proMode" @click="proMode = true">专业</button>
                   </div>
                 </div>
 
                 <div class="ws-field">
-                  <label class="ws-flabel">负向提示词</label>
-                  <input v-model="toolForm.negative_prompt" class="ws-input" placeholder="不要文字、水印、畸形手指、低清噪点" />
-                </div>
-
-                <div class="ws-field">
-                  <label class="ws-flabel">模型</label>
-                  <div class="ws-models">
-                    <button v-for="model in quickModels" :key="model.id" type="button" class="ws-model" :class="{ active: selectedModelId === model.id }" @click="selectModel(model)">
-                      <span class="ws-model__info">
-                        <strong>{{ model.name }}</strong>
-                        <small>{{ model.vendor }} / {{ capabilityLabel(model.capability) }}</small>
-                      </span>
-                      <span class="ws-model__credit">{{ model.credit_label || '按量计费' }}</span>
-                    </button>
-                    <p v-if="!quickModels.length" class="ws-muted">模型加载中…</p>
+                  <div class="ws-flabel-row">
+                    <label class="ws-flabel">画幅比例</label>
+                    <HelpCircle class="ws-help" :size="13" aria-hidden="true" title="1:1 适合朋友圈/小红书，3:4 适合电商详情，16:9 适合视频封面" />
                   </div>
-                </div>
-
-                <div class="ws-field">
-                  <label class="ws-flabel">清晰度</label>
-                  <div class="ws-segrow">
-                    <button v-for="item in qualityOptions" :key="item" type="button" :class="{ active: quality === item }" @click="quality = item">{{ item }}</button>
-                  </div>
-                </div>
-
-                <div class="ws-field">
-                  <label class="ws-flabel">画幅比例</label>
                   <div class="ws-segrow">
                     <button v-for="item in aspectOptions" :key="item.value" type="button" :class="{ active: aspect === item.value }" @click="aspect = item.value">{{ item.label }}</button>
                   </div>
                 </div>
 
-                <div v-if="activeToolId !== 'video'" class="ws-field">
-                  <label class="ws-flabel">生成数量</label>
+                <div v-if="proMode" class="ws-field">
+                  <label class="ws-flabel">生成策略</label>
                   <div class="ws-segrow">
-                    <button v-for="n in countOptions" :key="n" type="button" :class="{ active: toolForm.generate_count === n }" @click="toolForm.generate_count = n">{{ n }}</button>
+                    <button v-for="s in genStrategyOptions" :key="s" type="button" :class="{ active: genStrategy === s }" :aria-pressed="genStrategy === s" @click="genStrategy = s">{{ s }}</button>
                   </div>
                 </div>
 
                 <div class="ws-field">
-                  <label class="ws-flabel">风格</label>
-                  <select v-model="toolForm.style" class="ws-select">
-                    <option>商业摄影</option><option>真实人像</option><option>国货品牌</option><option>家居空间</option><option>低饱和高级</option>
-                  </select>
-                </div>
-
-                <div class="ws-field">
-                  <button type="button" class="ws-adv-toggle" :aria-expanded="showAdvanced" @click="showAdvanced = !showAdvanced">
+                  <button type="button" class="ws-adv-toggle" :aria-expanded="showMoreSettings" @click="showMoreSettings = !showMoreSettings">
                     <Sliders :size="14" aria-hidden="true" />
-                    高级参数
-                    <ChevronRight :size="14" class="ws-adv-caret" :class="{ open: showAdvanced }" aria-hidden="true" />
+                    更多设置
+                    <ChevronRight :size="14" class="ws-adv-caret" :class="{ open: showMoreSettings }" aria-hidden="true" />
                   </button>
-                  <div v-if="showAdvanced" class="ws-adv">
-                    <div class="ws-slider">
-                      <div class="ws-slider__top"><span>质量强度</span><strong>{{ advStrength }}</strong></div>
-                      <input type="range" min="20" max="100" v-model.number="advStrength" />
+                  <div v-if="showMoreSettings" class="ws-adv">
+                    <div class="ws-field">
+                      <div class="ws-flabel-row">
+                        <label class="ws-flabel">模型</label>
+                        <HelpCircle class="ws-help" :size="13" aria-hidden="true" title="FLUX 出图快、SDXL 质量高、MJ 偏艺术，按需求挑选；拿不准就用默认推荐。" />
+                      </div>
+                      <div class="ws-models">
+                        <button v-for="model in quickModels" :key="model.id" type="button" class="ws-model" :class="{ active: selectedModelId === model.id }" @click="selectModel(model)">
+                          <span class="ws-model__info">
+                            <strong>{{ model.name }}</strong>
+                            <small>{{ model.vendor }} / {{ capabilityLabel(model.capability) }}</small>
+                            <small class="ws-model__use">{{ modelUseLabel(model) }}</small>
+                          </span>
+                          <span class="ws-model__credit">{{ model.credit_label || '按量计费' }}</span>
+                        </button>
+                        <p v-if="!quickModels.length" class="ws-muted">模型加载中…</p>
+                      </div>
                     </div>
-                    <div class="ws-slider">
-                      <div class="ws-slider__top"><span>推理步数</span><strong>{{ advSteps }}</strong></div>
-                      <input type="range" min="10" max="50" v-model.number="advSteps" />
+
+                    <div class="ws-field">
+                      <label class="ws-flabel">清晰度</label>
+                      <div class="ws-segrow">
+                        <button v-for="item in qualityOptions" :key="item" type="button" :class="{ active: quality === item }" @click="quality = item">{{ item }}</button>
+                      </div>
+                    </div>
+
+                    <div class="ws-field">
+                      <label class="ws-flabel">风格</label>
+                      <select v-model="toolForm.style" class="ws-select">
+                        <option>商业摄影</option><option>真实人像</option><option>国货品牌</option><option>家居空间</option><option>低饱和高级</option>
+                      </select>
+                    </div>
+
+                    <div v-if="proMode" class="ws-field">
+                      <div class="ws-flabel-row">
+                        <label class="ws-flabel">负向提示词</label>
+                        <HelpCircle class="ws-help" :size="13" aria-hidden="true" title="写下你不想出现的元素，比如文字、水印、畸形手指、低清噪点，AI 会尽量避开。" />
+                      </div>
+                      <input v-model="toolForm.negative_prompt" class="ws-input" placeholder="不要文字、水印、畸形手指、低清噪点" />
                     </div>
                   </div>
                 </div>
                 </template>
               </div>
 
-              <div class="ws-controls__foot">
+              <div v-if="!isImageOutput" class="ws-controls__foot">
                 <div class="ws-foot-row"><span>预计消耗</span><strong>{{ estimatedCostLabel }}</strong></div>
                 <button class="ws-generate" type="button" :disabled="creatingTask" @click="submitTool">
                   <Loader2 v-if="creatingTask" class="spin" :size="17" aria-hidden="true" />
@@ -331,7 +356,7 @@
                     <button class="px-btn-ghost" type="button" @click="submitTool"><RefreshCcw :size="15" aria-hidden="true" />重新生成</button>
                   </div>
                 </div>
-                <div v-else-if="isImageOutput && lastTaskAssets.length" class="ws-grid">
+                <div v-else-if="isImageOutput && lastTaskAssets.length" class="ws-grid" :class="{ 'is-single': lastTaskAssets.length === 1 }">
                   <article v-for="asset in lastTaskAssets" :key="asset.url || asset.index" class="ws-result">
                     <video v-if="asset.type === 'video'" class="ws-result__video" :src="asset.url" controls playsinline preload="metadata" aria-label="生成的结果视频"></video>
                     <img v-else :src="asset.url" :alt="`生成的结果图片 ${asset.index || 1}`" />
@@ -347,7 +372,13 @@
                 <div v-else class="ws-state">
                   <div class="ws-state__icon"><ImageIcon :size="30" aria-hidden="true" /></div>
                   <strong>等待开始创作</strong>
-                  <span>在左侧输入提示词，选择模型和参数，点击「开始生成」。</span>
+                  <span>在左侧输入提示词，选择模型和参数，点击「开始生成」。或从下方快速开始。</span>
+                  <div class="ws-presets">
+                    <button v-for="preset in quickStartPresets" :key="preset.id" type="button" class="ws-preset" @click="applyPreset(preset)">
+                      <strong>{{ preset.title }}</strong>
+                      <small>{{ preset.desc }}</small>
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -390,6 +421,7 @@ import {
   ExternalLink,
   Eye,
   Heart,
+  HelpCircle,
   ImageIcon,
   Images,
   Loader2,
@@ -465,6 +497,22 @@ const creatingTask = ref(false)
 const showAdvanced = ref(false)
 const advStrength = ref(80)
 const advSteps = ref(30)
+const showMoreSettings = ref(false)
+const proMode = ref(false)
+const genStrategy = ref('标准')
+
+// 生成策略预设：选中策略时同步驱动 advStrength / advSteps（保留这两个 ref 不变，仅换控制 UI）
+const genStrategyPresets: Record<string, { strength: number; steps: number }> = {
+  快速: { strength: 30, steps: 15 },
+  标准: { strength: 60, steps: 25 },
+  精修: { strength: 90, steps: 40 }
+}
+watch(genStrategy, (value) => {
+  const preset = genStrategyPresets[value]
+  if (!preset) return
+  advStrength.value = preset.strength
+  advSteps.value = preset.steps
+}, { immediate: true })
 
 const toolForm = reactive({
   prompt: '中国电商商品主图，真实棚拍质感，柔和侧光，主体清晰，背景干净，适合手机端首屏展示。',
@@ -481,6 +529,7 @@ const toolForm = reactive({
 
 const industries = ['不限', '电商品牌', '服饰美妆', '影楼修图', '家装软装', '广告营销', '房旅空间']
 const countOptions = [1, 2, 4, 8]
+const genStrategyOptions = ['快速', '标准', '精修']
 const promptMaxLen = 2000
 
 const qualityOptions = ['1K', '2K', '4K']
@@ -509,10 +558,10 @@ const fallbackTools: ToolRecord[] = [
   { id: 'text-generate', group: '创作中心', label: '文字工作台', description: '对话生成文案、文章、代码。', icon: 'ScrollText', capability: 'text_generate', route: '/workspace?tool=text-generate', endpoint: '/api/text/generate', outputType: 'text', enabled: true },
   { id: 'site-builder', group: '创作中心', label: '一句话建站', description: '自然语言生成完整网站。', icon: 'LayoutTemplate', capability: 'web_generate', route: '/workspace?tool=site-builder', endpoint: '/api/web/generate', outputType: 'web', enabled: true },
   { id: 'models', group: '资源中心', label: '模型库', description: '按能力选择模型。', icon: 'Cpu', capability: 'model_library', route: '/workspace?tool=models', enabled: true },
-  { id: 'prompts', group: '资源中心', label: '提示词库', description: '搜索、复制、收藏和带入。', icon: 'FileText', capability: 'prompt_library', route: '/workspace?tool=prompts', enabled: true },
+  { id: 'prompts', group: '资源中心', label: '灵感库', description: '搜索、复制、收藏和带入。', icon: 'FileText', capability: 'prompt_library', route: '/workspace?tool=prompts', enabled: true },
   { id: 'tasks', group: '我的资产', label: '任务记录', description: '查看状态和重试。', icon: 'ListChecks', capability: 'tasks', route: '/workspace?tool=tasks', enabled: true },
   { id: 'downloads', group: '我的资产', label: '下载记录', description: '找回最近结果。', icon: 'Download', capability: 'downloads', route: '/workspace?tool=downloads', enabled: true },
-  { id: 'ledger', group: '账户与计费', label: '积分流水', description: '核对积分变化。', icon: 'WalletCards', capability: 'ledger', route: '/workspace?tool=ledger', enabled: true }
+  { id: 'ledger', group: '账户与计费', label: '点数明细', description: '核对点数变化。', icon: 'WalletCards', capability: 'ledger', route: '/workspace?tool=ledger', enabled: true }
 ]
 
 const { data: publicConfig } = await useFetch<any>(`${baseURL}/api/public/config`, {
@@ -783,7 +832,7 @@ async function pollTask(id: number) {
       }
       if (status === 'failed' || status === 'canceled') {
         await refreshStudioData()
-        notifyWarning('生成失败，积分已退回')
+        notifyWarning('生成失败，点数已退回')
         return
       }
     } catch (err) {
@@ -817,6 +866,16 @@ function selectModel(model: ModelRecord) {
   notifySuccess('模型已选择', model.name)
 }
 
+// 模型「适合场景」小标签：按模型名/id 关键字映射大白话文案
+function modelUseLabel(model: ModelRecord) {
+  const key = `${model.name || ''} ${model.id || ''}`.toLowerCase()
+  if (key.includes('flux')) return '出图快'
+  if (key.includes('sdxl') || key.includes('sd-xl')) return '质量高'
+  if (key.includes('mj') || key.includes('midjourney')) return '偏艺术'
+  if (key.includes('dall')) return '懂语义'
+  return '通用稳'
+}
+
 async function copyPrompt(prompt: PromptRecord) {
   if (process.client) await navigator.clipboard?.writeText(prompt.prompt)
   notifySuccess('提示词已复制')
@@ -845,6 +904,19 @@ async function applyPrompt(prompt: PromptRecord) {
   toolForm.prompt = prompt.prompt
   await jumpToTool('image-generate')
   notifySuccess('已带入工作台', prompt.title)
+}
+
+// 空状态「快速开始」预设卡：一键把示例提示词与场景填进工作台，引导首次用户启动
+const quickStartPresets = [
+  { id: 'ecommerce', title: '电商主图', desc: '真实棚拍质感，干净背景', scene: '电商品牌', prompt: '中国电商商品主图，真实棚拍质感，柔和侧光，主体清晰，背景干净，适合手机端首屏展示。' },
+  { id: 'poster', title: '广告海报', desc: '强视觉冲击，活动促销', scene: '广告营销', prompt: '商业广告海报，强烈视觉冲击，鲜明主色调，留出标题与卖点排版空间，节日促销氛围。' },
+  { id: 'interior', title: '家居空间', desc: '自然采光，温馨质感', scene: '家装软装', prompt: '现代家居空间实景，自然采光，温馨质感，软装搭配协调，杂志级室内摄影构图。' }
+]
+
+function applyPreset(preset: { prompt: string; scene?: string }) {
+  toolForm.prompt = preset.prompt
+  if (preset.scene && industries.includes(preset.scene)) toolForm.industry = preset.scene
+  notifySuccess('已填入示例提示词')
 }
 
 async function retryTask(task: any) {
@@ -1899,6 +1971,104 @@ function taskStatusLabel(value: string) {
 .ws-generate:active:not(:disabled) { transform: translateY(0); }
 .ws-generate:disabled { opacity: .55; cursor: not-allowed; }
 
+/* 主操作闭环：提示词正下方的行业/数量 + 预计消耗 + 生成按钮 */
+.ws-primary {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--ds-accent) 18%, var(--ds-border));
+  border-radius: var(--ds-radius-card);
+  background: color-mix(in srgb, var(--ds-accent) 5%, var(--ds-bg-soft));
+}
+.ws-primary .ws-foot-row { margin-top: 2px; }
+
+/* 新手 / 专业模式分段控件 */
+.ws-mode {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ws-mode__seg {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-bg-soft);
+}
+.ws-mode__seg button {
+  min-height: 28px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ds-muted);
+  font-size: 12px;
+  font-weight: 780;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+.ws-mode__seg button.active {
+  background: var(--ds-accent);
+  color: #fff;
+}
+
+/* 字段帮助图标（title 大白话提示） */
+.ws-help { color: var(--ds-subtle); cursor: help; flex: 0 0 auto; }
+.ws-help:hover { color: var(--ds-accent); }
+
+/* 模型「适合场景」小标签 */
+.ws-model__use {
+  display: inline-block;
+  width: fit-content;
+  margin-top: 2px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent-strong);
+  font-size: 10px;
+  font-weight: 760;
+}
+
+/* 空状态快速开始预设卡 */
+.ws-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 460px;
+  margin-top: 14px;
+}
+.ws-preset {
+  display: grid;
+  gap: 3px;
+  padding: 12px 10px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-card);
+  background: var(--ds-surface);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+.ws-preset:hover,
+.ws-preset:focus-visible {
+  border-color: color-mix(in srgb, var(--ds-accent) 45%, var(--ds-border));
+  background: var(--ds-accent-soft);
+  outline: 0;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px color-mix(in srgb, var(--ds-accent) 16%, transparent);
+}
+.ws-preset strong { color: var(--ds-heading); font-size: 13px; }
+.ws-preset small { color: var(--ds-muted); font-size: 11px; line-height: 1.4; }
+
+@media (max-width: 1080px) {
+  .ws-presets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .ws-presets { grid-template-columns: 1fr; }
+}
+
 .ws-results__top {
   display: flex;
   align-items: center;
@@ -2002,7 +2172,26 @@ function taskStatusLabel(value: string) {
   background: #fff;
 }
 
-.ws-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+/* 结果密度：单张全宽大图，多张最多 2 列且加大单图尺寸，避免挤成小图 */
+.ws-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+  justify-content: center;
+}
+.ws-grid.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ws-grid.is-single .ws-result {
+  aspect-ratio: auto;
+  max-height: 640px;
+}
+.ws-grid.is-single .ws-result img,
+.ws-grid.is-single .ws-result__video {
+  height: auto;
+  max-height: 640px;
+  object-fit: contain;
+}
 .ws-result {
   position: relative;
   aspect-ratio: 1 / 1;
