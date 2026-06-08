@@ -1,24 +1,6 @@
 <template>
   <div class="mkx">
-    <!-- ══ 顶部分段控件：切换品类 ════════════════════════════════ -->
-    <div class="mkx-seg-wrap">
-      <div class="mkx-seg" role="tablist" aria-label="资源品类">
-        <button
-          v-for="t in KIND_TABS"
-          :key="t.kind"
-          class="mkx-seg__btn"
-          :class="{ 'mkx-seg__btn--on': t.kind === activeKind }"
-          type="button"
-          role="tab"
-          :aria-selected="t.kind === activeKind"
-          @click="selectKind(t.kind)"
-        >
-          <component :is="t.icon" :size="15" aria-hidden="true" />
-          {{ t.label }}
-        </button>
-      </div>
-    </div>
-
+    <!-- 品类切换由 EcosystemMarketplace 内置的 hero tab 承载（避免双切换器冗余）。 -->
     <EcosystemMarketplace
       :key="activeKind"
       :kind="activeKind"

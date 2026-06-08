@@ -643,7 +643,7 @@ const works = computed(() => worksData.value || [])
 const ledger = computed(() => ledgerData.value || [])
 const activeTool = computed(() => tools.value.find((item) => item.id === activeToolId.value) || tools.value[0])
 const toolNeedsUpload = computed(() => Boolean(activeTool.value?.requires?.includes('image')))
-const walletBalance = computed(() => `${formatNumber(walletData.value?.balance || 0)} 点`)
+const walletBalance = computed(() => `${formatNumber(walletData.value?.balance || 0)} 点数`)
 const selectedModel = computed(() => models.value.find((item) => item.id === selectedModelId.value) || quickModels.value[0])
 const quickModels = computed(() => {
   const capability = activeTool.value?.capability
@@ -702,12 +702,12 @@ const taskProgressWidth = computed(() => {
   return '46%'
 })
 const estimatedCostLabel = computed(() => {
-  if (outputType.value === 'text') return `${formatNumber(0.5)} 点`
-  if (outputType.value === 'web') return `${formatNumber(3)} 点`
-  if (activeTool.value?.capability === 'video_generate') return `${formatNumber(12)} 点`
+  if (outputType.value === 'text') return `${formatNumber(0.5)} 点数`
+  if (outputType.value === 'web') return `${formatNumber(3)} 点数`
+  if (activeTool.value?.capability === 'video_generate') return `${formatNumber(12)} 点数`
   const count = Number(toolForm.generate_count || 1)
   const base = activeTool.value?.capability === 'video_generate' ? 12 : activeTool.value?.capability === 'image_upscale' ? 2 : activeTool.value?.capability === 'background_replace' ? 1.6 : 1
-  return `${formatNumber(base * count)} 点`
+  return `${formatNumber(base * count)} 点数`
 })
 const submitLabel = computed(() => {
   if (activeToolId.value === 'video') return '生成视频'

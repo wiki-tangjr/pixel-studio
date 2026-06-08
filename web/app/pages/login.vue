@@ -22,7 +22,7 @@
             <span class="login-feat"><Check :size="13" aria-hidden="true" /></span> 文生视频 / 一句话生成网站
           </li>
           <li class="flex items-center gap-3 text-white/85 text-sm">
-            <span class="login-feat"><Check :size="13" aria-hidden="true" /></span> 商业可用，生成失败自动退积分
+            <span class="login-feat"><Check :size="13" aria-hidden="true" /></span> 商业可用，生成失败自动退点数
           </li>
         </ul>
       </div>

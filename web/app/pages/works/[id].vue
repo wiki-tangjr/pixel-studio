@@ -138,7 +138,7 @@ const params = computed(() => {
     { label: '行业场景', value: sceneLabel(w.scene_code) },
     { label: '画幅尺寸', value: w.resolution || '—' },
     { label: '任务编号', value: w.task_id ? `#${w.task_id}` : '—' },
-    { label: '消耗积分', value: cost ? `${cost.amount} ${cost.unit || '算力点'}` : '—' }
+    { label: '消耗点数', value: cost ? `${cost.amount} ${cost.unit || '点数'}` : '—' }
   ]
 })
 const tools = [
