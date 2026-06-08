@@ -231,12 +231,24 @@ type MembershipSettingsConfig struct {
 	Tiers   []MembershipTierConfig `json:"tiers"`
 }
 
+// WatermarkSettingsConfig 平台水印配置（M2）。默认对所有产出加「AI 显式标识 + 品牌」可见水印；
+// watermark_removable 会员下载时可去 AI 标识仅留品牌。隐式标识（元数据）始终写入、不可关。
+type WatermarkSettingsConfig struct {
+	Enabled    bool    `json:"enabled"`
+	AILabel    string  `json:"ai_label"`    // 法定 AI 显式标识文案，如「AI生成」
+	BrandText  string  `json:"brand_text"`  // 品牌水印文案，如「像素工坊」
+	Position   string  `json:"position"`    // bottom-right / bottom-left / top-right / top-left
+	Opacity    float64 `json:"opacity"`     // 0~1
+	FontSize   float64 `json:"font_size"`   // 基准字号(px)，会按图片尺寸自适应
+}
+
 type OperationsSettingsConfig struct {
 	Auth             AuthSettingsConfig             `json:"auth"`
 	Generation       GenerationSettingsConfig       `json:"generation"`
 	Payment          PaymentSettingsConfig          `json:"payment"`
 	Billing          BillingSettingsConfig          `json:"billing"`
 	Membership       MembershipSettingsConfig       `json:"membership"`
+	Watermark        WatermarkSettingsConfig        `json:"watermark"`
 	Commission       CommissionSettingsConfig       `json:"commission"`
 	Agent            AgentSettingsConfig            `json:"agent"`
 	Storage          StorageSettingsConfig          `json:"storage"`
@@ -471,6 +483,14 @@ func DefaultOperationsSettingsConfig() OperationsSettingsConfig {
 				{ID: "pro", Name: "专业会员", Sort: 2, PriceMonthly: 99, PriceYearly: 999, CreditsPerCycle: 1000, WatermarkRemovable: true, ConcurrencyLimit: 4, QueuePriority: 5, Enabled: true, Description: "每月 1000 算力点，可关 AI 标识，优先队列"},
 				{ID: "flagship", Name: "旗舰会员", Sort: 3, PriceMonthly: 299, PriceYearly: 2999, CreditsPerCycle: 4000, WatermarkRemovable: true, ConcurrencyLimit: 8, QueuePriority: 10, Enabled: true, Description: "每月 4000 算力点，可关 AI 标识，最高并发与最优先队列"},
 			},
+		},
+		Watermark: WatermarkSettingsConfig{
+			Enabled:   true,
+			AILabel:   "AI生成",
+			BrandText: "像素工坊",
+			Position:  "bottom-right",
+			Opacity:   0.85,
+			FontSize:  28,
 		},
 		Commission: CommissionSettingsConfig{
 			Enabled:         true,
