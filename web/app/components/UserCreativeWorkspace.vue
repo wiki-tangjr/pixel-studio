@@ -172,8 +172,8 @@
                     <label class="ws-flabel">提示词</label>
                     <span class="status-pill" :class="{ sandbox: activeTool?.sandbox }">{{ activeTool?.sandbox ? '沙箱' : '可用' }}</span>
                   </div>
-                  <textarea v-model="toolForm.prompt" class="ws-textarea" :placeholder="promptPlaceholder" rows="5"></textarea>
-                  <div class="ws-charcount">{{ toolForm.prompt.length }} 字</div>
+                  <textarea v-model="toolForm.prompt" class="ws-textarea" :placeholder="promptPlaceholder" rows="5" :maxlength="promptMaxLen"></textarea>
+                  <div class="ws-charcount" :class="{ 'is-warn': toolForm.prompt.length > promptMaxLen * 0.9 }">{{ toolForm.prompt.length }} / {{ promptMaxLen }} 字</div>
                 </div>
 
                 <label v-if="toolNeedsUpload" class="ws-upload" :class="{ active: Boolean(toolForm.input_asset_url) }">
@@ -481,6 +481,7 @@ const toolForm = reactive({
 
 const industries = ['不限', '电商品牌', '服饰美妆', '影楼修图', '家装软装', '广告营销', '房旅空间']
 const countOptions = [1, 2, 4, 8]
+const promptMaxLen = 2000
 
 const qualityOptions = ['1K', '2K', '4K']
 const aspectOptions = [
@@ -1715,6 +1716,7 @@ function taskStatusLabel(value: string) {
   color: var(--ds-subtle);
   font-size: 11px;
 }
+.ws-charcount.is-warn { color: var(--ds-accent); font-weight: 600; }
 
 .ws-textarea,
 .ws-input,

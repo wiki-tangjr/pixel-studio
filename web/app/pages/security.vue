@@ -36,7 +36,7 @@
           </button>
         </div>
         <div class="px-form-stack">
-          <input v-model="resetAccount" class="px-field" placeholder="邮箱或手机号" />
+          <input v-model="resetAccount" class="px-field" placeholder="邮箱或手机号" aria-label="找回密码的邮箱或手机号" />
           <p class="px-muted">{{ statusText }}</p>
         </div>
       </article>
