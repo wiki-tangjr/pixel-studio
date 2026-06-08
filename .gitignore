@@ -21,6 +21,7 @@ playwright-report/
 test-results/
 __pycache__/
 *.pyc
+deploy-*.zip
 
 # AI/runtime generated sites and local tooling state
 web/public/generated/
