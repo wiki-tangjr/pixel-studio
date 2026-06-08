@@ -2,6 +2,7 @@ package app
 
 import (
 	"fmt"
+	"log"
 	"strings"
 	"time"
 )
@@ -747,7 +748,7 @@ func (s *BusinessStateStore) MarkRechargeOrderPaidWithCallback(orderNo string, p
 	var record RechargeOrderRecord
 	found := false
 	var transitionErr error
-	_ = s.stateStore.Update(func(state *RuntimeState) {
+	updateErr := s.stateStore.Update(func(state *RuntimeState) {
 		for index, item := range state.RechargeOrders {
 			if item.OrderNo != orderNo {
 				continue
@@ -840,6 +841,14 @@ func (s *BusinessStateStore) MarkRechargeOrderPaidWithCallback(orderNo string, p
 			return
 		}
 	})
+	// 关键：入账持久化失败绝不能被吞——否则会向支付渠道回 200(不再重推)却没真正落库，造成"渠道认为已付、积分丢失"。
+	// 返回错误让回调处理拒绝 ACK，渠道稍后重推，由订单状态机幂等兜住。
+	if updateErr != nil {
+		log.Printf("[recharge] 订单 %s 入账持久化失败，拒绝 ACK 以触发渠道重推: %v", orderNo, updateErr)
+		if transitionErr == nil {
+			transitionErr = updateErr
+		}
+	}
 	return record, found, transitionErr
 }
 

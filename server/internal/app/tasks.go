@@ -95,7 +95,7 @@ func (s *TaskStore) CreateTask(req CreateTaskRequest) TaskRecord {
 	s.nextID++
 	s.tasks = append([]TaskRecord{record}, s.tasks...)
 	s.persist()
-	return record
+	return taskWithClonedMetadata(record)
 }
 
 func (s *TaskStore) UpdateTask(record TaskRecord) TaskRecord {
@@ -104,13 +104,13 @@ func (s *TaskStore) UpdateTask(record TaskRecord) TaskRecord {
 
 	for index, item := range s.tasks {
 		if item.ID == record.ID {
-			s.tasks[index] = record
+			s.tasks[index] = taskWithClonedMetadata(record)
 			s.persist()
 			return record
 		}
 	}
 
-	s.tasks = append([]TaskRecord{record}, s.tasks...)
+	s.tasks = append([]TaskRecord{taskWithClonedMetadata(record)}, s.tasks...)
 	s.persist()
 	return record
 }
@@ -122,6 +122,16 @@ func cloneTaskMetadata(m map[string]interface{}) map[string]interface{} {
 		out[k] = v
 	}
 	return out
+}
+
+// taskWithClonedMetadata 返回 record 的浅拷贝，但 Metadata(引用类型 map) 被深拷贝成独立 map。
+// 用于 TaskStore 所有出/入口：保证 s.tasks 内的 Metadata map 永不与锁外代码共享指针，
+// 杜绝"一个请求原地改 Metadata、另一个请求 range 遍历同一 map"导致的 Go fatal 并发 map 读写崩溃。
+func taskWithClonedMetadata(t TaskRecord) TaskRecord {
+	if t.Metadata != nil {
+		t.Metadata = cloneTaskMetadata(t.Metadata)
+	}
+	return t
 }
 
 // ClaimTaskRefund 原子地把 billing_status 从 charged 翻转为 refunded，返回是否本次赢得退款资格。
@@ -413,7 +423,9 @@ func (s *TaskStore) ListTasks() []TaskRecord {
 	defer s.mu.RUnlock()
 
 	result := make([]TaskRecord, len(s.tasks))
-	copy(result, s.tasks)
+	for i, task := range s.tasks {
+		result[i] = taskWithClonedMetadata(task)
+	}
 	return result
 }
 
@@ -424,7 +436,7 @@ func (s *TaskStore) ListTasksByConversationID(conversationID int64) []TaskRecord
 	result := make([]TaskRecord, 0)
 	for _, task := range s.tasks {
 		if task.ConversationID == conversationID {
-			result = append(result, task)
+			result = append(result, taskWithClonedMetadata(task))
 		}
 	}
 	return result
@@ -437,7 +449,7 @@ func (s *TaskStore) ListTasksByUserID(userID int64) []TaskRecord {
 	result := make([]TaskRecord, 0)
 	for _, task := range s.tasks {
 		if task.UserID == userID {
-			result = append(result, task)
+			result = append(result, taskWithClonedMetadata(task))
 		}
 	}
 	return result
@@ -449,7 +461,7 @@ func (s *TaskStore) FindTask(id int64) (TaskRecord, error) {
 
 	for _, task := range s.tasks {
 		if task.ID == id {
-			return task, nil
+			return taskWithClonedMetadata(task), nil
 		}
 	}
 

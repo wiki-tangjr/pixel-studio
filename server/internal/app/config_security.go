@@ -108,6 +108,10 @@ func decryptOperationsSettingsSecrets(settings OperationsSettingsConfig) Operati
 	settings.Notification.SMSAccessKey = decryptSecretValue(settings.Notification.SMSAccessKey)
 	settings.Notification.SMSSecret = decryptSecretValue(settings.Notification.SMSSecret)
 	settings.Sub2API.APIKey = decryptSecretValue(settings.Sub2API.APIKey)
+	settings.Moderation.AccessKey = decryptSecretValue(settings.Moderation.AccessKey)
+	settings.Moderation.SecretKey = decryptSecretValue(settings.Moderation.SecretKey)
+	settings.RealName.AccessKey = decryptSecretValue(settings.RealName.AccessKey)
+	settings.RealName.SecretKey = decryptSecretValue(settings.RealName.SecretKey)
 	settings.Storage.AccessKey = decryptSecretValue(settings.Storage.AccessKey)
 	settings.Storage.SecretKey = decryptSecretValue(settings.Storage.SecretKey)
 	settings.ExternalServices.ErrorTrackingDSN = decryptSecretValue(settings.ExternalServices.ErrorTrackingDSN)
@@ -135,6 +139,10 @@ func encryptOperationsSettingsSecrets(settings OperationsSettingsConfig) Operati
 	settings.Notification.SMSAccessKey = encryptSecretValue(settings.Notification.SMSAccessKey)
 	settings.Notification.SMSSecret = encryptSecretValue(settings.Notification.SMSSecret)
 	settings.Sub2API.APIKey = encryptSecretValue(settings.Sub2API.APIKey)
+	settings.Moderation.AccessKey = encryptSecretValue(settings.Moderation.AccessKey)
+	settings.Moderation.SecretKey = encryptSecretValue(settings.Moderation.SecretKey)
+	settings.RealName.AccessKey = encryptSecretValue(settings.RealName.AccessKey)
+	settings.RealName.SecretKey = encryptSecretValue(settings.RealName.SecretKey)
 	settings.Storage.AccessKey = encryptSecretValue(settings.Storage.AccessKey)
 	settings.Storage.SecretKey = encryptSecretValue(settings.Storage.SecretKey)
 	settings.ExternalServices.ErrorTrackingDSN = encryptSecretValue(settings.ExternalServices.ErrorTrackingDSN)
@@ -163,6 +171,10 @@ func adminOperationsSettingsView(settings OperationsSettingsConfig) OperationsSe
 	settings.Notification.SMSAccessKey = maskSecretValue(settings.Notification.SMSAccessKey)
 	settings.Notification.SMSSecret = maskSecretValue(settings.Notification.SMSSecret)
 	settings.Sub2API.APIKey = maskSecretValue(settings.Sub2API.APIKey)
+	settings.Moderation.AccessKey = maskSecretValue(settings.Moderation.AccessKey)
+	settings.Moderation.SecretKey = maskSecretValue(settings.Moderation.SecretKey)
+	settings.RealName.AccessKey = maskSecretValue(settings.RealName.AccessKey)
+	settings.RealName.SecretKey = maskSecretValue(settings.RealName.SecretKey)
 	settings.Storage.AccessKey = maskSecretValue(settings.Storage.AccessKey)
 	settings.Storage.SecretKey = maskSecretValue(settings.Storage.SecretKey)
 	settings.ExternalServices.ErrorTrackingDSN = maskSecretValue(settings.ExternalServices.ErrorTrackingDSN)
@@ -175,8 +187,22 @@ func adminOperationsSettingsView(settings OperationsSettingsConfig) OperationsSe
 
 func publicSiteConfigView(config PublicSiteConfig) PublicSiteConfig {
 	config = adminPublicSiteConfigView(config)
+	// 白标：公开视图绝不暴露后端模型代号、上游网关地址、后端名/类型（防直连与定向攻击）。
 	for index := range config.ModelRouting.Backends {
 		config.ModelRouting.Backends[index].APIKey = ""
+		config.ModelRouting.Backends[index].Name = ""
+		config.ModelRouting.Backends[index].BaseURL = ""
+		config.ModelRouting.Backends[index].ModelCode = ""
+		config.ModelRouting.Backends[index].BackendType = ""
+	}
+	config.OperationsSettings.Sub2API.TextBaseURL = ""
+	config.OperationsSettings.Sub2API.ImageBaseURL = ""
+	config.OperationsSettings.Sub2API.VideoBaseURL = ""
+	for index := range config.OperationsSettings.VideoModels.Backends {
+		config.OperationsSettings.VideoModels.Backends[index].Name = ""
+		config.OperationsSettings.VideoModels.Backends[index].BaseURL = ""
+		config.OperationsSettings.VideoModels.Backends[index].ModelCode = ""
+		config.OperationsSettings.VideoModels.Backends[index].BackendType = ""
 	}
 	for index := range config.OperationsSettings.Payment.Providers {
 		config.OperationsSettings.Payment.Providers[index].AppID = ""
@@ -189,6 +215,12 @@ func publicSiteConfigView(config PublicSiteConfig) PublicSiteConfig {
 	config.OperationsSettings.Notification.SMSAccessKey = ""
 	config.OperationsSettings.Notification.SMSSecret = ""
 	config.OperationsSettings.Sub2API.APIKey = ""
+	config.OperationsSettings.Moderation.AccessKey = ""
+	config.OperationsSettings.Moderation.SecretKey = ""
+	config.OperationsSettings.Moderation.Endpoint = ""
+	config.OperationsSettings.RealName.AccessKey = ""
+	config.OperationsSettings.RealName.SecretKey = ""
+	config.OperationsSettings.RealName.Endpoint = ""
 	config.OperationsSettings.Storage.AccessKey = ""
 	config.OperationsSettings.Storage.SecretKey = ""
 	config.OperationsSettings.Security.SensitiveWords = []string{}
@@ -223,6 +255,10 @@ func preserveOperationsSettingsSecrets(payload OperationsSettingsConfig, current
 	payload.Notification.SMSAccessKey = preserveSecretValue(payload.Notification.SMSAccessKey, current.Notification.SMSAccessKey)
 	payload.Notification.SMSSecret = preserveSecretValue(payload.Notification.SMSSecret, current.Notification.SMSSecret)
 	payload.Sub2API.APIKey = preserveSecretValue(payload.Sub2API.APIKey, current.Sub2API.APIKey)
+	payload.Moderation.AccessKey = preserveSecretValue(payload.Moderation.AccessKey, current.Moderation.AccessKey)
+	payload.Moderation.SecretKey = preserveSecretValue(payload.Moderation.SecretKey, current.Moderation.SecretKey)
+	payload.RealName.AccessKey = preserveSecretValue(payload.RealName.AccessKey, current.RealName.AccessKey)
+	payload.RealName.SecretKey = preserveSecretValue(payload.RealName.SecretKey, current.RealName.SecretKey)
 	payload.Storage.AccessKey = preserveSecretValue(payload.Storage.AccessKey, current.Storage.AccessKey)
 	payload.Storage.SecretKey = preserveSecretValue(payload.Storage.SecretKey, current.Storage.SecretKey)
 	payload.ExternalServices.ErrorTrackingDSN = preserveSecretValue(payload.ExternalServices.ErrorTrackingDSN, current.ExternalServices.ErrorTrackingDSN)

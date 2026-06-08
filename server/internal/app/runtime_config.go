@@ -120,6 +120,18 @@ func ValidateRuntimeConfig() error {
 	if IsReleaseEnv() && LocalDevAuthEnabled() {
 		return errors.New("AUTH_LOCAL_DEV_ENABLED must be false in release environments")
 	}
+	// 任何 release 环境（staging/preprod/uat/production）都必须配置强 JWT_SECRET 与加密密钥；
+	// 否则签名密钥会静默回退到公开常量，攻击者可自签 admin token（覆盖 APP_ENV 中间态盲区）。
+	if IsReleaseEnv() {
+		jwtSecret := strings.TrimSpace(os.Getenv("JWT_SECRET"))
+		if jwtSecret == "" || jwtSecret == "replace-with-long-random-secret" || jwtSecret == "change-me" || jwtSecret == "pixel-workshop-dev-signing-secret" || len(jwtSecret) < 16 {
+			return errors.New("JWT_SECRET must be set to a strong secret (>=16 chars) in release environments")
+		}
+		encryptionKey := strings.TrimSpace(os.Getenv("APP_CONFIG_ENCRYPTION_KEY"))
+		if len(encryptionKey) < 32 || encryptionKey == "replace-with-long-random-config-key" || encryptionKey == "change-me" {
+			return errors.New("APP_CONFIG_ENCRYPTION_KEY must be set to a strong secret (>=32 chars) in release environments")
+		}
+	}
 	if !IsProductionEnv() {
 		return nil
 	}

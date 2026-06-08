@@ -2,6 +2,7 @@ package app
 
 import (
 	"fmt"
+	"log"
 	"strconv"
 	"time"
 )
@@ -188,7 +189,7 @@ func (s *BusinessStateStore) FinalizeTaskExecution(task TaskRecord, options Task
 		}
 	}
 
-	_ = s.stateStore.Update(func(state *RuntimeState) {
+	finalizeErr := s.stateStore.Update(func(state *RuntimeState) {
 		if options.RecordModel {
 			modelStatus := "succeeded"
 			modelMessage := "模型沙箱调用完成，未调用真实生产模型。"
@@ -286,6 +287,16 @@ func (s *BusinessStateStore) FinalizeTaskExecution(task TaskRecord, options Task
 		}
 		trimRuntimeCollections(state)
 	})
+	// 持久化错误不再静默丢弃：退款资格已在 RefundClaim 抢占并落库，若此处钱包入账落库失败，
+	// 退款会被永久吞掉(billing_status=refunded 已落库，幂等判断不再放行)。记录告警供巡检/人工补偿。
+	if finalizeErr != nil {
+		if refundProceed {
+			log.Printf("[finalize][告警] 任务 #%d 退款已抢占但钱包入账落库失败，需补偿退款 %.4f(用户 %d): %v",
+				task.ID, cost, options.UserID, finalizeErr)
+		} else {
+			log.Printf("[finalize] 任务 #%d 收尾持久化失败: %v", task.ID, finalizeErr)
+		}
+	}
 	return task
 }
 

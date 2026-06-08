@@ -31,6 +31,16 @@ func main() {
 	}
 
 	r := gin.New()
+	// 安全：默认不信任任何反向代理，使 c.ClientIP() 采用直连 RemoteAddr 而非客户端可伪造的
+	// X-Forwarded-For —— 否则限流/IP 名单可被每请求换 XFF 绕过、支付审计 IP 可被污染。
+	// 部署在 Nginx/网关之后时，用 APP_TRUSTED_PROXIES 指定反代内网段（逗号分隔 CIDR/IP）。
+	if proxies := app.EnvList("APP_TRUSTED_PROXIES", nil); len(proxies) > 0 {
+		if err := r.SetTrustedProxies(proxies); err != nil {
+			log.Fatalf("invalid APP_TRUSTED_PROXIES: %v", err)
+		}
+	} else {
+		_ = r.SetTrustedProxies(nil)
+	}
 	repos, cleanup, err := app.BuildRepositories()
 	if err != nil {
 		// 鸡蛋问题：全新部署 DB 尚未就绪时，回退 json 让安装向导能先跑起来。

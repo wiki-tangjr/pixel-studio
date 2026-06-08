@@ -9,6 +9,10 @@ import (
 
 func RegisterShowcaseRoutes(r *gin.Engine) {
 	showcases := DefaultShowcases()
+	// 白标：公开案例不得暴露后端模型代号（与 task/works 已清空 ModelName 的策略一致），统一展示为白标名。
+	for i := range showcases {
+		showcases[i].ModelName = "商业视觉模型"
+	}
 
 	r.GET("/api/showcases", func(c *gin.Context) {
 		c.JSON(http.StatusOK, SuccessResponse("showcase-list", showcases))

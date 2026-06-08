@@ -47,19 +47,8 @@ func RegisterPublicRoutes(r *gin.Engine, store *ConfigStore, repos *AppRepositor
 		c.JSON(http.StatusOK, SuccessResponse("public-runtime-status", stats))
 	})
 
-	r.GET("/api/public/model-routing/preview", func(c *gin.Context) {
-		config, err := store.LoadPublicSiteConfig()
-		if err != nil {
-			c.JSON(http.StatusInternalServerError, APIResponse{
-				Code:      5014,
-				Message:   err.Error(),
-				RequestID: "public-model-routing-preview-load-failed",
-			})
-			return
-		}
-
-		c.JSON(http.StatusOK, SuccessResponse("public-model-routing-preview", PreviewBackendSelection(config.ModelRouting)))
-	})
+	// 注：原 /api/public/model-routing/preview 已移除——它无鉴权直出 backend_id/name/base_url(上游网关)，
+	// 击穿白标且暴露可被直连/定向攻击的地址；前端只用 admin 版 /api/admin/settings/model-routing/preview。
 
 	r.GET("/api/payment/channels", func(c *gin.Context) {
 		config, err := store.LoadPublicSiteConfig()

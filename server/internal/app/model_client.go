@@ -8,13 +8,52 @@ import (
 	"fmt"
 	"io"
 	"mime/multipart"
+	"net"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 )
+
+// isBlockedSSRFIP 判断解析后的 IP 是否属于内网/回环/链路本地/云元数据等禁止访问的地址段。
+func isBlockedSSRFIP(ip net.IP) bool {
+	if ip == nil {
+		return true
+	}
+	return ip.IsLoopback() || ip.IsPrivate() || ip.IsUnspecified() ||
+		ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsMulticast()
+}
+
+// ssrfSafeHTTPClient 返回带 SSRF 防护的 HTTP 客户端：在连接层(解析后真实 IP)校验目标地址，
+// 拒绝内网/回环/169.254 云元数据等；并限制重定向跳数。Control 在每次拨号(含重定向)都复校，防 DNS rebinding。
+func ssrfSafeHTTPClient(timeout time.Duration) *http.Client {
+	dialer := &net.Dialer{
+		Timeout: 10 * time.Second,
+		Control: func(_ string, address string, _ syscall.RawConn) error {
+			host, _, err := net.SplitHostPort(address)
+			if err != nil {
+				return err
+			}
+			if isBlockedSSRFIP(net.ParseIP(host)) {
+				return fmt.Errorf("禁止访问内网/保留地址: %s", host)
+			}
+			return nil
+		},
+	}
+	return &http.Client{
+		Timeout:   timeout,
+		Transport: &http.Transport{DialContext: dialer.DialContext, TLSHandshakeTimeout: 10 * time.Second},
+		CheckRedirect: func(_ *http.Request, via []*http.Request) error {
+			if len(via) >= 5 {
+				return errors.New("重定向过多")
+			}
+			return nil
+		},
+	}
+}
 
 // 真实模型执行：调用 OpenAI 兼容网关（如 sub2api/shiyutv）的 /v1/images/generations。
 // 仅在 MODEL_SERVICE_ENABLED 且模型节点配置了 base_url+api_key 时启用；否则走沙箱本地预览。
@@ -379,7 +418,8 @@ func loadImageBytes(assetURL string) ([]byte, string, error) {
 		return nil, "", errors.New("无效的 data URI")
 	}
 	if strings.HasPrefix(u, "http://") || strings.HasPrefix(u, "https://") {
-		client := &http.Client{Timeout: 30 * time.Second}
+		// SSRF 防护：用户可控 URL，连接层校验解析后 IP，拒绝内网/回环/云元数据，限制重定向。
+		client := ssrfSafeHTTPClient(30 * time.Second)
 		resp, err := client.Get(u)
 		if err != nil {
 			return nil, "", err

@@ -2,13 +2,16 @@ package app
 
 import (
 	"crypto/hmac"
+	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"os"
 	"strings"
+	"sync"
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
@@ -20,14 +23,34 @@ import (
 // ErrAccountExists 表示邮箱/手机号已被注册。
 var ErrAccountExists = errors.New("account already exists")
 
-// authSigningSecret 返回 token 签名密钥。生产由 ValidateRuntimeConfig 强制要求强 JWT_SECRET；
-// 本地开发未配置时用固定兜底，仅用于联调。
+// releaseFallbackSecret 仅在 release 环境且 JWT_SECRET 异常缺失时使用：进程级随机密钥（每次启动不同），
+// 用于 fail-closed —— 绝不回退到公开硬编码常量，使任何用该常量伪造的 token 验签失败。
+var (
+	relSecretOnce sync.Once
+	relSecret     string
+)
+
+func releaseFallbackSecret() string {
+	relSecretOnce.Do(func() {
+		b := make([]byte, 32)
+		if _, err := rand.Read(b); err == nil {
+			relSecret = "rel-fallback-" + hex.EncodeToString(b)
+		}
+	})
+	return relSecret
+}
+
+// authSigningSecret 返回 token 签名密钥。release 环境由 ValidateRuntimeConfig 强制要求强 JWT_SECRET；
+// 万一为空，release 下用进程级随机密钥兜底（fail-closed，绝不用公开常量），仅本地开发才回退到固定联调密钥。
 func authSigningSecret() string {
 	secret := strings.TrimSpace(os.Getenv("JWT_SECRET"))
-	if secret == "" {
-		secret = "pixel-workshop-dev-signing-secret"
+	if secret != "" {
+		return secret
 	}
-	return secret
+	if IsReleaseEnv() {
+		return releaseFallbackSecret()
+	}
+	return "pixel-workshop-dev-signing-secret"
 }
 
 func hashPassword(plain string) (string, error) {
