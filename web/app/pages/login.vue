@@ -12,6 +12,22 @@
       </div>
 
       <div class="relative">
+        <h2 class="login-headline text-3xl font-bold leading-snug mb-3" style="color: #ffffff !important">用 AI 把创意<br />秒级变成商业作品</h2>
+        <p class="text-white/55 text-sm leading-relaxed mb-7 max-w-sm">图像、视频、文案、网站，一个账号全流程搞定。</p>
+        <ul class="space-y-3">
+          <li class="flex items-center gap-3 text-white/85 text-sm">
+            <span class="login-feat"><Check :size="13" aria-hidden="true" /></span> 文生图 / 图生图 / 电商商品图
+          </li>
+          <li class="flex items-center gap-3 text-white/85 text-sm">
+            <span class="login-feat"><Check :size="13" aria-hidden="true" /></span> 文生视频 / 一句话生成网站
+          </li>
+          <li class="flex items-center gap-3 text-white/85 text-sm">
+            <span class="login-feat"><Check :size="13" aria-hidden="true" /></span> 商业可用，生成失败自动退积分
+          </li>
+        </ul>
+      </div>
+
+      <div class="relative">
         <div class="w-8 h-0.5 bg-gold-600 mb-6 rounded-full" />
         <blockquote class="text-white/85 text-xl font-medium leading-[1.6] mb-8">
           “像素工坊让我们的内容产出效率提升了 8 倍，质量反而更好了。”
@@ -152,7 +168,7 @@
 </template>
 
 <script setup lang="ts">
-import { Eye, EyeOff, ArrowLeft, Loader2 } from 'lucide-vue-next'
+import { Eye, EyeOff, ArrowLeft, Loader2, Check } from 'lucide-vue-next'
 
 const router = useRouter()
 const { writeToken } = useAuthToken()
@@ -246,6 +262,16 @@ async function forgotPassword() {
 </script>
 
 <style scoped>
+/* 深色品牌区标题：盖过全局浅色主题对 h1-h6 的 !important 强制色 */
+.login-headline { color: #fff !important; }
+.login-feat {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; flex: 0 0 auto;
+  border-radius: 999px;
+  background: rgba(205, 166, 78, 0.18);
+  color: #EBD08A;
+  border: 1px solid rgba(205, 166, 78, 0.35);
+}
 .login-glow {
   animation: login-glow 7s ease-in-out infinite;
 }

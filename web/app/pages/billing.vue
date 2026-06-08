@@ -122,10 +122,10 @@
             :key="plan.amount"
             type="button"
             class="bl-pack"
-            :class="{ active: form.amount === plan.amount }"
+            :class="{ active: form.amount === plan.amount, recommended: isRecommended(plan) }"
             @click="selectPlan(plan)"
           >
-            <span v-if="plan.popular" class="bl-pack__tag">热门</span>
+            <span v-if="isRecommended(plan)" class="bl-pack__tag">推荐</span>
             <div class="bl-pack__credits">{{ Number(plan.credits).toLocaleString() }}</div>
             <div class="bl-pack__unit">{{ planUnit }}</div>
             <div class="bl-pack__price">¥{{ plan.amount }}</div>
@@ -192,6 +192,16 @@ const plans = ref<any[]>([])
 const transactions = ref<any[]>([])
 const statusText = ref('选择套餐或填写金额后创建订单。')
 const submitting = ref(false)
+
+// 推荐套餐：优先用后台标记的 popular，否则默认推荐中间档（引导转化）
+const recommendedAmount = computed(() => {
+  const list = plans.value
+  if (!list.length) return null
+  const flagged = list.find((p: any) => p.popular)
+  if (flagged) return flagged.amount
+  return list[Math.floor(list.length / 2)].amount
+})
+const isRecommended = (plan: any) => Boolean(plan.popular) || plan.amount === recommendedAmount.value
 
 const billingTab = ref<'plan' | 'credits'>('credits')
 const billingTabs = [
@@ -368,6 +378,8 @@ function selectPlan(plan: any) {
 }
 .bl-pack:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--ds-accent) 40%, var(--ds-border)); }
 .bl-pack.active { border-color: color-mix(in srgb, var(--ds-accent) 55%, var(--ds-border)); background: var(--ds-accent-soft); }
+.bl-pack.recommended { border-color: var(--ds-accent); box-shadow: 0 8px 22px color-mix(in srgb, var(--ds-accent) 18%, transparent); }
+.bl-pack.recommended:not(.active) { background: color-mix(in srgb, var(--ds-accent-soft) 55%, var(--ds-surface)); }
 .bl-pack__tag { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--ds-accent); color: #fff; font-size: 10px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
 .bl-pack__credits { color: var(--ds-heading); font-size: 24px; font-weight: 800; }
 .bl-pack__unit { color: var(--ds-muted); font-size: 12px; margin-bottom: 10px; }
