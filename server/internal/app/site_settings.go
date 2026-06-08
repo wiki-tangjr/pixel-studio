@@ -231,6 +231,16 @@ type MembershipSettingsConfig struct {
 	Tiers   []MembershipTierConfig `json:"tiers"`
 }
 
+// ModerationSettingsConfig 输出内容审核配置（M5）。供应商无关，后台可配/可切；未配置真实供应商时用敏感词兜底。
+type ModerationSettingsConfig struct {
+	Enabled   bool   `json:"enabled"`
+	Provider  string `json:"provider"`   // aliyun / tencent / netease / ""（空=仅敏感词兜底）
+	Action    string `json:"action"`     // block（拦截判失败）/ flag（仅标记）
+	Endpoint  string `json:"endpoint"`   // 供应商接入点（后台填）
+	AccessKey string `json:"access_key"` // 供应商密钥（后台填，敏感）
+	SecretKey string `json:"secret_key"` // 供应商密钥（后台填，敏感）
+}
+
 // WatermarkSettingsConfig 平台水印配置（M2）。默认对所有产出加「AI 显式标识 + 品牌」可见水印；
 // watermark_removable 会员下载时可去 AI 标识仅留品牌。隐式标识（元数据）始终写入、不可关。
 type WatermarkSettingsConfig struct {
@@ -249,6 +259,7 @@ type OperationsSettingsConfig struct {
 	Billing          BillingSettingsConfig          `json:"billing"`
 	Membership       MembershipSettingsConfig       `json:"membership"`
 	Watermark        WatermarkSettingsConfig        `json:"watermark"`
+	Moderation       ModerationSettingsConfig       `json:"moderation"`
 	Commission       CommissionSettingsConfig       `json:"commission"`
 	Agent            AgentSettingsConfig            `json:"agent"`
 	Storage          StorageSettingsConfig          `json:"storage"`
@@ -491,6 +502,11 @@ func DefaultOperationsSettingsConfig() OperationsSettingsConfig {
 			Position:  "bottom-right",
 			Opacity:   0.85,
 			FontSize:  28,
+		},
+		Moderation: ModerationSettingsConfig{
+			Enabled:  true,
+			Provider: "", // 默认仅敏感词兜底；接真实供应商后在后台填 provider+key
+			Action:   "flag",
 		},
 		Commission: CommissionSettingsConfig{
 			Enabled:         true,

@@ -68,6 +68,8 @@ func RegisterImageRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskR
 				RealModel:        realModel,
 				ModelBackend:     effectiveBackend,
 				Watermark:        config.OperationsSettings.Watermark,
+				Moderation:       config.OperationsSettings.Moderation,
+				SensitiveWords:   config.OperationsSettings.Security.SensitiveWords,
 				QueuePriority:    membership.QueuePriority,
 				ConcurrencyLimit: membership.ConcurrencyLimit,
 			}

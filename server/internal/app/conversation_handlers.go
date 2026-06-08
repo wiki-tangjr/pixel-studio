@@ -217,9 +217,11 @@ func RegisterConversationRoutes(r *gin.Engine, configStore *ConfigStore, convers
 			RefundOnFail:  true,
 			Notify:        true,
 			RecordModel:   true,
-			RecordStorage: true,
-			RecordAudit:   true,
-			Watermark:     config.OperationsSettings.Watermark,
+			RecordStorage:  true,
+			RecordAudit:    true,
+			Watermark:      config.OperationsSettings.Watermark,
+			Moderation:     config.OperationsSettings.Moderation,
+			SensitiveWords: config.OperationsSettings.Security.SensitiveWords,
 		})
 		task = taskRepo.UpdateTask(task)
 		c.JSON(http.StatusOK, SuccessResponse("conversation-generate-created", sanitizeTaskForUser(task)))

@@ -235,6 +235,8 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 			RealModel:        realModel,
 			ModelBackend:     backend,
 			Watermark:        config.OperationsSettings.Watermark,
+			Moderation:       config.OperationsSettings.Moderation,
+			SensitiveWords:   config.OperationsSettings.Security.SensitiveWords,
 			QueuePriority:    retryMem.QueuePriority,
 			ConcurrencyLimit: retryMem.ConcurrencyLimit,
 		})
@@ -283,9 +285,11 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 			RefundOnFail:  true,
 			Notify:        true,
 			RecordModel:   true,
-			RecordStorage: true,
-			RecordAudit:   true,
-			Watermark:     config.OperationsSettings.Watermark,
+			RecordStorage:  true,
+			RecordAudit:    true,
+			Watermark:      config.OperationsSettings.Watermark,
+			Moderation:     config.OperationsSettings.Moderation,
+			SensitiveWords: config.OperationsSettings.Security.SensitiveWords,
 		})
 		task = taskRepo.UpdateTask(task)
 		c.JSON(http.StatusOK, SuccessResponse("task-created", sanitizeTaskForUser(task)))

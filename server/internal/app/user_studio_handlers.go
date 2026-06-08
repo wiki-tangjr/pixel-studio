@@ -214,6 +214,8 @@ func RegisterUserStudioRoutes(r *gin.Engine, configStore *ConfigStore, businessS
 			RealModel:        realModel,
 			ModelBackend:     backend,
 			Watermark:        config.OperationsSettings.Watermark,
+			Moderation:       config.OperationsSettings.Moderation,
+			SensitiveWords:   config.OperationsSettings.Security.SensitiveWords,
 			QueuePriority:    vmem.QueuePriority,
 			ConcurrencyLimit: vmem.ConcurrencyLimit,
 		})

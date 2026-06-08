@@ -92,7 +92,7 @@ func TestCompleteTaskWithModelSetsAssets(t *testing.T) {
 	defer srv.Close()
 
 	task := TaskRecord{ID: 1, TaskType: "image_generate", Prompt: "p", GenerateNum: 1, Resolution: "1024x1024"}
-	out, err := CompleteTaskWithModel(task, ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"}, WatermarkSettingsConfig{})
+	out, err := CompleteTaskWithModel(task, ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"}, WatermarkSettingsConfig{}, ModerationSettingsConfig{}, nil)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -119,7 +119,7 @@ func TestCompleteTaskWithModelHandlesBase64(t *testing.T) {
 
 	t.Setenv("APP_GENERATED_DIR", t.TempDir())
 	task := TaskRecord{ID: 7, TaskType: "image_generate", Prompt: "p", GenerateNum: 1, Resolution: "1024x1024"}
-	out, err := CompleteTaskWithModel(task, ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"}, WatermarkSettingsConfig{})
+	out, err := CompleteTaskWithModel(task, ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"}, WatermarkSettingsConfig{}, ModerationSettingsConfig{}, nil)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -163,7 +163,7 @@ func TestCompleteTaskWithModelWatermarkSplit(t *testing.T) {
 	wm := WatermarkSettingsConfig{Enabled: true, AILabel: "AI生成", BrandText: "像素工坊", Position: "bottom-right", Opacity: 0.85, FontSize: 28}
 
 	task := TaskRecord{ID: 9, TaskType: "image_generate", Prompt: "p", GenerateNum: 1, Resolution: "1024x1024"}
-	out, err := CompleteTaskWithModel(task, ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"}, wm)
+	out, err := CompleteTaskWithModel(task, ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"}, wm, ModerationSettingsConfig{}, nil)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -233,7 +233,7 @@ func TestCompleteTaskWithModelEditPath(t *testing.T) {
 	}))
 	defer srv.Close()
 	task := TaskRecord{ID: 8, TaskType: "image_to_image", Prompt: "换背景", GenerateNum: 1, Resolution: "1024x1024", Metadata: map[string]interface{}{"input_asset_url": "/uploads/in.png"}}
-	out, err := CompleteTaskWithModel(task, ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"}, WatermarkSettingsConfig{})
+	out, err := CompleteTaskWithModel(task, ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"}, WatermarkSettingsConfig{}, ModerationSettingsConfig{}, nil)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -290,7 +290,7 @@ func TestCompleteTaskWithTextPlain(t *testing.T) {
 	}))
 	defer srv.Close()
 	task := TaskRecord{ID: 10, TaskType: "text_generate", Prompt: "写文案", Metadata: map[string]interface{}{}}
-	out, err := CompleteTaskWithModel(task, ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"}, WatermarkSettingsConfig{})
+	out, err := CompleteTaskWithModel(task, ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"}, WatermarkSettingsConfig{}, ModerationSettingsConfig{}, nil)
 	if err != nil {
 		t.Fatalf("err %v", err)
 	}
@@ -308,7 +308,7 @@ func TestCompleteTaskWithTextWeb(t *testing.T) {
 	}))
 	defer srv.Close()
 	task := TaskRecord{ID: 9, TaskType: "web_generate", Prompt: "做个落地页", Metadata: map[string]interface{}{}}
-	out, err := CompleteTaskWithModel(task, ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"}, WatermarkSettingsConfig{})
+	out, err := CompleteTaskWithModel(task, ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"}, WatermarkSettingsConfig{}, ModerationSettingsConfig{}, nil)
 	if err != nil {
 		t.Fatalf("err %v", err)
 	}

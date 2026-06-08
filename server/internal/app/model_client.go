@@ -273,7 +273,7 @@ func stripCodeFence(s string) string {
 }
 
 // CompleteTaskWithText 用真实文本/代码模型填充任务（文字工作台直接出文本；建站把 HTML 落盘并给预览 URL）。
-func CompleteTaskWithText(task TaskRecord, backend ModelBackendConfig, watermark WatermarkSettingsConfig) (TaskRecord, error) {
+func CompleteTaskWithText(task TaskRecord, backend ModelBackendConfig, watermark WatermarkSettingsConfig, moderation ModerationSettingsConfig, sensitiveWords []string) (TaskRecord, error) {
 	if task.Metadata == nil {
 		task.Metadata = map[string]interface{}{}
 	}
@@ -290,6 +290,13 @@ func CompleteTaskWithText(task TaskRecord, backend ModelBackendConfig, watermark
 			return task, err
 		}
 		html = stripCodeFence(html)
+		// 输出内容审核（M5）
+		if pass, label := moderateOutputText(html, moderation, sensitiveWords); !pass {
+			if moderationBlocks(moderation) {
+				return task, fmt.Errorf("生成网页未通过内容审核(%s)", label)
+			}
+			task.Metadata["moderation_flag"] = label
+		}
 		// AI 生成内容显式标识（合规）：在页面底部注入固定声明条。
 		if watermark.Enabled {
 			html = injectAIContentLabelHTML(html)
@@ -323,6 +330,13 @@ func CompleteTaskWithText(task TaskRecord, backend ModelBackendConfig, watermark
 	text, err := CallTextModel(textBackend, sys, task.Prompt)
 	if err != nil {
 		return task, err
+	}
+	// 输出内容审核（M5）
+	if pass, label := moderateOutputText(text, moderation, sensitiveWords); !pass {
+		if moderationBlocks(moderation) {
+			return task, fmt.Errorf("生成内容未通过审核(%s)", label)
+		}
+		task.Metadata["moderation_flag"] = label
 	}
 	// AI 生成内容显式标识（合规）：文末追加声明。
 	if watermark.Enabled {
@@ -566,12 +580,12 @@ func resolveImageURL(item ImageResult, taskID int64, index int, watermark Waterm
 }
 
 // CompleteTaskWithModel 用真实模型结果填充任务；失败时返回 error（由调用方标记失败并退款）。
-func CompleteTaskWithModel(task TaskRecord, backend ModelBackendConfig, watermark WatermarkSettingsConfig) (TaskRecord, error) {
+func CompleteTaskWithModel(task TaskRecord, backend ModelBackendConfig, watermark WatermarkSettingsConfig, moderation ModerationSettingsConfig, sensitiveWords []string) (TaskRecord, error) {
 	if task.Metadata == nil {
 		task.Metadata = map[string]interface{}{}
 	}
 	if isTextTaskType(task.TaskType) || isWebTaskType(task.TaskType) {
-		return CompleteTaskWithText(task, backend, watermark)
+		return CompleteTaskWithText(task, backend, watermark, moderation, sensitiveWords)
 	}
 	if isVideoTaskType(task.TaskType) {
 		return CompleteTaskWithVideo(task, backend)
@@ -614,6 +628,20 @@ func CompleteTaskWithModel(task TaskRecord, backend ModelBackendConfig, watermar
 	}
 	if len(assets) == 0 {
 		return task, errors.New("模型未返回可用图像")
+	}
+
+	// 输出内容审核（M5）：图片审核（仅配置真实供应商时生效）；block 策略下不通过判失败。
+	if moderation.Enabled {
+		for _, a := range assets {
+			if u, _ := a["url"].(string); u != "" {
+				if pass, label := moderateOutputImage(u, moderation); !pass {
+					if moderationBlocks(moderation) {
+						return task, fmt.Errorf("生成图片未通过内容审核(%s)", label)
+					}
+					task.Metadata["moderation_flag"] = label
+				}
+			}
+		}
 	}
 
 	now := time.Now()

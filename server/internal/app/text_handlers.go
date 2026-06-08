@@ -50,17 +50,23 @@ func RegisterTextRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 				return
 			}
 			effectiveBackend := backend
+			textMem := businessStore.CurrentMembership(auth.UserID, config.OperationsSettings.Membership)
 			opts := TaskCompletionOptions{
-				UserID:        auth.UserID,
-				Actor:         auth.Nickname,
-				IP:            c.ClientIP(),
-				RefundOnFail:  true,
-				Notify:        true,
-				RecordModel:   true,
-				RecordStorage: true,
-				RecordAudit:   true,
-				RealModel:     realModel,
-				ModelBackend:  effectiveBackend,
+				UserID:           auth.UserID,
+				Actor:            auth.Nickname,
+				IP:               c.ClientIP(),
+				RefundOnFail:     true,
+				Notify:           true,
+				RecordModel:      true,
+				RecordStorage:    true,
+				RecordAudit:      true,
+				RealModel:        realModel,
+				ModelBackend:     effectiveBackend,
+				Watermark:        config.OperationsSettings.Watermark,
+				Moderation:       config.OperationsSettings.Moderation,
+				SensitiveWords:   config.OperationsSettings.Security.SensitiveWords,
+				QueuePriority:    textMem.QueuePriority,
+				ConcurrencyLimit: textMem.ConcurrencyLimit,
 			}
 			if prepared.Metadata == nil {
 				prepared.Metadata = map[string]interface{}{}
