@@ -696,7 +696,7 @@ func (s *BusinessStateStore) CreateRechargeOrder(userID int64, req CreateRecharg
 	if req.Amount <= 0 {
 		req.Amount = billing.MinRechargeAmount
 	}
-	credits := req.Amount * billing.CreditRatio
+	credits := scaleMoney(req.Amount, billing.CreditRatio) // 定点：金额×比率，整数分四舍五入，杜绝积分尾差
 	if credits <= 0 {
 		credits = req.Amount
 	}
@@ -1046,13 +1046,13 @@ func creditWallet(wallets []WalletRecord, userID int64, amount float64) []Wallet
 	now := time.Now()
 	for index, item := range wallets {
 		if item.UserID == userID {
-			item.Balance += amount
+			item.Balance = addMoney(item.Balance, amount) // 定点：余额规整到分，杜绝累积尾差
 			item.UpdatedAt = now
 			wallets[index] = item
 			return wallets
 		}
 	}
-	return append(wallets, WalletRecord{UserID: userID, Balance: amount, Currency: "CNY", UpdatedAt: now})
+	return append(wallets, WalletRecord{UserID: userID, Balance: roundMoney(amount), Currency: "CNY", UpdatedAt: now})
 }
 
 func debitWallet(wallets []WalletRecord, userID int64, amount float64) []WalletRecord {
@@ -1063,7 +1063,7 @@ func debitWallet(wallets []WalletRecord, userID int64, amount float64) []WalletR
 	for index, item := range wallets {
 		if item.UserID == userID {
 			before := item.Balance
-			item.Balance -= amount
+			item.Balance = subMoney(item.Balance, amount) // 定点：余额规整到分
 			if item.Balance < 0 {
 				// 账本告警：余额不足被钳零，但对应流水仍记完整负额 → 逐笔流水累加 ≠ 钱包 Balance。
 				// 仅 admin 退款/超扣等特定时序可达；记录以便对账发现（不改对外扣减行为）。
@@ -1593,28 +1593,30 @@ func BuildWorksFromTasks(userID int64, tasks []TaskRecord, favoriteTaskIDs map[s
 
 func (s *BusinessStateStore) AffiliateOverview(userID int64, settings CommissionSettingsConfig) AffiliateOverviewRecord {
 	state, _ := s.stateStore.Load()
-	pending, settled := 0.0, 0.0
+	// 定点累加（分级整数）：避免逐笔 float 累加的二进制尾差，保证 Σ 与对账自洽。
+	var pendingFen, settledFen int64
 	for _, item := range state.AffiliateRecords {
 		if item.UserID != userID {
 			continue
 		}
 		if item.Status == "settled" {
-			settled += item.Commission
+			settledFen += yuanToFen(item.Commission)
 		} else {
-			pending += item.Commission
+			pendingFen += yuanToFen(item.Commission)
 		}
 	}
 	// 已占用余额 = 未被驳回的提现（pending/approved/paid 都计入），可提现 = 已结算 − 已占用。
-	committed := 0.0
+	var committedFen int64
 	for _, w := range state.Withdraws {
 		if w.UserID == userID && w.Status != "rejected" {
-			committed += w.Amount
+			committedFen += yuanToFen(w.Amount)
 		}
 	}
-	withdrawable := settled - committed
-	if withdrawable < 0 {
-		withdrawable = 0
+	withdrawableFen := settledFen - committedFen
+	if withdrawableFen < 0 {
+		withdrawableFen = 0
 	}
+	pending, settled, withdrawable := fenToYuan(pendingFen), fenToYuan(settledFen), fenToYuan(withdrawableFen)
 	invited := 0
 	for _, u := range state.AuthUsers {
 		if u.InvitedBy == userID {
@@ -1664,21 +1666,26 @@ func (s *BusinessStateStore) CreateWithdraw(userID int64, req CreateWithdrawRequ
 	var record WithdrawRecord
 	var bizErr error
 	_ = s.stateStore.Update(func(state *RuntimeState) {
-		settled := 0.0
+		// 定点（分级整数）：可提现 = 已结算 − 未驳回提现；比较用整数分，免 1e-6 epsilon hack。
+		var settledFen int64
 		for _, item := range state.AffiliateRecords {
 			if item.UserID == userID && item.Status == "settled" {
-				settled += item.Commission
+				settledFen += yuanToFen(item.Commission)
 			}
 		}
-		committed := 0.0
+		var committedFen int64
 		for _, w := range state.Withdraws {
 			if w.UserID == userID && w.Status != "rejected" {
-				committed += w.Amount
+				committedFen += yuanToFen(w.Amount)
 			}
 		}
-		withdrawable := settled - committed
-		if req.Amount > withdrawable+1e-6 {
-			bizErr = fmt.Errorf("可提现余额不足（当前可提现 %.2f）", withdrawable)
+		withdrawableFen := settledFen - committedFen
+		if yuanToFen(req.Amount) > withdrawableFen {
+			shown := withdrawableFen
+			if shown < 0 {
+				shown = 0
+			}
+			bizErr = fmt.Errorf("可提现余额不足（当前可提现 %.2f）", fenToYuan(shown))
 			return
 		}
 		record = WithdrawRecord{

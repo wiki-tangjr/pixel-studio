@@ -122,7 +122,7 @@ func (s *BusinessStateStore) CreditReferralCommission(order RechargeOrderRecord,
 			if beneficiary <= 0 || rate <= 0 {
 				return
 			}
-			commission := order.Amount * rate
+			commission := scaleMoney(order.Amount, rate) // 定点：整数分运算，杜绝 30×0.12=3.5999 尾差
 			if commission <= 0 {
 				return
 			}
