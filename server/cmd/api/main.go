@@ -18,18 +18,37 @@ func main() {
 	if app.IsReleaseEnv() {
 		gin.SetMode(gin.ReleaseMode)
 	}
+	// 最早期：把安装向导保存的 bootstrap.json 注入环境变量（env 优先），使重启后 DB/Redis/密钥生效。
+	app.ApplyBootstrapConfig()
+
 	if err := app.ValidateRuntimeConfig(); err != nil {
-		log.Fatalf("runtime config invalid: %v", err)
+		// 安装向导态（全新部署尚未配置）下放宽校验，让进程能起来serve向导；否则严格失败。
+		if app.SetupNeeded() {
+			log.Printf("安装向导模式：暂跳过严格配置校验（待向导完成）：%v", err)
+		} else {
+			log.Fatalf("runtime config invalid: %v", err)
+		}
 	}
 
 	r := gin.New()
 	repos, cleanup, err := app.BuildRepositories()
 	if err != nil {
-		log.Fatalf("build repositories failed: %v", err)
+		// 鸡蛋问题：全新部署 DB 尚未就绪时，回退 json 让安装向导能先跑起来。
+		if app.SetupNeeded() {
+			log.Printf("安装向导模式：存储后端不可用，临时回退 json 以serve向导：%v", err)
+			os.Setenv("APP_STORAGE_DRIVER", "json")
+			repos, cleanup, err = app.BuildRepositories()
+		}
+		if err != nil {
+			log.Fatalf("build repositories failed: %v", err)
+		}
 	}
 	defer cleanup()
+	// 启动后若 bootstrap 配了管理员且库内无管理员，幂等种入真实库。
+	repos.Business.SeedAdminFromBootstrap()
 	store := repos.Config
-	r.Use(gin.Logger(), gin.Recovery(), app.DynamicSecurityMiddleware(store))
+	r.Use(gin.Logger(), gin.Recovery(), app.SetupGateMiddleware(), app.DynamicSecurityMiddleware(store))
+	app.RegisterSetupRoutes(r, store, repos)
 	app.RegisterPublicRoutes(r, store, repos)
 	app.RegisterCreatorHubRoutes(r, store, repos)
 	app.RegisterShowcaseRoutes(r)
