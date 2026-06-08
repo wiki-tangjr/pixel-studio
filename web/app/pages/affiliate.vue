@@ -19,7 +19,9 @@
       </div>
     </section>
 
-    <section class="px-grid-3">
+    <AppSkeleton v-if="!ready" variant="grid" :count="3" :columns="3" height="160px" radius="16px" gap="14px" />
+
+    <section v-if="ready" class="px-grid-3">
       <article class="px-dark-card invite-card">
         <p class="px-eyebrow">INVITE LINK</p>
         <h2>{{ overview.invite_code || '未生成' }}</h2>
@@ -59,7 +61,8 @@
           <h2>返佣记录</h2>
         </div>
       </div>
-      <div class="record-list">
+      <AppSkeleton v-if="!ready" variant="lines" :lines="4" height="46px" radius="12px" gap="10px" />
+      <div v-else class="record-list">
         <article v-for="item in records" :key="item.id" class="record-row">
           <strong>{{ item.from_user }}</strong>
           <span>{{ item.level }} 级</span>
@@ -83,6 +86,7 @@ const { notifySuccess, notifyWarning } = useAppFeedback()
 const siteLogo = '/brand/pixel-workshop-logo.svg'
 const overview = ref<any>({})
 const records = ref<any[]>([])
+const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架，刷新保留内容）
 const statusText = ref('提现申请会进入后台审核，审核通过后按平台结算规则处理。')
 const submitting = ref(false)
 const withdraw = reactive({ amount: 100, account: '' })
@@ -90,12 +94,16 @@ const withdraw = reactive({ amount: 100, account: '' })
 onMounted(load)
 
 async function load() {
-  const [overviewResponse, recordsResponse] = await Promise.all([
-    apiFetch<any>('/api/affiliate/overview'),
-    apiFetch<any>('/api/affiliate/records')
-  ])
-  overview.value = overviewResponse.data || {}
-  records.value = recordsResponse.data || []
+  try {
+    const [overviewResponse, recordsResponse] = await Promise.all([
+      apiFetch<any>('/api/affiliate/overview'),
+      apiFetch<any>('/api/affiliate/records')
+    ])
+    overview.value = overviewResponse.data || {}
+    records.value = recordsResponse.data || []
+  } finally {
+    ready.value = true
+  }
 }
 
 async function submitWithdraw() {

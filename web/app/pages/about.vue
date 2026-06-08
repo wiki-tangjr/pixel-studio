@@ -18,7 +18,7 @@
         <NuxtLink class="px-btn-secondary" to="/workspace">进入用户中心</NuxtLink>
       </section>
 
-      <section class="px-grid-3">
+      <section v-reveal class="px-grid-3">
         <article v-for="item in values" :key="item.title" class="px-card">
           <p class="px-eyebrow">{{ item.eyebrow }}</p>
           <h2>{{ item.title }}</h2>
@@ -26,7 +26,7 @@
         </article>
       </section>
 
-      <section class="px-dark-card about-statement">
+      <section v-reveal class="px-dark-card about-statement">
         <p class="px-eyebrow">WHY IT WORKS</p>
         <h2>让客户先看见结果，再决定继续</h2>
         <p>落地页负责吸引，用户中心负责持续创作，代理商后台负责渠道，总后台负责统一配置和风控。</p>

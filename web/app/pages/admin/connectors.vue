@@ -23,35 +23,41 @@
     </section>
 
     <section class="connector-grid">
-      <article v-for="item in connectors" :key="item.id" class="px-card connector-card">
-        <header>
-          <span class="connector-icon">
-            <component :is="resolveIcon(item.icon)" :size="20" :stroke-width="1.9" />
-          </span>
-          <span class="px-tag">{{ item.status }}</span>
-        </header>
-        <div>
-          <p class="px-eyebrow">{{ item.category }}</p>
-          <h2>{{ item.name }}</h2>
-          <p>{{ item.description }}</p>
-        </div>
-        <div class="connector-keys">
-          <span v-for="key in item.required_keys" :key="key">{{ key }}</span>
-        </div>
-        <footer>
-          <small>{{ item.last_result || '待测试' }}</small>
-          <div class="connector-actions">
-            <button class="px-btn-secondary" type="button" :disabled="actingId === item.id" @click="testConnector(item)">
-              <LoaderCircle v-if="actingId === item.id" :size="15" :stroke-width="2" class="btn-icon--spin" />
-              <PlugZap v-else :size="15" :stroke-width="2" />
-              测试
-            </button>
-            <button class="px-btn-ghost" type="button" @click="toggleConnector(item)">
-              {{ item.enabled ? '停用' : '启用' }}
-            </button>
+      <!-- 首屏加载骨架 -->
+      <template v-if="!ready">
+        <AppSkeleton v-for="n in 6" :key="`sk-${n}`" height="260px" radius="16px" />
+      </template>
+      <template v-else>
+        <article v-for="item in connectors" :key="item.id" class="px-card connector-card">
+          <header>
+            <span class="connector-icon">
+              <component :is="resolveIcon(item.icon)" :size="20" :stroke-width="1.9" />
+            </span>
+            <span class="px-tag">{{ item.status }}</span>
+          </header>
+          <div>
+            <p class="px-eyebrow">{{ item.category }}</p>
+            <h2>{{ item.name }}</h2>
+            <p>{{ item.description }}</p>
           </div>
-        </footer>
-      </article>
+          <div class="connector-keys">
+            <span v-for="key in item.required_keys" :key="key">{{ key }}</span>
+          </div>
+          <footer>
+            <small>{{ item.last_result || '待测试' }}</small>
+            <div class="connector-actions">
+              <button class="px-btn-secondary" type="button" :disabled="actingId === item.id" @click="testConnector(item)">
+                <LoaderCircle v-if="actingId === item.id" :size="15" :stroke-width="2" class="btn-icon--spin" />
+                <PlugZap v-else :size="15" :stroke-width="2" />
+                测试
+              </button>
+              <button class="px-btn-ghost" type="button" @click="toggleConnector(item)">
+                {{ item.enabled ? '停用' : '启用' }}
+              </button>
+            </div>
+          </footer>
+        </article>
+      </template>
     </section>
   </PixelShell>
 </template>
@@ -81,6 +87,7 @@ const { apiFetch } = useApiClient()
 const { notifySuccess, notifyError } = useAppFeedback()
 const connectors = ref<Connector[]>([])
 const actingId = ref('')
+const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架）
 const iconMap: Record<string, Component> = { ChartNoAxesCombined, Cpu, CreditCard, Database, Mail }
 
 function resolveIcon(name: string) {
@@ -93,6 +100,8 @@ async function load() {
     connectors.value = res.data
   } catch (error: any) {
     notifyError('连接器加载失败', error?.data?.message || '请稍后重试。')
+  } finally {
+    ready.value = true
   }
 }
 

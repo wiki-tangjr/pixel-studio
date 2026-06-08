@@ -15,8 +15,10 @@
     <section class="px-split">
       <article class="px-dark-card">
         <p class="px-eyebrow">YOUR LINK</p>
-        <h2>{{ invite.invite_code || '加载中' }}</h2>
-        <p>{{ invite.invite_url || '邀请链接加载中' }}</p>
+        <AppSkeleton v-if="!ready" width="180px" height="28px" radius="8px" />
+        <h2 v-else>{{ invite.invite_code || '—' }}</h2>
+        <AppSkeleton v-if="!ready" width="100%" height="16px" radius="6px" style="margin-top: 10px" />
+        <p v-else>{{ invite.invite_url || '邀请链接暂不可用' }}</p>
         <div class="px-actions">
           <button class="px-btn-secondary" @click="copyInvite">复制链接</button>
           <NuxtLink class="px-btn-ghost" to="/agent/assets">推广素材</NuxtLink>
@@ -32,7 +34,8 @@
           <span class="px-tag">接口已接入</span>
         </div>
         <div class="px-data-table">
-          <article v-for="channel in invite.channels || []" :key="channel.name" class="px-data-row channel-row">
+          <AppSkeleton v-if="!ready" variant="lines" :lines="4" height="44px" gap="10px" lastWidth="100%" />
+          <article v-for="channel in (ready ? (invite.channels || []) : [])" :key="channel.name" class="px-data-row channel-row">
             <strong>{{ channel.name }}</strong>
             <span>点击 {{ channel.clicks }}</span>
             <span>注册 {{ channel.registered }}</span>
@@ -59,6 +62,7 @@ const { apiFetch, baseURL } = useApiClient()
 const { notifySuccess, notifyWarning } = useAppFeedback()
 const invite = ref<any>({})
 const loading = ref(false)
+const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架，刷新时保留内容）
 
 const playbooks = [
   { eyebrow: 'WECHAT', title: '私域转介绍', text: '适合老客户复购和朋友圈展示。' },
@@ -75,6 +79,7 @@ async function load() {
     invite.value = response.data || {}
   } finally {
     loading.value = false
+    ready.value = true
   }
 }
 

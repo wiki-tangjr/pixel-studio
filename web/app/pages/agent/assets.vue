@@ -12,7 +12,10 @@
       </div>
     </section>
 
-    <section class="px-grid-3">
+    <!-- 首屏加载骨架 -->
+    <AppSkeleton v-if="!ready" variant="grid" :count="3" :columns="3" height="220px" radius="16px" gap="16px" />
+
+    <section v-if="ready" class="px-grid-3">
       <article v-for="asset in assets" :key="asset.title" class="px-card asset-card">
         <p class="px-eyebrow">{{ asset.eyebrow }}</p>
         <h2>{{ asset.title }}</h2>
@@ -43,6 +46,7 @@ const { apiFetch } = useApiClient()
 const { notifySuccess, notifyWarning } = useAppFeedback()
 const assets = ref<any[]>([])
 const loading = ref(false)
+const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架，刷新保留内容）
 
 onMounted(load)
 
@@ -53,6 +57,7 @@ async function load() {
     assets.value = Array.isArray(response.data) ? response.data : []
   } finally {
     loading.value = false
+    ready.value = true
   }
 }
 

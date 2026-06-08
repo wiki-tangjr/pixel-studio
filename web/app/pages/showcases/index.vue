@@ -23,7 +23,10 @@
       </button>
     </section>
 
-    <section v-if="filteredShowcases.length" class="gallery-rail">
+    <!-- 首屏加载骨架：案例卡片网格 -->
+    <AppSkeleton v-if="!ready" variant="grid" :count="6" :columns="3" height="562px" radius="var(--ds-radius-card)" gap="18px" />
+
+    <section v-else-if="filteredShowcases.length" class="gallery-rail">
       <article v-for="item in filteredShowcases" :key="item.id" class="showcase-card">
         <img :alt="item.title" :src="item.image_url" />
         <div class="image-shade"></div>
@@ -43,7 +46,7 @@
     </section>
 
     <section v-else class="empty-state">
-      <p>正在载入案例内容...</p>
+      <p>暂无案例内容，可重新加载试试。</p>
       <button type="button" class="detail-link" @click="refresh">重新加载</button>
     </section>
   </div>
@@ -62,10 +65,17 @@ const sceneFilters = [
 
 const activeScene = ref('all')
 
-const { data, refresh } = await useFetch<any[]>(publicApiURL('/api/showcases'), {
+const { data, status, refresh } = await useFetch<any[]>(publicApiURL('/api/showcases'), {
   key: 'showcase-list-page',
   default: () => [],
   transform: (response) => response.data
+})
+
+// 首屏是否就绪：一旦请求结束（成功/失败均算）即置 true 并保持，避免骨架卡死，
+// 也避免 onMounted 再次 refresh 时骨架重新闪现（刷新时保留已加载内容）。
+const ready = ref(status.value === 'success' || status.value === 'error')
+watch(status, (value) => {
+  if (value === 'success' || value === 'error') ready.value = true
 })
 
 const showcases = computed(() => data.value || [])

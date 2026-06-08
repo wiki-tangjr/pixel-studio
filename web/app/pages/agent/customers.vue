@@ -16,7 +16,12 @@
         <NuxtLink to="/agent/invites" class="ac-cta"><UserPlus :size="16" aria-hidden="true" />邀请新客户</NuxtLink>
       </div>
 
-      <div class="ac-stats">
+      <!-- 首屏加载骨架 -->
+      <div v-if="!ready" class="ac-stats">
+        <AppSkeleton v-for="n in 3" :key="n" height="116px" radius="16px" />
+      </div>
+
+      <div v-if="ready" class="ac-stats">
         <div class="ac-stat"><div class="ac-stat__top"><span>客户总数</span><Users :size="16" aria-hidden="true" /></div><div class="ac-stat__value">{{ customers.length }}</div><div class="ac-stat__sub">{{ activeCount }} 位活跃</div></div>
         <div class="ac-stat"><div class="ac-stat__top"><span>累计充值</span><TrendingUp :size="16" aria-hidden="true" /></div><div class="ac-stat__value">¥{{ formatNum(totalRecharge) }}</div><div class="ac-stat__sub">名下客户合计</div></div>
         <div class="ac-stat"><div class="ac-stat__top"><span>任务总量</span><Mail :size="16" aria-hidden="true" /></div><div class="ac-stat__value">{{ formatNum(totalTasks) }}</div><div class="ac-stat__sub">客户图权限：{{ canViewWorks ? '开启' : '关闭' }}</div></div>
@@ -33,19 +38,27 @@
             <tr><th>客户</th><th class="r">累计充值</th><th class="r">任务量</th><th class="c">状态</th><th class="r">操作</th></tr>
           </thead>
           <tbody>
-            <tr v-for="c in filtered" :key="c.id">
-              <td><div class="ac-client"><span class="ac-avatar">{{ (c.nickname || '客')[0] }}</span><span><strong>{{ c.nickname || '未命名客户' }}</strong><small>#{{ c.id }}</small></span></div></td>
-              <td class="r ac-gold">¥{{ formatNum(c.recharge_amount) }}</td>
-              <td class="r ac-muted">{{ c.task_count || 0 }}</td>
-              <td class="c"><span class="ac-badge" :class="Number(c.recharge_amount) > 0 ? 'ok' : 'off'">{{ Number(c.recharge_amount) > 0 ? '活跃' : '待激活' }}</span></td>
-              <td class="r">
-                <div class="ac-ops">
-                  <NuxtLink to="/agent/invites" class="ac-iconbtn" aria-label="发送邀请" title="发送邀请"><Mail :size="15" aria-hidden="true" /></NuxtLink>
-                  <NuxtLink to="/agent/earnings" class="ac-iconbtn" aria-label="查看收益" title="查看收益"><MoreHorizontal :size="15" aria-hidden="true" /></NuxtLink>
-                </div>
-              </td>
-            </tr>
-            <tr v-if="filtered.length === 0"><td colspan="5" class="ac-empty">{{ customers.length === 0 ? '暂无名下客户，去邀请新客户吧。' : '没有匹配的客户。' }}</td></tr>
+            <!-- 首屏加载骨架行 -->
+            <template v-if="!ready">
+              <tr v-for="n in 6" :key="`sk-${n}`" class="ac-skrow">
+                <td colspan="5"><AppSkeleton height="20px" radius="8px" /></td>
+              </tr>
+            </template>
+            <template v-else>
+              <tr v-for="c in filtered" :key="c.id">
+                <td><div class="ac-client"><span class="ac-avatar">{{ (c.nickname || '客')[0] }}</span><span><strong>{{ c.nickname || '未命名客户' }}</strong><small>#{{ c.id }}</small></span></div></td>
+                <td class="r ac-gold">¥{{ formatNum(c.recharge_amount) }}</td>
+                <td class="r ac-muted">{{ c.task_count || 0 }}</td>
+                <td class="c"><span class="ac-badge" :class="Number(c.recharge_amount) > 0 ? 'ok' : 'off'">{{ Number(c.recharge_amount) > 0 ? '活跃' : '待激活' }}</span></td>
+                <td class="r">
+                  <div class="ac-ops">
+                    <NuxtLink to="/agent/invites" class="ac-iconbtn" aria-label="发送邀请" title="发送邀请"><Mail :size="15" aria-hidden="true" /></NuxtLink>
+                    <NuxtLink to="/agent/earnings" class="ac-iconbtn" aria-label="查看收益" title="查看收益"><MoreHorizontal :size="15" aria-hidden="true" /></NuxtLink>
+                  </div>
+                </td>
+              </tr>
+              <tr v-if="filtered.length === 0"><td colspan="5" class="ac-empty">{{ customers.length === 0 ? '暂无名下客户，去邀请新客户吧。' : '没有匹配的客户。' }}</td></tr>
+            </template>
           </tbody>
         </table>
       </div>
@@ -66,6 +79,7 @@ const siteLogo = '/brand/pixel-workshop-logo.svg'
 const customers = ref<any[]>([])
 const policy = ref<any>({})
 const search = ref('')
+const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架，刷新保留内容）
 
 const totalRecharge = computed(() => customers.value.reduce((s, i) => s + Number(i.recharge_amount || 0), 0))
 const totalTasks = computed(() => customers.value.reduce((s, i) => s + Number(i.task_count || 0), 0))
@@ -82,12 +96,16 @@ function formatNum(value: number | string) {
 
 onMounted(load)
 async function load() {
-  const [overviewRes, customersRes] = await Promise.all([
-    apiFetch<any>('/api/agent/overview'),
-    apiFetch<any>('/api/agent/customers')
-  ])
-  policy.value = overviewRes.data?.policy || {}
-  customers.value = customersRes.data || overviewRes.data?.customers || []
+  try {
+    const [overviewRes, customersRes] = await Promise.all([
+      apiFetch<any>('/api/agent/overview'),
+      apiFetch<any>('/api/agent/customers')
+    ])
+    policy.value = overviewRes.data?.policy || {}
+    customers.value = customersRes.data || overviewRes.data?.customers || []
+  } finally {
+    ready.value = true
+  }
 }
 async function refresh() { await load() }
 </script>

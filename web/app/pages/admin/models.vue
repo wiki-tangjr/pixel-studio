@@ -24,7 +24,12 @@
         <div class="am-stat"><div class="am-stat__label">总权重</div><div class="am-stat__value">{{ totalWeight }}</div><div class="am-stat__sub">加权调度</div></div>
       </div>
 
-      <div class="am-grid">
+      <!-- 首屏加载骨架 -->
+      <div v-if="!ready" class="am-grid">
+        <AppSkeleton v-for="n in 4" :key="`sk-${n}`" height="220px" radius="16px" />
+      </div>
+
+      <div v-if="ready" class="am-grid">
         <div v-for="m in models" :key="m.id" class="am-card" :class="{ off: !m.enabled }">
           <div class="am-card__top">
             <div class="am-card__name">
@@ -75,6 +80,7 @@ const siteLogo = '/brand/pixel-workshop-logo.svg'
 
 const providers = ref<any[]>([])
 const models = ref<any[]>([])
+const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架）
 
 const enabledCount = computed(() => models.value.filter((m) => m.enabled).length)
 const providerCount = computed(() => new Set([...models.value, ...providers.value].map((m) => m.backend_type).filter(Boolean)).size)
@@ -87,12 +93,16 @@ function capabilityLabel(v: string) {
 
 onMounted(load)
 async function load() {
-  const [providersRes, modelsRes] = await Promise.all([
-    apiFetch<any>('/api/admin/providers'),
-    apiFetch<any>('/api/admin/models')
-  ])
-  providers.value = providersRes.data?.items || providersRes.data || []
-  models.value = modelsRes.data?.items || modelsRes.data || []
+  try {
+    const [providersRes, modelsRes] = await Promise.all([
+      apiFetch<any>('/api/admin/providers'),
+      apiFetch<any>('/api/admin/models')
+    ])
+    providers.value = providersRes.data?.items || providersRes.data || []
+    models.value = modelsRes.data?.items || modelsRes.data || []
+  } finally {
+    ready.value = true
+  }
 }
 </script>
 

@@ -41,18 +41,26 @@
             <tr><th>任务</th><th>类型</th><th>模型节点</th><th class="c">张数</th><th>分辨率</th><th class="c">状态</th><th>时间</th></tr>
           </thead>
           <tbody>
-            <tr v-for="t in visible" :key="t.id">
-              <td>
-                <div class="at-task"><span class="at-id">#{{ t.id }}</span><span class="at-prompt">{{ t.prompt || '—' }}</span></div>
-              </td>
-              <td class="at-muted">{{ taskTypeLabel(t.task_type) }}</td>
-              <td class="at-muted">{{ t.backend_name || t.backend_id || '—' }}</td>
-              <td class="c at-muted">{{ t.generate_count || 1 }}</td>
-              <td class="at-muted">{{ t.resolution || '—' }}</td>
-              <td class="c"><span class="at-badge" :class="statusClass(t.status)">{{ statusLabel(t.status) }}</span></td>
-              <td class="at-muted at-nowrap">{{ formatDate(t.created_at) }}</td>
-            </tr>
-            <tr v-if="filtered.length === 0"><td colspan="7" class="at-empty">暂无任务记录。</td></tr>
+            <!-- 首屏加载骨架行 -->
+            <template v-if="!ready">
+              <tr v-for="n in 8" :key="`sk-${n}`">
+                <td colspan="7"><AppSkeleton height="20px" radius="8px" /></td>
+              </tr>
+            </template>
+            <template v-else>
+              <tr v-for="t in visible" :key="t.id">
+                <td>
+                  <div class="at-task"><span class="at-id">#{{ t.id }}</span><span class="at-prompt">{{ t.prompt || '—' }}</span></div>
+                </td>
+                <td class="at-muted">{{ taskTypeLabel(t.task_type) }}</td>
+                <td class="at-muted">{{ t.backend_name || t.backend_id || '—' }}</td>
+                <td class="c at-muted">{{ t.generate_count || 1 }}</td>
+                <td class="at-muted">{{ t.resolution || '—' }}</td>
+                <td class="c"><span class="at-badge" :class="statusClass(t.status)">{{ statusLabel(t.status) }}</span></td>
+                <td class="at-muted at-nowrap">{{ formatDate(t.created_at) }}</td>
+              </tr>
+              <tr v-if="filtered.length === 0"><td colspan="7" class="at-empty">暂无任务记录。</td></tr>
+            </template>
           </tbody>
         </table>
       </div>
@@ -75,6 +83,7 @@ const siteLogo = '/brand/pixel-workshop-logo.svg'
 
 const tasks = ref<any[]>([])
 const loading = ref(false)
+const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架，刷新保留内容）
 const search = ref('')
 const typeFilter = ref('all')
 const statusFilter = ref('all')
@@ -110,6 +119,7 @@ async function load() {
     tasks.value = response.data?.items || response.data || []
   } finally {
     loading.value = false
+    ready.value = true
   }
 }
 async function refresh() { await load() }

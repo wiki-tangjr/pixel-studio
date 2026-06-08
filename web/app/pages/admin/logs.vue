@@ -37,14 +37,22 @@
             <tr><th class="al-time-col">时间</th><th>操作人</th><th>操作</th><th>模块</th><th>IP</th></tr>
           </thead>
           <tbody>
-            <tr v-for="l in visible" :key="l.id">
-              <td class="al-muted al-nowrap">{{ formatDate(l.created_at) }}</td>
-              <td><strong class="al-actor">{{ l.actor || '系统' }}</strong></td>
-              <td>{{ l.action || '—' }}</td>
-              <td><span class="al-module">{{ l.module || '—' }}</span></td>
-              <td class="al-muted al-mono">{{ l.ip || '—' }}</td>
-            </tr>
-            <tr v-if="filtered.length === 0"><td colspan="5" class="al-empty">暂无日志记录。</td></tr>
+            <!-- 首屏加载骨架行 -->
+            <template v-if="!ready">
+              <tr v-for="n in 8" :key="`sk-${n}`">
+                <td colspan="5"><AppSkeleton height="20px" radius="8px" /></td>
+              </tr>
+            </template>
+            <template v-else>
+              <tr v-for="l in visible" :key="l.id">
+                <td class="al-muted al-nowrap">{{ formatDate(l.created_at) }}</td>
+                <td><strong class="al-actor">{{ l.actor || '系统' }}</strong></td>
+                <td>{{ l.action || '—' }}</td>
+                <td><span class="al-module">{{ l.module || '—' }}</span></td>
+                <td class="al-muted al-mono">{{ l.ip || '—' }}</td>
+              </tr>
+              <tr v-if="filtered.length === 0"><td colspan="5" class="al-empty">暂无日志记录。</td></tr>
+            </template>
           </tbody>
         </table>
       </div>
@@ -67,6 +75,7 @@ const siteLogo = '/brand/pixel-workshop-logo.svg'
 
 const logs = ref<any[]>([])
 const loading = ref(false)
+const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架，刷新保留内容）
 const search = ref('')
 const moduleFilter = ref('all')
 const showAll = ref(false)
@@ -94,6 +103,7 @@ async function load() {
     logs.value = response.data?.items || response.data || []
   } finally {
     loading.value = false
+    ready.value = true
   }
 }
 async function refresh() { await load() }

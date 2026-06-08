@@ -26,7 +26,9 @@
       <span class="library-count">{{ filteredWorks.length }} 件收藏</span>
     </section>
 
-    <section class="works-grid">
+    <AppSkeleton v-if="!ready" variant="grid" :count="9" :columns="3" height="290px" radius="16px" gap="14px" />
+
+    <section v-if="ready" class="works-grid">
       <article v-for="work in visibleWorks" :key="work.id" class="work-card">
         <div class="work-media">
           <img :src="work.image_url" :alt="work.title" />
@@ -40,7 +42,7 @@
           <p>{{ work.prompt }}</p>
         </div>
       </article>
-      <article v-if="filteredWorks.length === 0" class="px-dark-card empty-card">
+      <article v-if="ready && filteredWorks.length === 0" class="px-dark-card empty-card">
         <p class="px-eyebrow">NO FAVORITES</p>
         <h2>把高价值作品先收藏起来</h2>
         <NuxtLink class="px-btn-secondary" to="/works">查看我的作品</NuxtLink>
@@ -67,6 +69,7 @@ const { apiFetch } = useApiClient()
 const { confirmAction, notifySuccess } = useAppFeedback()
 const siteLogo = '/brand/pixel-workshop-logo.svg'
 const works = ref<any[]>([])
+const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架，刷新保留内容）
 const searchQuery = ref('')
 const showAll = ref(false)
 const libraryLimit = 12
@@ -82,9 +85,13 @@ const visibleWorks = computed(() => showAll.value ? filteredWorks.value : filter
 onMounted(load)
 
 async function load() {
-  const response = await apiFetch<any>('/api/me/favorites')
-  works.value = response.data || []
-  showAll.value = false
+  try {
+    const response = await apiFetch<any>('/api/me/favorites')
+    works.value = response.data || []
+    showAll.value = false
+  } finally {
+    ready.value = true
+  }
 }
 
 async function favorite(work: any) {

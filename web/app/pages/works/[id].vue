@@ -12,7 +12,24 @@
         <ArrowLeft :size="16" aria-hidden="true" />返回作品列表
       </button>
 
-      <div v-if="work" class="wd-grid">
+      <!-- 首屏加载骨架：大图 + 信息块 -->
+      <div v-if="!loaded" class="wd-grid">
+        <div class="wd-left">
+          <AppSkeleton height="100%" radius="var(--ds-radius-card)" style="aspect-ratio: 1 / 1" />
+          <div class="wd-actions">
+            <AppSkeleton width="160px" height="44px" radius="var(--ds-radius-control)" />
+            <AppSkeleton width="120px" height="44px" radius="var(--ds-radius-control)" />
+          </div>
+        </div>
+        <div class="wd-info">
+          <AppSkeleton width="60%" height="24px" />
+          <AppSkeleton height="96px" radius="var(--ds-radius-card)" />
+          <AppSkeleton height="120px" radius="var(--ds-radius-card)" />
+          <AppSkeleton height="96px" radius="var(--ds-radius-card)" />
+        </div>
+      </div>
+
+      <div v-else-if="work" class="wd-grid">
         <!-- Image + actions -->
         <div class="wd-left">
           <div class="wd-media">
@@ -81,9 +98,9 @@
 
       <div v-else class="wd-empty">
         <ImageIcon :size="34" aria-hidden="true" />
-        <strong>{{ loaded ? '未找到该作品' : '加载中…' }}</strong>
-        <span v-if="loaded">作品可能已被删除，或不属于当前账号。</span>
-        <NuxtLink v-if="loaded" to="/works" class="wd-primary">返回作品列表</NuxtLink>
+        <strong>未找到该作品</strong>
+        <span>作品可能已被删除，或不属于当前账号。</span>
+        <NuxtLink to="/works" class="wd-primary">返回作品列表</NuxtLink>
       </div>
 
       <!-- Related -->

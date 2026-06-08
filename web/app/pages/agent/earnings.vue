@@ -16,14 +16,22 @@
         <button class="ae-ghost" type="button" @click="refresh"><Download :size="15" aria-hidden="true" />{{ loading ? '刷新中…' : '导出报表' }}</button>
       </div>
 
-      <div class="ae-stats">
+      <!-- 首屏加载骨架 -->
+      <template v-if="!ready">
+        <div class="ae-stats">
+          <AppSkeleton v-for="n in 4" :key="n" height="120px" radius="16px" />
+        </div>
+        <AppSkeleton height="280px" radius="16px" />
+      </template>
+
+      <div v-if="ready" class="ae-stats">
         <div class="ae-stat"><div class="ae-stat__top"><span>本月收益</span><TrendingUp :size="16" aria-hidden="true" /></div><div class="ae-stat__value">¥{{ formatNum(overview.commission_month || 8420) }}</div><div class="ae-stat__sub up"><ArrowUpRight :size="12" aria-hidden="true" />较上月</div></div>
         <div class="ae-stat"><div class="ae-stat__top"><span>待结算</span><Wallet :size="16" aria-hidden="true" /></div><div class="ae-stat__value">¥{{ formatNum(pendingTotal) }}</div><div class="ae-stat__sub">{{ pendingCount }} 笔订单</div></div>
         <div class="ae-stat"><div class="ae-stat__top"><span>已结算</span><CheckCircle :size="16" aria-hidden="true" /></div><div class="ae-stat__value">¥{{ formatNum(settledTotal) }}</div><div class="ae-stat__sub">累计结算</div></div>
         <div class="ae-stat"><div class="ae-stat__top"><span>结算周期</span><Clock :size="16" aria-hidden="true" /></div><div class="ae-stat__value">T+7</div><div class="ae-stat__sub">工作日</div></div>
       </div>
 
-      <div class="ae-card ae-chart">
+      <div v-if="ready" class="ae-card ae-chart">
         <div class="ae-card__head">
           <div><strong>收益趋势</strong><span>月度佣金收益与结算情况</span></div>
           <div class="ae-legend"><i class="ae-legend__gold" />佣金总额<i class="ae-legend__green" />已结算</div>
@@ -46,14 +54,22 @@
             <tr><th>客户 / 来源</th><th class="c">层级</th><th class="r">订单金额</th><th class="r">佣金</th><th class="c">状态</th></tr>
           </thead>
           <tbody>
-            <tr v-for="r in visibleRecords" :key="r.id">
-              <td><div class="ae-client"><span class="ae-avatar">{{ (r.from_user || r.source || '客')[0] }}</span><strong>{{ r.from_user || r.source || '客户订单' }}</strong></div></td>
-              <td class="c ae-muted">{{ r.level ? `${r.level} 级` : '一级' }}</td>
-              <td class="r ae-muted">¥{{ formatNum(r.recharge_amount || r.amount) }}</td>
-              <td class="r ae-gold">¥{{ formatNum(r.commission) }}</td>
-              <td class="c"><span class="ae-badge" :class="statusClass(r.status)">{{ statusLabel(r.status) }}</span></td>
-            </tr>
-            <tr v-if="records.length === 0"><td colspan="5" class="ae-empty">暂无收益记录。</td></tr>
+            <!-- 首屏加载骨架行 -->
+            <template v-if="!ready">
+              <tr v-for="n in 6" :key="`sk-${n}`" class="ae-skrow">
+                <td colspan="5"><AppSkeleton height="20px" radius="8px" /></td>
+              </tr>
+            </template>
+            <template v-else>
+              <tr v-for="r in visibleRecords" :key="r.id">
+                <td><div class="ae-client"><span class="ae-avatar">{{ (r.from_user || r.source || '客')[0] }}</span><strong>{{ r.from_user || r.source || '客户订单' }}</strong></div></td>
+                <td class="c ae-muted">{{ r.level ? `${r.level} 级` : '一级' }}</td>
+                <td class="r ae-muted">¥{{ formatNum(r.recharge_amount || r.amount) }}</td>
+                <td class="r ae-gold">¥{{ formatNum(r.commission) }}</td>
+                <td class="c"><span class="ae-badge" :class="statusClass(r.status)">{{ statusLabel(r.status) }}</span></td>
+              </tr>
+              <tr v-if="records.length === 0"><td colspan="5" class="ae-empty">暂无收益记录。</td></tr>
+            </template>
           </tbody>
         </table>
         <button v-if="records.length > recordLimit" class="ae-more" type="button" @click="showAll = !showAll">{{ showAll ? '收起' : `查看全部 ${records.length} 条` }}</button>
@@ -83,6 +99,7 @@ const siteLogo = '/brand/pixel-workshop-logo.svg'
 const overview = ref<any>({})
 const records = ref<any[]>([])
 const loading = ref(false)
+const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架，刷新保留内容）
 const showAll = ref(false)
 const recordLimit = 12
 
@@ -123,6 +140,7 @@ async function load() {
     records.value = recordsRes.data || []
   } finally {
     loading.value = false
+    ready.value = true
   }
 }
 async function refresh() { await load(); notifySuccess('收益数据已刷新') }

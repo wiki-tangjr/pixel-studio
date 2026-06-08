@@ -14,7 +14,9 @@
       <input v-model="form.category" class="field" placeholder="分类" aria-label="模板分类" />
       <textarea v-model="form.prompt" class="textarea" placeholder="提示词内容" aria-label="提示词内容"></textarea>
     </section>
-    <section class="template-grid">
+    <!-- 首屏加载骨架（模板网格） -->
+    <AppSkeleton v-if="!ready" variant="grid" :count="6" :columns="3" height="210px" radius="16px" gap="12px" />
+    <section v-else class="template-grid">
       <article v-for="item in templates" :key="item.id" class="panel template-card">
         <p class="panel-title">{{ item.category }}</p>
         <h2>{{ item.title }}</h2>
@@ -35,10 +37,15 @@ const templates = ref<any[]>([])
 const scenes = studioSceneOptions
 const form = reactive({ title: '', scene_code: 'photo_studio', category: '', prompt: '', tags: [], enabled: true, version: 'v1' })
 const saving = ref(false)
+const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架，刷新保留内容）
 onMounted(load)
 async function load() {
-  const response = await apiFetch<any>('/api/admin/templates')
-  templates.value = response.data || []
+  try {
+    const response = await apiFetch<any>('/api/admin/templates')
+    templates.value = response.data || []
+  } finally {
+    ready.value = true
+  }
 }
 async function save() {
   if (!form.title.trim() || !form.prompt.trim()) {

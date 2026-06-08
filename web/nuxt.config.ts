@@ -17,6 +17,8 @@ export default defineNuxtConfig({
     }
   },
   app: {
+    // 全站路由切换过渡（纯透明度淡入淡出，out-in 旧页先退场，避免布局位移）
+    pageTransition: { name: 'page', mode: 'out-in' },
     head: {
       title: 'AI生图平台',
       meta: [

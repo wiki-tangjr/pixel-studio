@@ -9873,3 +9873,76 @@ html body :where(
 ) {
   font-variant-numeric: tabular-nums;
 }
+
+/* ============================================================
+   全站统一动效层 · 落地页质感铺到全部页面
+   （路由切换过渡 / Shell 内容级联入场 / 滚动揭示 / 骨架屏）
+   说明：上方 @media(prefers-reduced-motion) 已把全站 animation/transition
+   duration 降为 1ms，但不会重置 animation-delay；故本节末尾再对带 delay 的
+   入场/揭示元素显式关闭，避免前庭敏感用户看到内容延迟数百毫秒后才闪现。
+   ============================================================ */
+
+/* 1) 路由切换：纯透明度淡入淡出（不位移→不抖动布局）；mode=out-in 旧页先退场 */
+.page-enter-active { transition: opacity 240ms var(--ds-ease); }
+.page-leave-active { transition: opacity 130ms var(--ds-ease); }
+.page-enter-from,
+.page-leave-to { opacity: 0; }
+
+/* 2) Shell 内容级联入场：shell → 页面包裹层 → 各内容区块逐个上浮淡入。
+   选择器命中 .pixel-shell__main > 包裹层 > 区块（后台/代理/工作台/账户页通用结构），
+   无需逐页改动即可让 72 页里走 PixelShell 的内部页统一获得「内容依次浮现」的高级感。 */
+@keyframes ds-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+.pixel-shell__main > * > * {
+  animation: ds-rise 460ms var(--ds-ease) both;
+}
+.pixel-shell__main > * > *:nth-child(1) { animation-delay: 20ms; }
+.pixel-shell__main > * > *:nth-child(2) { animation-delay: 70ms; }
+.pixel-shell__main > * > *:nth-child(3) { animation-delay: 120ms; }
+.pixel-shell__main > * > *:nth-child(4) { animation-delay: 170ms; }
+.pixel-shell__main > * > *:nth-child(5) { animation-delay: 210ms; }
+.pixel-shell__main > * > *:nth-child(6) { animation-delay: 250ms; }
+.pixel-shell__main > * > *:nth-child(n+7) { animation-delay: 290ms; }
+
+/* 3) 滚动揭示：v-reveal 指令（plugins/reveal.client.ts）在元素进入视口时加 .is-revealed。
+   仅当 JS 就绪（<html class="reveal-ready">）才进入隐藏初始态——无 JS / SSR 首屏内容始终可见，避免白屏。 */
+.reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(16px);
+  will-change: opacity, transform;
+}
+.reveal-ready [data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+  transition: opacity 600ms var(--ds-ease), transform 600ms var(--ds-ease);
+}
+
+/* 4) 骨架屏：加载态占位 + 微光扫过（配合 <AppSkeleton> 组件） */
+.ds-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--ds-surface-2, #efe7da);
+  border-radius: 10px;
+}
+.ds-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  animation: ds-shimmer 1.25s ease-in-out infinite;
+}
+@keyframes ds-shimmer { 100% { transform: translateX(100%); } }
+
+/* reduced-motion：关闭带 delay 的级联/揭示与骨架微光，内容立即以终态可见 */
+@media (prefers-reduced-motion: reduce) {
+  html body .pixel-shell__main > * > *,
+  html body .reveal-ready [data-reveal] {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  html body .ds-skeleton::after { animation: none !important; }
+}

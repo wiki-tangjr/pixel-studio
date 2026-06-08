@@ -67,6 +67,12 @@
             </tr>
           </thead>
           <tbody>
+            <!-- 首屏加载骨架行 -->
+            <template v-if="!ready">
+              <tr v-for="n in 6" :key="`sk-${n}`" class="ord-skrow">
+                <td colspan="7"><AppSkeleton height="20px" radius="8px" /></td>
+              </tr>
+            </template>
             <template v-for="order in visibleOrders" :key="order.id">
               <tr class="ord-row" @click="expandedId = expandedId === order.id ? null : order.id">
                 <td><span class="ord-mono">{{ shortOrderNo(order.order_no) }}</span></td>
@@ -107,7 +113,7 @@
           </tbody>
         </table>
 
-        <div v-if="filteredOrders.length === 0" class="ord-empty">
+        <div v-if="ready && filteredOrders.length === 0" class="ord-empty">
           <FileText :size="30" aria-hidden="true" />
           <strong>暂无订单记录</strong>
           <span>{{ orders.length === 0 ? '充值后会在这里显示订单。' : '当前筛选条件下没有订单。' }}</span>
@@ -154,6 +160,7 @@ const wallet = ref<any>({ balance: 0, currency: 'CNY' })
 const operations = ref<any>({ billing: {} })
 const orders = ref<any[]>([])
 const transactions = ref<any[]>([])
+const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架，刷新保留内容）
 const search = ref('')
 const statusFilter = ref('all')
 const expandedId = ref<number | null>(null)
@@ -184,18 +191,22 @@ function formatPoints(value: number | string) {
 onMounted(load)
 
 async function load() {
-  const [walletResponse, ordersResponse, txnResponse, configResponse] = await Promise.all([
-    apiFetch<any>('/api/me/wallet'),
-    apiFetch<any>('/api/me/recharge-orders'),
-    apiFetch<any>('/api/wallet/transactions'),
-    apiFetch<any>('/api/public/config')
-  ])
-  wallet.value = walletResponse.data || wallet.value
-  orders.value = ordersResponse.data || []
-  transactions.value = txnResponse.data || []
-  operations.value = configResponse.data?.operations_settings || operations.value
-  showAllTransactions.value = false
-  showAllOrders.value = false
+  try {
+    const [walletResponse, ordersResponse, txnResponse, configResponse] = await Promise.all([
+      apiFetch<any>('/api/me/wallet'),
+      apiFetch<any>('/api/me/recharge-orders'),
+      apiFetch<any>('/api/wallet/transactions'),
+      apiFetch<any>('/api/public/config')
+    ])
+    wallet.value = walletResponse.data || wallet.value
+    orders.value = ordersResponse.data || []
+    transactions.value = txnResponse.data || []
+    operations.value = configResponse.data?.operations_settings || operations.value
+    showAllTransactions.value = false
+    showAllOrders.value = false
+  } finally {
+    ready.value = true
+  }
 }
 
 async function sandboxPay(order: any) {

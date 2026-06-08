@@ -8,37 +8,50 @@
     <section class="agent-admin-grid">
       <article class="panel">
         <p class="panel-title">代理申请</p>
-        <div v-for="application in data.applications" :key="application.id" class="row application">
-          <strong>{{ application.brand_name }}</strong>
-          <span>{{ industryLabel(application.industry) }}</span>
-          <span>{{ statusLabel(application.status) }}</span>
-          <button v-if="application.status === 'pending'" class="mini-btn" :disabled="reviewing === application.id" @click="reviewApplication(application, 'approved')">
-            {{ reviewing === application.id ? '处理中' : '通过' }}
-          </button>
-        </div>
-        <div v-if="!data.applications?.length" class="px-empty"><strong>暂无申请</strong><span>用户提交代理申请后会显示。</span></div>
+        <!-- 首屏加载骨架 -->
+        <AppSkeleton v-if="!ready" variant="lines" :lines="3" last-width="100%" height="46px" radius="12px" gap="8px" />
+        <template v-else>
+          <div v-for="application in data.applications" :key="application.id" class="row application">
+            <strong>{{ application.brand_name }}</strong>
+            <span>{{ industryLabel(application.industry) }}</span>
+            <span>{{ statusLabel(application.status) }}</span>
+            <button v-if="application.status === 'pending'" class="mini-btn" :disabled="reviewing === application.id" @click="reviewApplication(application, 'approved')">
+              {{ reviewing === application.id ? '处理中' : '通过' }}
+            </button>
+          </div>
+          <div v-if="!data.applications?.length" class="px-empty"><strong>暂无申请</strong><span>用户提交代理申请后会显示。</span></div>
+        </template>
       </article>
       <article class="panel">
         <p class="panel-title">代理商</p>
-        <div v-for="agent in data.agents" :key="agent.id" class="row">
-          <strong>{{ agent.brand_name }}</strong><span>{{ agent.subdomain }}</span><span class="status-chip">{{ agent.status }}</span>
-        </div>
-        <div v-if="!data.agents?.length" class="px-empty"><strong>暂无代理商</strong><span>代理申请通过后会显示。</span></div>
+        <AppSkeleton v-if="!ready" variant="lines" :lines="3" last-width="100%" height="46px" radius="12px" gap="8px" />
+        <template v-else>
+          <div v-for="agent in data.agents" :key="agent.id" class="row">
+            <strong>{{ agent.brand_name }}</strong><span>{{ agent.subdomain }}</span><span class="status-chip">{{ agent.status }}</span>
+          </div>
+          <div v-if="!data.agents?.length" class="px-empty"><strong>暂无代理商</strong><span>代理申请通过后会显示。</span></div>
+        </template>
       </article>
       <article class="panel">
         <p class="panel-title">域名</p>
-        <div v-for="domain in data.domains" :key="domain.id" class="row">
-          <strong>{{ domain.domain }}</strong><span>{{ domain.type }}</span><span class="status-chip">{{ domain.status }}</span>
-        </div>
-        <div v-if="!data.domains?.length" class="px-empty"><strong>暂无域名</strong><span>代理提交域名后会显示。</span></div>
+        <AppSkeleton v-if="!ready" variant="lines" :lines="3" last-width="100%" height="46px" radius="12px" gap="8px" />
+        <template v-else>
+          <div v-for="domain in data.domains" :key="domain.id" class="row">
+            <strong>{{ domain.domain }}</strong><span>{{ domain.type }}</span><span class="status-chip">{{ domain.status }}</span>
+          </div>
+          <div v-if="!data.domains?.length" class="px-empty"><strong>暂无域名</strong><span>代理提交域名后会显示。</span></div>
+        </template>
       </article>
     </section>
     <section class="panel">
       <p class="panel-title">客户概览</p>
-      <div v-for="customer in data.customers" :key="customer.id" class="row customer">
-        <strong>{{ customer.nickname }}</strong><span>充值 {{ customer.recharge_amount }}</span><span>任务 {{ customer.task_count }}</span>
-      </div>
-      <div v-if="!data.customers?.length" class="px-empty"><strong>暂无客户</strong><span>代理邀请客户后会显示。</span></div>
+      <AppSkeleton v-if="!ready" variant="lines" :lines="3" last-width="100%" height="46px" radius="12px" gap="8px" />
+      <template v-else>
+        <div v-for="customer in data.customers" :key="customer.id" class="row customer">
+          <strong>{{ customer.nickname }}</strong><span>充值 {{ customer.recharge_amount }}</span><span>任务 {{ customer.task_count }}</span>
+        </div>
+        <div v-if="!data.customers?.length" class="px-empty"><strong>暂无客户</strong><span>代理邀请客户后会显示。</span></div>
+      </template>
     </section>
   </AppAdminShell>
 </template>
@@ -49,6 +62,7 @@ const { apiFetch } = useApiClient()
 const { notifySuccess } = useAppFeedback()
 const data = ref<any>({ agents: [], customers: [], domains: [], applications: [] })
 const loading = ref(false)
+const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架，刷新保留内容）
 const reviewing = ref<number | null>(null)
 onMounted(load)
 async function load() {
@@ -58,6 +72,7 @@ async function load() {
     data.value = response.data || data.value
   } finally {
     loading.value = false
+    ready.value = true
   }
 }
 async function refresh() {

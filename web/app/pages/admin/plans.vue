@@ -23,8 +23,13 @@
         <div class="ap-stat"><div class="ap-stat__label">单位名称</div><div class="ap-stat__value">{{ unitName }}</div><div class="ap-stat__sub">计费单位</div></div>
       </div>
 
+      <!-- 首屏加载骨架：订阅档位 -->
+      <div v-if="!ready" class="ap-tiers">
+        <AppSkeleton v-for="n in 3" :key="`sk-tier-${n}`" height="320px" radius="16px" />
+      </div>
+
       <!-- Subscription tiers -->
-      <div class="ap-tiers">
+      <div v-if="ready" class="ap-tiers">
         <div v-for="t in tiers" :key="t.id" class="ap-tier" :class="{ off: !t.enabled }">
           <div class="ap-tier__top">
             <div class="ap-tier__name">
@@ -58,13 +63,21 @@
             <tr><th>积分数量</th><th class="r">售价</th><th class="r">单价</th><th class="r">名称</th></tr>
           </thead>
           <tbody>
-            <tr v-for="(p, i) in plans" :key="i">
-              <td><strong>{{ Number(p.credits).toLocaleString() }} {{ unitName }}</strong></td>
-              <td class="r ap-strong">¥{{ p.amount }}</td>
-              <td class="r ap-muted">¥{{ unitPrice(p) }}/{{ unitName }}</td>
-              <td class="r ap-muted">{{ p.label || '—' }}</td>
-            </tr>
-            <tr v-if="plans.length === 0"><td colspan="4" class="ap-empty">暂无积分包，请在运营设置配置。</td></tr>
+            <!-- 首屏加载骨架行 -->
+            <template v-if="!ready">
+              <tr v-for="n in 4" :key="`sk-pack-${n}`">
+                <td colspan="4"><AppSkeleton height="20px" radius="8px" /></td>
+              </tr>
+            </template>
+            <template v-else>
+              <tr v-for="(p, i) in plans" :key="i">
+                <td><strong>{{ Number(p.credits).toLocaleString() }} {{ unitName }}</strong></td>
+                <td class="r ap-strong">¥{{ p.amount }}</td>
+                <td class="r ap-muted">¥{{ unitPrice(p) }}/{{ unitName }}</td>
+                <td class="r ap-muted">{{ p.label || '—' }}</td>
+              </tr>
+              <tr v-if="plans.length === 0"><td colspan="4" class="ap-empty">暂无积分包，请在运营设置配置。</td></tr>
+            </template>
           </tbody>
         </table>
       </div>
@@ -106,6 +119,7 @@ const siteLogo = '/brand/pixel-workshop-logo.svg'
 const plans = ref<any[]>([])
 const billing = ref<any>({})
 const loading = ref(false)
+const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架）
 const showModal = ref(false)
 const draft = reactive({ name: '', price: '', credits: '', features: '' })
 
@@ -138,6 +152,7 @@ async function load() {
     billing.value = configRes.data?.operations_settings?.billing || {}
   } finally {
     loading.value = false
+    ready.value = true
   }
 }
 </script>

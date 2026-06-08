@@ -35,25 +35,33 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="item in submissions" :key="item.id">
-            <td><strong>{{ item.title }}</strong></td>
-            <td>{{ item.category }}</td>
-            <td>{{ item.author }}</td>
-            <td><span class="px-tag">{{ item.status }}</span></td>
-            <td>{{ item.reward_label }}</td>
-            <td>
-              <div class="review-actions">
-                <button class="px-btn-secondary" type="button" @click="review(item, 'approve')">
-                  <Check :size="15" :stroke-width="2" />
-                  通过
-                </button>
-                <button class="px-btn-ghost" type="button" @click="review(item, 'reject')">
-                  <X :size="15" :stroke-width="2" />
-                  拒绝
-                </button>
-              </div>
-            </td>
-          </tr>
+          <!-- 首屏加载骨架行 -->
+          <template v-if="!ready">
+            <tr v-for="n in 6" :key="`sk-${n}`">
+              <td colspan="6"><AppSkeleton height="20px" radius="8px" /></td>
+            </tr>
+          </template>
+          <template v-else>
+            <tr v-for="item in submissions" :key="item.id">
+              <td><strong>{{ item.title }}</strong></td>
+              <td>{{ item.category }}</td>
+              <td>{{ item.author }}</td>
+              <td><span class="px-tag">{{ item.status }}</span></td>
+              <td>{{ item.reward_label }}</td>
+              <td>
+                <div class="review-actions">
+                  <button class="px-btn-secondary" type="button" @click="review(item, 'approve')">
+                    <Check :size="15" :stroke-width="2" />
+                    通过
+                  </button>
+                  <button class="px-btn-ghost" type="button" @click="review(item, 'reject')">
+                    <X :size="15" :stroke-width="2" />
+                    拒绝
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </template>
         </tbody>
       </table>
     </section>
@@ -80,6 +88,7 @@ const siteLogo = '/brand/pixel-workshop-logo.svg'
 const { apiFetch } = useApiClient()
 const { notifySuccess, notifyError } = useAppFeedback()
 const submissions = ref<Submission[]>([])
+const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架）
 
 async function load() {
   try {
@@ -87,6 +96,8 @@ async function load() {
     submissions.value = res.data
   } catch (error: any) {
     notifyError('投稿列表加载失败', error?.data?.message || '请稍后重试。')
+  } finally {
+    ready.value = true
   }
 }
 

@@ -279,7 +279,12 @@
                           </span>
                           <span class="ws-model__credit">{{ model.credit_label || '按量计费' }}</span>
                         </button>
-                        <p v-if="!quickModels.length" class="ws-muted">模型加载中…</p>
+                        <template v-if="!quickModels.length">
+                          <template v-if="modelsStatus === 'pending' || modelsStatus === 'idle'">
+                            <AppSkeleton v-for="n in 4" :key="`mk-${n}`" height="58px" radius="12px" />
+                          </template>
+                          <p v-else class="ws-muted">暂无可用模型，请联系管理员配置。</p>
+                        </template>
                       </div>
                     </div>
 
@@ -579,7 +584,7 @@ const { data: toolsData, refresh: refreshTools } = await useFetch<ToolRecord[]>(
   transform: (response) => response.data
 })
 
-const { data: modelsData, refresh: refreshModels } = await useFetch<ModelRecord[]>(`${baseURL}/api/user/models`, {
+const { data: modelsData, refresh: refreshModels, status: modelsStatus } = await useFetch<ModelRecord[]>(`${baseURL}/api/user/models`, {
   key: 'user-studio-models',
   server: false,
   headers: authHeaders,

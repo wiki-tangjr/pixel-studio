@@ -41,7 +41,9 @@
       <span class="library-count">{{ filteredTasks.length }} 个项目</span>
     </section>
 
-    <section class="project-grid">
+    <AppSkeleton v-if="!ready" variant="grid" :count="9" :columns="3" height="280px" radius="16px" gap="14px" />
+
+    <section v-if="ready" class="project-grid">
       <article v-for="task in visibleTasks" :key="task.id" class="project-card">
         <img :src="taskImage(task)" :alt="task.prompt" />
         <div class="project-body">
@@ -62,7 +64,7 @@
         </div>
       </article>
 
-      <article v-if="filteredTasks.length === 0" class="px-dark-card empty-card">
+      <article v-if="ready && filteredTasks.length === 0" class="px-dark-card empty-card">
         <p class="px-eyebrow">EMPTY PROJECT</p>
         <h2>还没有项目记录</h2>
         <p>去行业工作台生成第一张图，结果会自动沉淀到这里。</p>
@@ -92,6 +94,7 @@ const { notifySuccess } = useAppFeedback()
 const siteLogo = '/brand/pixel-workshop-logo.svg'
 const tasks = ref<any[]>([])
 const loading = ref(false)
+const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架，刷新保留内容）
 const searchQuery = ref('')
 const statusFilter = ref('all')
 const showAll = ref(false)
@@ -122,6 +125,7 @@ async function load() {
     showAll.value = false
   } finally {
     loading.value = false
+    ready.value = true
   }
 }
 

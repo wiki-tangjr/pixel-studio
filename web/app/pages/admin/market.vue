@@ -22,7 +22,9 @@
       </div>
     </section>
 
-    <section class="admin-market-grid">
+    <!-- 首屏加载骨架（资源集合网格） -->
+    <AppSkeleton v-if="!ready" variant="grid" :count="6" :columns="3" height="200px" radius="16px" gap="14px" />
+    <section v-else class="admin-market-grid">
       <article v-for="collection in collections" :key="collection.kind" class="px-card admin-market-card">
         <header>
           <div>
@@ -61,6 +63,7 @@ const siteLogo = '/brand/pixel-workshop-logo.svg'
 const { apiFetch } = useApiClient()
 const { notifyError } = useAppFeedback()
 const collections = ref<Collection[]>([])
+const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架，刷新保留内容）
 
 async function load() {
   try {
@@ -69,6 +72,8 @@ async function load() {
     collections.value = results.map((res) => res.data)
   } catch (error: any) {
     notifyError('市场资源加载失败', error?.data?.message || '请稍后重试。')
+  } finally {
+    ready.value = true
   }
 }
 

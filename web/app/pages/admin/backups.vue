@@ -23,17 +23,23 @@
       </div>
 
       <div class="backup-list">
-        <article v-for="backup in backups" :key="backup.file_name" class="backup-row">
-          <div>
-            <strong>{{ backup.file_name }}</strong>
-            <small>{{ backup.kind || 'runtime-snapshot' }}</small>
-          </div>
-          <span>{{ backup.storage_driver || '-' }} / {{ backup.state_store_driver || '-' }}</span>
-          <span>{{ formatBytes(backup.size_bytes) }}</span>
-          <span>{{ formatHash(backup.checksum_sha256) }}</span>
-          <span>{{ formatTime(backup.created_at) }}</span>
-        </article>
-        <p v-if="backups.length === 0" class="hint">暂无备份，点击右上角创建第一份。</p>
+        <!-- 首屏加载骨架 -->
+        <template v-if="!ready">
+          <AppSkeleton v-for="n in 4" :key="`sk-${n}`" height="58px" radius="12px" />
+        </template>
+        <template v-else>
+          <article v-for="backup in backups" :key="backup.file_name" class="backup-row">
+            <div>
+              <strong>{{ backup.file_name }}</strong>
+              <small>{{ backup.kind || 'runtime-snapshot' }}</small>
+            </div>
+            <span>{{ backup.storage_driver || '-' }} / {{ backup.state_store_driver || '-' }}</span>
+            <span>{{ formatBytes(backup.size_bytes) }}</span>
+            <span>{{ formatHash(backup.checksum_sha256) }}</span>
+            <span>{{ formatTime(backup.created_at) }}</span>
+          </article>
+          <p v-if="backups.length === 0" class="hint">暂无备份，点击右上角创建第一份。</p>
+        </template>
       </div>
     </section>
 
@@ -106,6 +112,7 @@ const statusText = ref('暂无操作记录。')
 const loading = ref(false)
 const creating = ref(false)
 const verifying = ref(false)
+const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架）
 
 const artifactFailures = computed(() => artifact.value?.failed || [])
 const artifactWarnings = computed(() => artifact.value?.warnings || [])
@@ -138,7 +145,11 @@ const artifactStatusLabel = computed(() => {
 })
 
 onMounted(async () => {
-  await Promise.all([loadBackups(), loadArtifactVerification(true)])
+  try {
+    await Promise.all([loadBackups(), loadArtifactVerification(true)])
+  } finally {
+    ready.value = true
+  }
 })
 
 async function loadBackups() {

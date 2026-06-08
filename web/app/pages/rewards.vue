@@ -21,7 +21,9 @@
       </div>
     </section>
 
-    <section class="reward-grid">
+    <AppSkeleton v-if="!ready" variant="grid" :count="4" :columns="4" height="220px" radius="16px" gap="14px" />
+
+    <section v-if="ready" class="reward-grid">
       <article v-for="program in programs" :key="program.id" class="px-card reward-card">
         <p class="px-eyebrow">{{ program.category }}</p>
         <h2>{{ program.name }}</h2>
@@ -83,6 +85,7 @@ const siteLogo = '/brand/pixel-workshop-logo.svg'
 const { apiFetch } = useApiClient()
 const { notifySuccess, notifyError } = useAppFeedback()
 const programs = ref<RewardProgram[]>([])
+const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架）
 const submitting = ref(false)
 const form = reactive({ program_id: '', title: '', category: '' })
 
@@ -93,6 +96,8 @@ async function load() {
     if (!form.program_id && programs.value[0]) openSubmission(programs.value[0])
   } catch (error: any) {
     notifyError('激励计划加载失败', error?.data?.message || '请稍后重试。')
+  } finally {
+    ready.value = true
   }
 }
 

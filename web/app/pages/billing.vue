@@ -20,7 +20,8 @@
       </div>
 
       <!-- Current balance -->
-      <div class="bl-balance">
+      <AppSkeleton v-if="!ready" height="118px" radius="16px" />
+      <div v-if="ready" class="bl-balance">
         <div>
           <div class="bl-balance__label">当前余额</div>
           <div class="bl-balance__value">{{ formatPoints(wallet.balance) }} <span>{{ planUnit }}</span></div>
@@ -46,7 +47,8 @@
           当前会员：<strong>{{ myMembership.tier_name }}</strong>
           <span v-if="myMembership.current_period_end"> · 有效期至 {{ new Date(myMembership.current_period_end).toLocaleDateString('zh-CN') }}</span>
         </p>
-        <div class="bl-plans" role="radiogroup" aria-label="订阅套餐">
+        <AppSkeleton v-if="!ready" variant="grid" :count="3" :columns="3" height="320px" radius="16px" gap="18px" class="bl-plans-skeleton" />
+        <div v-if="ready" class="bl-plans" role="radiogroup" aria-label="订阅套餐">
           <div
             v-for="plan in subscriptionTiers"
             :key="plan.id"
@@ -120,7 +122,8 @@
 
       <!-- 购买积分 -->
       <template v-else>
-        <div class="bl-packs">
+        <AppSkeleton v-if="!ready" variant="grid" :count="5" :columns="5" height="138px" radius="16px" gap="14px" class="bl-packs-skeleton" />
+        <div v-if="ready" class="bl-packs">
           <button
             v-for="plan in plans"
             :key="plan.amount"
@@ -190,6 +193,7 @@ const router = useRouter()
 const siteLogo = computed(() => operations.value.logo_url || '/brand/pixel-workshop-logo.svg')
 const siteTitle = computed(() => operations.value.app_name || '像素工坊')
 const wallet = ref<any>({ balance: 0, currency: 'CNY' })
+const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架，刷新保留内容）
 const operations = ref<any>({ app_name: '像素工坊', logo_url: '/brand/pixel-workshop-logo.svg', payment: { providers: [] }, billing: { min_recharge_amount: 10 } })
 const orders = ref<any[]>([])
 const plans = ref<any[]>([])
@@ -272,33 +276,37 @@ watch(enabledProviders, (providers) => {
 })
 
 async function load() {
-  const [walletResponse, configResponse, ordersResponse, plansResponse, txnResponse, tiersResponse, memResponse] = await Promise.all([
-    apiFetch<any>('/api/me/wallet'),
-    apiFetch<any>('/api/public/config'),
-    apiFetch<any>('/api/me/recharge-orders'),
-    apiFetch<any>('/api/payment/plans'),
-    apiFetch<any>('/api/wallet/transactions'),
-    apiFetch<any>('/api/membership/tiers').catch(() => ({ data: { tiers: [] } })),
-    apiFetch<any>('/api/membership/me').catch(() => ({ data: {} }))
-  ])
-  wallet.value = walletResponse.data || wallet.value
-  operations.value = {
-    app_name: configResponse.data?.app_name || '像素工坊',
-    logo_url: configResponse.data?.logo_url || '/brand/pixel-workshop-logo.svg',
-    ...(configResponse.data?.operations_settings || operations.value)
+  try {
+    const [walletResponse, configResponse, ordersResponse, plansResponse, txnResponse, tiersResponse, memResponse] = await Promise.all([
+      apiFetch<any>('/api/me/wallet'),
+      apiFetch<any>('/api/public/config'),
+      apiFetch<any>('/api/me/recharge-orders'),
+      apiFetch<any>('/api/payment/plans'),
+      apiFetch<any>('/api/wallet/transactions'),
+      apiFetch<any>('/api/membership/tiers').catch(() => ({ data: { tiers: [] } })),
+      apiFetch<any>('/api/membership/me').catch(() => ({ data: {} }))
+    ])
+    wallet.value = walletResponse.data || wallet.value
+    operations.value = {
+      app_name: configResponse.data?.app_name || '像素工坊',
+      logo_url: configResponse.data?.logo_url || '/brand/pixel-workshop-logo.svg',
+      ...(configResponse.data?.operations_settings || operations.value)
+    }
+    orders.value = ordersResponse.data || []
+    plans.value = plansResponse.data?.plans || []
+    transactions.value = txnResponse.data || []
+    membershipTiers.value = tiersResponse.data?.tiers || []
+    myMembership.value = memResponse.data || {}
+    // 默认选中推荐档（中间档）
+    const tiers = subscriptionTiers.value
+    if (tiers.length && !tiers.some((t: any) => t.id === selectedTier.value)) {
+      selectedTier.value = (tiers.find((t: any) => t.recommended) || tiers[0]).id
+    }
+    form.amount = operations.value.billing?.min_recharge_amount || 10
+    if (enabledProviders.value.length > 0) form.provider_id = enabledProviders.value[0].id
+  } finally {
+    ready.value = true
   }
-  orders.value = ordersResponse.data || []
-  plans.value = plansResponse.data?.plans || []
-  transactions.value = txnResponse.data || []
-  membershipTiers.value = tiersResponse.data?.tiers || []
-  myMembership.value = memResponse.data || {}
-  // 默认选中推荐档（中间档）
-  const tiers = subscriptionTiers.value
-  if (tiers.length && !tiers.some((t: any) => t.id === selectedTier.value)) {
-    selectedTier.value = (tiers.find((t: any) => t.recommended) || tiers[0]).id
-  }
-  form.amount = operations.value.billing?.min_recharge_amount || 10
-  if (enabledProviders.value.length > 0) form.provider_id = enabledProviders.value[0].id
 }
 
 async function createOrder() {
@@ -394,6 +402,7 @@ function selectPlan(plan: any) {
 .bl-mem-now { margin: 0 0 16px; padding: 10px 14px; border-radius: var(--ds-radius-control); background: var(--ds-surface-muted, rgba(127,127,127,.08)); border: 1px solid var(--ds-border); color: var(--ds-text); font-size: 13px; }
 .bl-mem-now strong { color: var(--ds-heading); }
 .bl-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 24px; }
+.bl-plans-skeleton, .bl-packs-skeleton { margin-bottom: 24px; }
 .bl-plan {
   position: relative; padding: 22px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card);
   background: var(--ds-surface); cursor: pointer; transform: scale(0.96); z-index: 1;

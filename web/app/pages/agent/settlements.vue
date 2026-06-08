@@ -15,7 +15,8 @@
     <section class="px-grid-2">
       <article class="px-dark-card">
         <p class="px-eyebrow">AVAILABLE</p>
-        <h2>¥{{ overview.available_commission || overview.commission_month || 0 }}</h2>
+        <AppSkeleton v-if="!ready" height="40px" width="160px" radius="10px" />
+        <h2 v-else>¥{{ overview.available_commission || overview.commission_month || 0 }}</h2>
         <p>佣金记录、提现申请与管理员审核状态已走本地接口，生产环境接真实打款通道即可。</p>
       </article>
       <article class="px-card">
@@ -34,16 +35,20 @@
         <button class="px-btn" :disabled="loading" @click="refresh">{{ loading ? '刷新中' : '刷新' }}</button>
       </div>
       <div class="px-data-table">
-        <article v-for="item in records" :key="item.id" class="px-data-row record-row">
-          <strong>{{ item.from_user || '佣金记录' }}</strong>
-          <span>¥{{ item.commission || item.amount || 0 }}</span>
-          <span>{{ item.created_at ? new Date(item.created_at).toLocaleDateString('zh-CN') : '待同步' }}</span>
-          <span class="px-status" :class="item.status === 'settled' ? 'ok' : 'warn'">{{ statusLabel(item.status) }}</span>
-        </article>
-        <div v-if="records.length === 0" class="px-empty">
-          <strong>暂无结算记录</strong>
-          <span>产生返佣后可在这里查看状态。</span>
-        </div>
+        <!-- 首屏加载骨架 -->
+        <AppSkeleton v-if="!ready" variant="lines" :lines="6" height="20px" gap="18px" last-width="100%" />
+        <template v-else>
+          <article v-for="item in records" :key="item.id" class="px-data-row record-row">
+            <strong>{{ item.from_user || '佣金记录' }}</strong>
+            <span>¥{{ item.commission || item.amount || 0 }}</span>
+            <span>{{ item.created_at ? new Date(item.created_at).toLocaleDateString('zh-CN') : '待同步' }}</span>
+            <span class="px-status" :class="item.status === 'settled' ? 'ok' : 'warn'">{{ statusLabel(item.status) }}</span>
+          </article>
+          <div v-if="records.length === 0" class="px-empty">
+            <strong>暂无结算记录</strong>
+            <span>产生返佣后可在这里查看状态。</span>
+          </div>
+        </template>
       </div>
     </section>
   </AppAgentShell>
@@ -57,6 +62,7 @@ const { notifySuccess } = useAppFeedback()
 const overview = ref<any>({})
 const records = ref<any[]>([])
 const loading = ref(false)
+const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架，刷新保留内容）
 
 onMounted(load)
 
@@ -71,6 +77,7 @@ async function load() {
     records.value = settlementResponse.data || []
   } finally {
     loading.value = false
+    ready.value = true
   }
 }
 

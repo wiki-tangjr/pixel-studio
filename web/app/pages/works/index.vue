@@ -75,8 +75,11 @@
         </div>
       </Transition>
 
+      <!-- 加载态骨架屏 -->
+      <AppSkeleton v-if="loading" variant="grid" :count="9" :columns="3" height="240px" radius="16px" gap="18px" />
+
       <!-- Grid view -->
-      <div v-if="view === 'grid'" class="mw-grid">
+      <div v-if="!loading && view === 'grid'" class="mw-grid">
         <article v-for="work in visibleWorks" :key="work.id" class="mw-card group">
           <span
             class="mw-check"
@@ -124,7 +127,7 @@
       </div>
 
       <!-- List view -->
-      <div v-else class="mw-list">
+      <div v-else-if="!loading" class="mw-list">
         <table>
           <thead>
             <tr>
@@ -175,7 +178,7 @@
       </div>
 
       <!-- Empty -->
-      <div v-if="filteredWorks.length === 0" class="mw-empty">
+      <div v-if="!loading && filteredWorks.length === 0" class="mw-empty">
         <div class="mw-empty__icon"><ImageIcon :size="30" aria-hidden="true" /></div>
         <strong>暂无作品</strong>
         <span>{{ works.length === 0 ? '还没有创作任何作品，去工作台开始吧。' : '没有符合筛选条件的作品。' }}</span>
@@ -201,6 +204,7 @@ const router = useRouter()
 const siteLogo = '/brand/pixel-workshop-logo.svg'
 
 const works = ref<any[]>([])
+const loading = ref(true)
 const searchQuery = ref('')
 const activeScene = ref('all')
 const tab = ref<'all' | 'favorite' | 'recent'>('all')
@@ -238,9 +242,14 @@ const allSelected = computed(() => filteredWorks.value.length > 0 && filteredWor
 onMounted(load)
 
 async function load() {
-  const response = await apiFetch<any>('/api/me/works')
-  works.value = response.data || []
-  selected.value = new Set()
+  loading.value = true
+  try {
+    const response = await apiFetch<any>('/api/me/works')
+    works.value = response.data || []
+    selected.value = new Set()
+  } finally {
+    loading.value = false
+  }
 }
 
 function toggleSelect(id: number) {

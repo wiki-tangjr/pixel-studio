@@ -37,16 +37,24 @@
             <tr><th>订单号</th><th>用户</th><th>渠道</th><th class="r">金额</th><th class="r">积分</th><th class="c">状态</th><th>时间</th></tr>
           </thead>
           <tbody>
-            <tr v-for="o in visible" :key="o.id">
-              <td><span class="ao-mono">{{ shortNo(o.order_no) }}</span></td>
-              <td class="ao-muted">#{{ o.user_id }}</td>
-              <td class="ao-muted">{{ providerLabel(o.provider_id) }}</td>
-              <td class="r"><strong>¥{{ o.amount }}</strong></td>
-              <td class="r ao-gold">+{{ formatNum(o.credits) }}</td>
-              <td class="c"><span class="ao-badge" :class="statusClass(o.status)">{{ statusLabel(o.status) }}</span></td>
-              <td class="ao-muted ao-nowrap">{{ formatDate(o.created_at) }}</td>
-            </tr>
-            <tr v-if="filtered.length === 0"><td colspan="7" class="ao-empty">暂无订单。</td></tr>
+            <!-- 首屏加载骨架行 -->
+            <template v-if="!ready">
+              <tr v-for="n in 8" :key="`sk-${n}`">
+                <td colspan="7"><AppSkeleton height="20px" radius="8px" /></td>
+              </tr>
+            </template>
+            <template v-else>
+              <tr v-for="o in visible" :key="o.id">
+                <td><span class="ao-mono">{{ shortNo(o.order_no) }}</span></td>
+                <td class="ao-muted">#{{ o.user_id }}</td>
+                <td class="ao-muted">{{ providerLabel(o.provider_id) }}</td>
+                <td class="r"><strong>¥{{ o.amount }}</strong></td>
+                <td class="r ao-gold">+{{ formatNum(o.credits) }}</td>
+                <td class="c"><span class="ao-badge" :class="statusClass(o.status)">{{ statusLabel(o.status) }}</span></td>
+                <td class="ao-muted ao-nowrap">{{ formatDate(o.created_at) }}</td>
+              </tr>
+              <tr v-if="filtered.length === 0"><td colspan="7" class="ao-empty">暂无订单。</td></tr>
+            </template>
           </tbody>
         </table>
       </div>
@@ -69,6 +77,7 @@ const siteLogo = '/brand/pixel-workshop-logo.svg'
 
 const orders = ref<any[]>([])
 const loading = ref(false)
+const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架，刷新保留内容）
 const search = ref('')
 const statusFilter = ref('all')
 const showAll = ref(false)
@@ -103,6 +112,7 @@ async function load() {
     orders.value = response.data?.items || response.data || []
   } finally {
     loading.value = false
+    ready.value = true
   }
 }
 async function refresh() { await load() }

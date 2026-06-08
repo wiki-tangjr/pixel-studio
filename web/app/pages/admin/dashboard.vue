@@ -17,8 +17,23 @@
         <button class="ad-ghost" type="button" :disabled="loading" :aria-busy="loading" @click="refreshDashboard">{{ loading ? '刷新中…' : '刷新数据' }}</button>
       </div>
 
+      <!-- 首屏加载骨架 -->
+      <template v-if="!ready">
+        <div class="ad-kpis">
+          <AppSkeleton v-for="n in 4" :key="n" height="120px" radius="16px" />
+        </div>
+        <div class="ad-charts">
+          <AppSkeleton height="248px" radius="16px" />
+          <AppSkeleton height="248px" radius="16px" />
+        </div>
+        <div class="ad-bottom">
+          <AppSkeleton height="220px" radius="16px" />
+          <AppSkeleton height="220px" radius="16px" />
+        </div>
+      </template>
+
       <!-- KPI cards -->
-      <div class="ad-kpis">
+      <div v-if="ready" class="ad-kpis">
         <div v-for="k in kpis" :key="k.label" class="ad-kpi">
           <div class="ad-kpi__top">
             <span class="ad-kpi__icon" :style="{ background: k.bg, color: k.color }"><component :is="k.icon" :size="16" aria-hidden="true" /></span>
@@ -31,7 +46,7 @@
       </div>
 
       <!-- Charts row -->
-      <div class="ad-charts">
+      <div v-if="ready" class="ad-charts">
         <div class="ad-card ad-trend">
           <div class="ad-card__head">
             <div><strong>7 日趋势</strong><span>任务量 · 成功量</span></div>
@@ -62,7 +77,7 @@
       </div>
 
       <!-- Status + alerts -->
-      <div class="ad-bottom">
+      <div v-if="ready" class="ad-bottom">
         <div class="ad-card">
           <div class="ad-card__head">
             <strong>系统状态</strong>
@@ -107,6 +122,7 @@ const { notifySuccess } = useAppFeedback()
 const siteLogo = '/brand/pixel-workshop-logo.svg'
 const dashboard = ref<any>({ overview: {}, recent_tasks: [], recent_orders: [], model_routing_preview: {} })
 const loading = ref(false)
+const ready = ref(false) // 首屏数据是否已就绪（仅首次加载显示骨架，刷新时保留内容不闪烁）
 
 const kpis = computed(() => {
   const o = dashboard.value.overview || {}
@@ -181,6 +197,7 @@ async function loadDashboard() {
     dashboard.value = response.data || dashboard.value
   } finally {
     loading.value = false
+    ready.value = true
   }
 }
 async function refreshDashboard() { await loadDashboard(); notifySuccess('数据大盘已刷新') }

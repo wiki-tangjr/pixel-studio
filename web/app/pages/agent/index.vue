@@ -16,8 +16,20 @@
         <button class="ag-cta" type="button" :disabled="saving" @click="save">{{ saving ? '同步中…' : '同步设置' }}</button>
       </div>
 
+      <!-- 首屏加载骨架 -->
+      <template v-if="!ready">
+        <div class="ag-stats">
+          <AppSkeleton v-for="n in 4" :key="n" height="120px" radius="16px" />
+        </div>
+        <div class="ag-charts">
+          <AppSkeleton height="232px" radius="16px" />
+          <AppSkeleton height="232px" radius="16px" />
+        </div>
+        <AppSkeleton height="260px" radius="16px" />
+      </template>
+
       <!-- Stats -->
-      <div class="ag-stats">
+      <div v-if="ready" class="ag-stats">
         <div v-for="s in stats" :key="s.label" class="ag-stat">
           <div class="ag-stat__top"><span>{{ s.label }}</span><component :is="s.icon" :size="16" :style="{ color: s.color }" aria-hidden="true" /></div>
           <div class="ag-stat__value">{{ s.value }}</div>
@@ -30,7 +42,7 @@
       </div>
 
       <!-- Charts row -->
-      <div class="ag-charts">
+      <div v-if="ready" class="ag-charts">
         <div class="ag-card ag-chart">
           <div class="ag-card__head">
             <div><strong>收益趋势</strong><span>近 6 个月每月佣金收益</span></div>
@@ -62,7 +74,7 @@
       </div>
 
       <!-- Recent clients -->
-      <div class="ag-card ag-table-card">
+      <div v-if="ready" class="ag-card ag-table-card">
         <div class="ag-card__head pad">
           <strong>最新客户</strong>
           <NuxtLink to="/agent/customers" class="ag-link">查看全部<ChevronRight :size="13" aria-hidden="true" /></NuxtLink>
@@ -107,6 +119,7 @@ const profile = ref<any>({})
 const policy = ref<any>({})
 const customers = ref<any[]>([])
 const saving = ref(false)
+const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架，刷新保留内容）
 const form = reactive({ brand_name: '', subdomain: '', custom_domain: '', whitelabel_enabled: false, retail_markup_rate: 0 })
 
 const earningsData = [
@@ -157,17 +170,21 @@ function formatNum(value: number | string) {
 onMounted(load)
 
 async function load() {
-  const response = await apiFetch<any>('/api/agent/overview')
-  profile.value = response.data?.profile || {}
-  policy.value = response.data?.policy || {}
-  customers.value = response.data?.customers || []
-  Object.assign(form, {
-    brand_name: profile.value.brand_name || '高级视觉代理',
-    subdomain: profile.value.subdomain || 'agent',
-    custom_domain: profile.value.custom_domain || '',
-    whitelabel_enabled: Boolean(profile.value.whitelabel_enabled),
-    retail_markup_rate: profile.value.retail_markup_rate || 0
-  })
+  try {
+    const response = await apiFetch<any>('/api/agent/overview')
+    profile.value = response.data?.profile || {}
+    policy.value = response.data?.policy || {}
+    customers.value = response.data?.customers || []
+    Object.assign(form, {
+      brand_name: profile.value.brand_name || '高级视觉代理',
+      subdomain: profile.value.subdomain || 'agent',
+      custom_domain: profile.value.custom_domain || '',
+      whitelabel_enabled: Boolean(profile.value.whitelabel_enabled),
+      retail_markup_rate: profile.value.retail_markup_rate || 0
+    })
+  } finally {
+    ready.value = true
+  }
 }
 
 async function save() {

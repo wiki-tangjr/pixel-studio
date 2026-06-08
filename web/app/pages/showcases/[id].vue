@@ -15,7 +15,20 @@
       </NuxtLink>
     </AppTopbar>
 
-    <section v-if="showcase" class="detail-grid">
+    <!-- 远程详情首屏加载骨架（标题/图/信息块） -->
+    <section v-if="detailLoading" class="detail-grid">
+      <article class="visual-card">
+        <AppSkeleton height="620px" radius="0" />
+      </article>
+      <article class="info-card detail-skel">
+        <AppSkeleton width="120px" height="32px" radius="var(--ds-radius-control)" />
+        <AppSkeleton variant="lines" :lines="4" height="18px" gap="18px" />
+        <AppSkeleton height="120px" radius="var(--ds-radius-lg)" />
+        <AppSkeleton variant="lines" :lines="2" height="14px" gap="12px" lastWidth="40%" />
+      </article>
+    </section>
+
+    <section v-else-if="showcase" class="detail-grid">
       <article class="visual-card">
         <img :alt="showcase.title" :src="showcase.image_url" />
       </article>
@@ -68,8 +81,8 @@
 
     <section v-else class="empty-state">
       <SearchX :size="26" aria-hidden="true" />
-      <h2>{{ isRemoteId ? '正在载入案例详情' : '没有找到这个案例' }}</h2>
-      <p>{{ isRemoteId ? '如果等待较久，可以重新加载一次。' : '这个案例地址不是有效编号，先回到案例广场继续浏览。' }}</p>
+      <h2>没有找到这个案例</h2>
+      <p>{{ isRemoteId ? '案例可能已下架，可重新加载或返回案例广场继续浏览。' : '这个案例地址不是有效编号，先回到案例广场继续浏览。' }}</p>
       <button v-if="isRemoteId" type="button" class="secondary-action" @click="refresh">
         <RefreshCcw :size="16" aria-hidden="true" />
         重新加载
@@ -111,13 +124,13 @@ const localShowcase = computed(() => {
     image_url: item.image,
     prompt_excerpt: item.prompt,
     resolution: item.resolution,
-    model_name: 'gpt-image-2',
+    model_name: '商业视觉模型',
     tags: [scene.short, item.category, item.ratio].filter(Boolean),
     description: item.summary
   }
 })
 
-const { data, refresh } = await useFetch<any>(publicApiURL(`/api/showcases/${routeId.value}`), {
+const { data, status: detailStatus, refresh } = await useFetch<any>(publicApiURL(`/api/showcases/${routeId.value}`), {
   key: `showcase-detail-${routeId.value}`,
   immediate: isRemoteId.value && !localShowcase.value,
   default: () => null,
@@ -126,6 +139,8 @@ const { data, refresh } = await useFetch<any>(publicApiURL(`/api/showcases/${rou
 })
 
 const showcase = computed(() => localShowcase.value || data.value)
+// 远程详情是否仍在加载（仅对有效远程编号；本地样例无需等待）
+const detailLoading = computed(() => isRemoteId.value && !localShowcase.value && (detailStatus.value === 'pending' || detailStatus.value === 'idle'))
 
 function sceneLabel(value: string) {
   return studioSceneLabel(value)
@@ -204,6 +219,13 @@ onMounted(() => {
 
 .info-card {
   padding: 28px;
+}
+
+/* 详情加载骨架：纵向均匀间距 */
+.detail-skel {
+  display: grid;
+  gap: 18px;
+  align-content: start;
 }
 
 .scene-badge {

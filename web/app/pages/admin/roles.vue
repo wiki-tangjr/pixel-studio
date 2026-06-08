@@ -19,22 +19,28 @@
 
       <div class="ar-grid">
         <div class="ar-list">
-          <button
-            v-for="role in roles"
-            :key="role.id"
-            type="button"
-            class="ar-role"
-            :class="{ active: selected?.id === role.id }"
-            @click="selected = role"
-          >
-            <div class="ar-role__top">
-              <span class="ar-role__name"><Shield :size="15" aria-hidden="true" />{{ role.name }}</span>
-              <span v-if="!role.editable" class="ar-sys">系统角色</span>
-            </div>
-            <div class="ar-role__desc">{{ role.description }}</div>
-            <div class="ar-role__meta"><Users :size="13" aria-hidden="true" />{{ (role.permissions || []).length }} 项权限</div>
-          </button>
-          <p v-if="roles.length === 0" class="ar-empty">暂无角色。</p>
+          <!-- 首屏加载骨架 -->
+          <template v-if="!ready">
+            <AppSkeleton v-for="n in 4" :key="`sk-${n}`" height="92px" radius="16px" />
+          </template>
+          <template v-else>
+            <button
+              v-for="role in roles"
+              :key="role.id"
+              type="button"
+              class="ar-role"
+              :class="{ active: selected?.id === role.id }"
+              @click="selected = role"
+            >
+              <div class="ar-role__top">
+                <span class="ar-role__name"><Shield :size="15" aria-hidden="true" />{{ role.name }}</span>
+                <span v-if="!role.editable" class="ar-sys">系统角色</span>
+              </div>
+              <div class="ar-role__desc">{{ role.description }}</div>
+              <div class="ar-role__meta"><Users :size="13" aria-hidden="true" />{{ (role.permissions || []).length }} 项权限</div>
+            </button>
+            <p v-if="roles.length === 0" class="ar-empty">暂无角色。</p>
+          </template>
         </div>
 
         <div v-if="selected" class="ar-detail">
@@ -79,6 +85,7 @@ const siteLogo = '/brand/pixel-workshop-logo.svg'
 
 const roles = ref<any[]>([])
 const selected = ref<any>(null)
+const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架）
 
 const domainLabels: Record<string, string> = {
   site: '站点', model: '模型', payment: '支付', agent: '代理', risk: '风控', role: '权限',
@@ -111,9 +118,13 @@ function has(key: string) {
 
 onMounted(load)
 async function load() {
-  const response = await apiFetch<any>('/api/admin/roles')
-  roles.value = response.data || []
-  selected.value = roles.value[0] || null
+  try {
+    const response = await apiFetch<any>('/api/admin/roles')
+    roles.value = response.data || []
+    selected.value = roles.value[0] || null
+  } finally {
+    ready.value = true
+  }
 }
 </script>
 

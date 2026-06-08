@@ -5,16 +5,28 @@
       <NuxtLink class="nav-btn" to="/admin/operations">合规设置</NuxtLink>
     </AppTopbar>
     <section class="risk-grid">
-      <article v-for="item in riskItems" :key="item.label" class="panel metric-card">
-        <span>{{ item.label }}</span>
-        <strong>{{ item.value }}</strong>
-      </article>
+      <!-- 首屏加载骨架 -->
+      <template v-if="!ready">
+        <AppSkeleton v-for="n in 4" :key="`sk-metric-${n}`" height="92px" radius="16px" />
+      </template>
+      <template v-else>
+        <article v-for="item in riskItems" :key="item.label" class="panel metric-card">
+          <span>{{ item.label }}</span>
+          <strong>{{ item.value }}</strong>
+        </article>
+      </template>
     </section>
     <section class="panel">
       <p class="panel-title">操作日志</p>
-      <article v-for="log in logs" :key="log.id" class="row">
-        <strong>{{ log.actor }}</strong><span>{{ log.module }}</span><span>{{ log.action }}</span><span>{{ formatTime(log.created_at) }}</span>
-      </article>
+      <!-- 首屏加载骨架行 -->
+      <template v-if="!ready">
+        <AppSkeleton variant="lines" :lines="5" gap="14px" height="18px" />
+      </template>
+      <template v-else>
+        <article v-for="log in logs" :key="log.id" class="row">
+          <strong>{{ log.actor }}</strong><span>{{ log.module }}</span><span>{{ log.action }}</span><span>{{ formatTime(log.created_at) }}</span>
+        </article>
+      </template>
     </section>
   </AppAdminShell>
 </template>
@@ -24,6 +36,7 @@ definePageMeta({ middleware: ['admin'] })
 const { apiFetch } = useApiClient()
 const risk = ref<any>({})
 const logs = ref<any[]>([])
+const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架）
 const riskItems = computed(() => [
   { label: '内容审核', value: risk.value.content_review_enabled ? '开启' : '关闭' },
   { label: '人机检测', value: risk.value.human_verification_enabled ? '开启' : '关闭' },
@@ -31,12 +44,16 @@ const riskItems = computed(() => [
   { label: '日志保留', value: `${risk.value.audit_log_retention_days || 0} 天` }
 ])
 onMounted(async () => {
-  const [riskResponse, logsResponse] = await Promise.all([
-    apiFetch<any>('/api/admin/risk-control'),
-    apiFetch<any>('/api/admin/logs')
-  ])
-  risk.value = riskResponse.data || {}
-  logs.value = logsResponse.data || []
+  try {
+    const [riskResponse, logsResponse] = await Promise.all([
+      apiFetch<any>('/api/admin/risk-control'),
+      apiFetch<any>('/api/admin/logs')
+    ])
+    risk.value = riskResponse.data || {}
+    logs.value = logsResponse.data || []
+  } finally {
+    ready.value = true
+  }
 })
 function formatTime(value: string) { return value ? new Date(value).toLocaleString('zh-CN') : '-' }
 </script>

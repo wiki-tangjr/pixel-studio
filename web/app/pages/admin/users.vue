@@ -39,21 +39,29 @@
             <tr><th>用户</th><th>邮箱</th><th>手机</th><th>语言</th><th>注册时间</th><th class="c">状态</th></tr>
           </thead>
           <tbody>
-            <tr v-for="u in visible" :key="u.id">
-              <td>
-                <div class="au-user">
-                  <img v-if="u.avatar_url" :src="u.avatar_url" :alt="u.nickname" loading="lazy" />
-                  <span v-else class="au-avatar">{{ (u.nickname || u.email || 'U')[0] }}</span>
-                  <span><strong>{{ u.nickname || '未命名' }}</strong><small>#{{ u.id }}</small></span>
-                </div>
-              </td>
-              <td class="au-muted">{{ u.email || '—' }}</td>
-              <td class="au-muted">{{ u.mobile || '—' }}</td>
-              <td class="au-muted">{{ localeLabel(u.locale) }}</td>
-              <td class="au-muted au-nowrap">{{ formatDate(u.created_at) }}</td>
-              <td class="c"><span class="au-badge ok">正常</span></td>
-            </tr>
-            <tr v-if="filtered.length === 0"><td colspan="6" class="au-empty">{{ users.length === 0 ? '暂无注册用户。' : '没有匹配的用户。' }}</td></tr>
+            <!-- 首屏加载骨架行 -->
+            <template v-if="!ready">
+              <tr v-for="n in 8" :key="`sk-${n}`" class="au-skrow">
+                <td colspan="6"><AppSkeleton height="20px" radius="8px" /></td>
+              </tr>
+            </template>
+            <template v-else>
+              <tr v-for="u in visible" :key="u.id">
+                <td>
+                  <div class="au-user">
+                    <img v-if="u.avatar_url" :src="u.avatar_url" :alt="u.nickname" loading="lazy" />
+                    <span v-else class="au-avatar">{{ (u.nickname || u.email || 'U')[0] }}</span>
+                    <span><strong>{{ u.nickname || '未命名' }}</strong><small>#{{ u.id }}</small></span>
+                  </div>
+                </td>
+                <td class="au-muted">{{ u.email || '—' }}</td>
+                <td class="au-muted">{{ u.mobile || '—' }}</td>
+                <td class="au-muted">{{ localeLabel(u.locale) }}</td>
+                <td class="au-muted au-nowrap">{{ formatDate(u.created_at) }}</td>
+                <td class="c"><span class="au-badge ok">正常</span></td>
+              </tr>
+              <tr v-if="filtered.length === 0"><td colspan="6" class="au-empty">{{ users.length === 0 ? '暂无注册用户。' : '没有匹配的用户。' }}</td></tr>
+            </template>
           </tbody>
         </table>
       </div>
@@ -76,6 +84,7 @@ const siteLogo = '/brand/pixel-workshop-logo.svg'
 
 const users = ref<any[]>([])
 const loading = ref(false)
+const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架）
 const search = ref('')
 const localeFilter = ref('all')
 const showAll = ref(false)
@@ -113,6 +122,7 @@ async function load() {
     users.value = response.data?.items || response.data || []
   } finally {
     loading.value = false
+    ready.value = true
   }
 }
 async function refresh() { await load() }
