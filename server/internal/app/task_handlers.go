@@ -2,6 +2,8 @@ package app
 
 import (
 	"net/http"
+	"os"
+	"path/filepath"
 	"strconv"
 	"time"
 
@@ -84,6 +86,48 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 			"result_assets": task.Metadata["result_assets"],
 			"compare":       task.Metadata["compare"],
 		}))
+	})
+
+	// 按会员档下载：从私有目录取干净原图，依会员档动态加水印后返回字节（即梦式：免费=AI标识+品牌，会员可去AI标识仅留品牌）。
+	// ?index=1（与 result_assets 对齐，默认 1）；?remove_ai=1 仅当会员档 watermark_removable 时生效。
+	// 无干净副本（水印关闭/下载失败）时返回 409，前端回退直接下载预览（公开）URL。
+	tasks.GET("/:id/download", func(c *gin.Context) {
+		auth, _ := GetAuthContext(c)
+		id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, APIResponse{Code: 4064, Message: "invalid task id", RequestID: "task-download-id-invalid"})
+			return
+		}
+		task, err := taskRepo.FindTask(id)
+		if err != nil || !taskOwnedBy(task, auth.UserID) {
+			c.JSON(http.StatusNotFound, APIResponse{Code: 4065, Message: "task not found", RequestID: "task-download-not-found"})
+			return
+		}
+		index := 1
+		if v := c.Query("index"); v != "" {
+			if n, convErr := strconv.Atoi(v); convErr == nil && n > 0 {
+				index = n
+			}
+		}
+		cleanName := cleanAssetName(task.Metadata, index-1)
+		if cleanName == "" || !isSafeAssetName(cleanName) {
+			c.JSON(http.StatusConflict, APIResponse{Code: 4091, Message: "无干净原图可下载，请从预览图下载", RequestID: "task-download-no-clean"})
+			return
+		}
+		cleanBytes, readErr := os.ReadFile(filepath.Join(privateGeneratedDir(), cleanName))
+		if readErr != nil {
+			c.JSON(http.StatusConflict, APIResponse{Code: 4092, Message: "原图不可用，请从预览图下载", RequestID: "task-download-read-failed"})
+			return
+		}
+		config, _ := configStore.LoadPublicSiteConfig()
+		membership := businessStore.CurrentMembership(auth.UserID, config.OperationsSettings.Membership)
+		removeAI := membership.WatermarkRemovable && c.Query("remove_ai") == "1"
+		out, wmErr := applyImageWatermark(cleanBytes, config.OperationsSettings.Watermark, removeAI)
+		if wmErr != nil {
+			out = cleanBytes
+		}
+		c.Header("Content-Disposition", "attachment; filename=\""+cleanName+"\"")
+		c.Data(http.StatusOK, "image/png", out)
 	})
 
 	tasks.POST("/:id/retry", func(c *gin.Context) {
@@ -189,6 +233,7 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 			RecordAudit:   true,
 			RealModel:     realModel,
 			ModelBackend:  backend,
+			Watermark:     config.OperationsSettings.Watermark,
 		})
 		c.JSON(http.StatusAccepted, SuccessResponse("task-retry-accepted", sanitizeTaskForUser(task)))
 	})
@@ -237,6 +282,7 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 			RecordModel:   true,
 			RecordStorage: true,
 			RecordAudit:   true,
+			Watermark:     config.OperationsSettings.Watermark,
 		})
 		task = taskRepo.UpdateTask(task)
 		c.JSON(http.StatusOK, SuccessResponse("task-created", sanitizeTaskForUser(task)))

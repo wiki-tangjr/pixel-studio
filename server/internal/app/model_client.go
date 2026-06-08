@@ -273,7 +273,7 @@ func stripCodeFence(s string) string {
 }
 
 // CompleteTaskWithText 用真实文本/代码模型填充任务（文字工作台直接出文本；建站把 HTML 落盘并给预览 URL）。
-func CompleteTaskWithText(task TaskRecord, backend ModelBackendConfig) (TaskRecord, error) {
+func CompleteTaskWithText(task TaskRecord, backend ModelBackendConfig, watermark WatermarkSettingsConfig) (TaskRecord, error) {
 	if task.Metadata == nil {
 		task.Metadata = map[string]interface{}{}
 	}
@@ -290,6 +290,10 @@ func CompleteTaskWithText(task TaskRecord, backend ModelBackendConfig) (TaskReco
 			return task, err
 		}
 		html = stripCodeFence(html)
+		// AI 生成内容显式标识（合规）：在页面底部注入固定声明条。
+		if watermark.Enabled {
+			html = injectAIContentLabelHTML(html)
+		}
 		dir := strings.TrimSpace(os.Getenv("APP_GENERATED_DIR"))
 		if dir == "" {
 			dir = "../web/public/generated"
@@ -320,11 +324,28 @@ func CompleteTaskWithText(task TaskRecord, backend ModelBackendConfig) (TaskReco
 	if err != nil {
 		return task, err
 	}
+	// AI 生成内容显式标识（合规）：文末追加声明。
+	if watermark.Enabled {
+		text = strings.TrimRight(text, "\n") + "\n\n———\n本内容由 AI 生成"
+	}
 	task.Status = "succeeded"
 	task.Metadata["execution_mode"] = "model"
 	task.Metadata["result_text"] = text
 	task.Metadata["finished_at"] = now
 	return task, nil
+}
+
+// injectAIContentLabelHTML 在生成页面注入「本内容由 AI 生成」显式标识条（合规）。
+// 优先插到 </body> 之前；无 body 标签则追加到末尾。
+func injectAIContentLabelHTML(html string) string {
+	banner := `<div style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;` +
+		`background:rgba(17,17,17,.82);color:#fff;font-size:12px;text-align:center;padding:6px 12px;` +
+		`font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;">本内容由 AI 生成</div>`
+	lower := strings.ToLower(html)
+	if idx := strings.LastIndex(lower, "</body>"); idx >= 0 {
+		return html[:idx] + banner + html[idx:]
+	}
+	return html + banner
 }
 
 // loadImageBytes 读取输入图字节：支持 data: URI、远程 http(s)、本地 /uploads 或 /generated 路径。
@@ -461,48 +482,96 @@ func CallImageEdit(backend ModelBackendConfig, prompt string, imageData []byte, 
 }
 
 // resolveImageURL 把单个结果落成可访问 URL：远程 url 直接用；b64 落盘到 APP_GENERATED_DIR 并返回 /generated 路径。
-func resolveImageURL(item ImageResult, taskID int64, index int) (string, error) {
+func publicGeneratedDir() string {
+	if dir := strings.TrimSpace(os.Getenv("APP_GENERATED_DIR")); dir != "" {
+		return dir
+	}
+	return "../web/public/generated"
+}
+
+// privateGeneratedDir 干净原图私有目录（不静态托管；仅鉴权下载端点读取，供会员下干净版）。
+func privateGeneratedDir() string {
+	if dir := strings.TrimSpace(os.Getenv("APP_PRIVATE_GENERATED_DIR")); dir != "" {
+		return dir
+	}
+	return "data/generated-clean"
+}
+
+// resolveImageURL 把单个结果落盘并加水印，返回 (公开水印图 URL, 干净原图文件名, error)：
+//   - 取图片字节：b64 / data: 内联 / 远程 url（强制下载，既为加水印，也避免上游模型图片地址泄露给前端）；
+//   - 干净原图写【私有目录】（仅鉴权下载端点可读，供会员下干净版）；
+//   - 水印版写【公开目录 /generated】，作为预览/展示 URL（所有人可见 AI 标识水印）。
+//
+// 水印关闭或处理失败时退回「仅把干净版落盘到公开目录」（保持原有可用行为），此时干净文件名返回空。
+func resolveImageURL(item ImageResult, taskID int64, index int, watermark WatermarkSettingsConfig) (string, string, error) {
 	u := strings.TrimSpace(item.URL)
 	b64 := strings.TrimSpace(item.B64JSON)
-	// 有的网关把图当 data:image/...;base64,xxx 内联塞进 url 字段；
-	// 这种也要落盘，避免把 ~MB 的内联数据写进状态库。
 	if strings.HasPrefix(strings.ToLower(u), "data:") {
 		if idx := strings.Index(u, ","); idx >= 0 {
 			b64 = u[idx+1:]
 			u = ""
 		}
 	}
-	if u != "" {
-		return u, nil // 真实远程 http(s) URL，直接用
+
+	var data []byte
+	switch {
+	case b64 != "":
+		decoded, err := base64.StdEncoding.DecodeString(b64)
+		if err != nil {
+			return "", "", fmt.Errorf("base64 解码失败: %w", err)
+		}
+		data = decoded
+	case u != "":
+		if !watermark.Enabled {
+			return u, "", nil // 水印关闭：远程图保持直链 passthrough（旧行为）
+		}
+		downloaded, _, err := loadImageBytes(u)
+		if err != nil {
+			// 下载失败：退回直接用远程 url（保证可用），但无法加水印/防泄露。
+			return u, "", nil
+		}
+		data = downloaded
+	default:
+		return "", "", errors.New("结果既无 url 也无 b64")
 	}
-	if b64 == "" {
-		return "", errors.New("结果既无 url 也无 b64")
-	}
-	data, err := base64.StdEncoding.DecodeString(b64)
-	if err != nil {
-		return "", fmt.Errorf("base64 解码失败: %w", err)
-	}
-	dir := strings.TrimSpace(os.Getenv("APP_GENERATED_DIR"))
-	if dir == "" {
-		dir = "../web/public/generated"
-	}
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return "", err
+
+	pubDir := publicGeneratedDir()
+	if err := os.MkdirAll(pubDir, 0o755); err != nil {
+		return "", "", err
 	}
 	name := fmt.Sprintf("model-%d-%d-%d.png", taskID, index, time.Now().UnixNano())
-	if err := os.WriteFile(filepath.Join(dir, name), data, 0o644); err != nil {
-		return "", err
+	publicURL := "/generated/" + name
+
+	watermarked, wmErr := applyImageWatermark(data, watermark, false)
+	if !watermark.Enabled || wmErr != nil {
+		// 水印关闭/失败：仅落盘干净版到公开目录（无私有副本）。
+		if err := os.WriteFile(filepath.Join(pubDir, name), data, 0o644); err != nil {
+			return "", "", err
+		}
+		return publicURL, "", nil
 	}
-	return "/generated/" + name, nil
+
+	// 干净原图 → 私有目录（失败不致命，cleanName 留空 → 下载端点回退公开水印版）。
+	cleanName := ""
+	if privDir := privateGeneratedDir(); os.MkdirAll(privDir, 0o755) == nil {
+		if os.WriteFile(filepath.Join(privDir, name), data, 0o644) == nil {
+			cleanName = name
+		}
+	}
+	// 水印版 → 公开目录
+	if err := os.WriteFile(filepath.Join(pubDir, name), watermarked, 0o644); err != nil {
+		return "", "", err
+	}
+	return publicURL, cleanName, nil
 }
 
 // CompleteTaskWithModel 用真实模型结果填充任务；失败时返回 error（由调用方标记失败并退款）。
-func CompleteTaskWithModel(task TaskRecord, backend ModelBackendConfig) (TaskRecord, error) {
+func CompleteTaskWithModel(task TaskRecord, backend ModelBackendConfig, watermark WatermarkSettingsConfig) (TaskRecord, error) {
 	if task.Metadata == nil {
 		task.Metadata = map[string]interface{}{}
 	}
 	if isTextTaskType(task.TaskType) || isWebTaskType(task.TaskType) {
-		return CompleteTaskWithText(task, backend)
+		return CompleteTaskWithText(task, backend, watermark)
 	}
 	if isVideoTaskType(task.TaskType) {
 		return CompleteTaskWithVideo(task, backend)
@@ -529,8 +598,9 @@ func CompleteTaskWithModel(task TaskRecord, backend ModelBackendConfig) (TaskRec
 	}
 
 	assets := make([]map[string]interface{}, 0, len(results))
+	cleanNames := make([]string, 0, len(results))
 	for i, item := range results {
-		url, resolveErr := resolveImageURL(item, task.ID, i+1)
+		url, cleanName, resolveErr := resolveImageURL(item, task.ID, i+1, watermark)
 		if resolveErr != nil {
 			return task, resolveErr
 		}
@@ -540,6 +610,7 @@ func CompleteTaskWithModel(task TaskRecord, backend ModelBackendConfig) (TaskRec
 			"resolution": task.Resolution,
 			"index":      i + 1,
 		})
+		cleanNames = append(cleanNames, cleanName)
 	}
 	if len(assets) == 0 {
 		return task, errors.New("模型未返回可用图像")
@@ -550,6 +621,8 @@ func CompleteTaskWithModel(task TaskRecord, backend ModelBackendConfig) (TaskRec
 	task.Metadata["execution_mode"] = "model"
 	task.Metadata["output_asset_url"] = assets[0]["url"]
 	task.Metadata["result_assets"] = assets
+	// 干净原图文件名（index 对齐 result_assets），仅供鉴权下载端点使用；非白名单字段，对用户响应会被脱敏剔除。
+	task.Metadata["clean_assets"] = cleanNames
 	task.Metadata["started_at"] = task.CreatedAt
 	task.Metadata["finished_at"] = now
 	return task, nil

@@ -325,6 +325,8 @@ type TaskCompletionOptions struct {
 	// 真实模型执行：开启且节点已配置时，FinalizeTaskExecution 调真实网关，失败自动退款；否则走沙箱
 	RealModel    bool
 	ModelBackend ModelBackendConfig
+	// Watermark 平台水印配置（M2）：图片产出时水印版写公开目录、干净原图写私有目录，下载端点按会员档发。
+	Watermark WatermarkSettingsConfig
 	// RefundClaim 退款前的原子抢占：返回 true 表示本次调用赢得退款资格（单赢家，防并发/重复退款）。
 	// 由调用方注入（通常 = repo.ClaimTaskRefund(taskID)）；为 nil 时退回到基于快照 billing_status=="charged" 的判断。
 	RefundClaim func() bool

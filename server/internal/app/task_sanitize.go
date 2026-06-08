@@ -1,5 +1,7 @@
 package app
 
+import "strings"
+
 // userVisibleTaskMetadataKeys 是允许返回给「普通用户」的任务 metadata 字段白名单。
 // 默认拒绝其余字段，防止把上游/内部细节（model_mode、execution_mode、storage_* 等）泄露给前端。
 var userVisibleTaskMetadataKeys = map[string]bool{
@@ -66,4 +68,36 @@ func sanitizeTasksForUser(tasks []TaskRecord) []TaskRecord {
 func sanitizeTaskPtrForUser(task TaskRecord) *TaskRecord {
 	sanitized := sanitizeTaskForUser(task)
 	return &sanitized
+}
+
+// cleanAssetName 从 metadata["clean_assets"] 取第 index（0-based）个干净原图文件名。
+// 兼容内存态 []string 与 Postgres JSON 回读的 []interface{}。
+func cleanAssetName(md map[string]interface{}, index int) string {
+	if md == nil || index < 0 {
+		return ""
+	}
+	switch arr := md["clean_assets"].(type) {
+	case []string:
+		if index < len(arr) {
+			return arr[index]
+		}
+	case []interface{}:
+		if index < len(arr) {
+			if s, ok := arr[index].(string); ok {
+				return s
+			}
+		}
+	}
+	return ""
+}
+
+// isSafeAssetName 仅允许无路径分隔/无 .. 的纯文件名，防止下载端点的路径穿越。
+func isSafeAssetName(name string) bool {
+	if name == "" || len(name) > 256 {
+		return false
+	}
+	if strings.ContainsAny(name, "/\\") || strings.Contains(name, "..") {
+		return false
+	}
+	return true
 }

@@ -5,6 +5,7 @@ import (
 	"image"
 	"image/color"
 	"image/png"
+	"strings"
 	"testing"
 )
 
@@ -27,6 +28,54 @@ func TestComposeWatermarkText(t *testing.T) {
 	}
 	if got := composeWatermarkText(cfg, true); got != "像素工坊" {
 		t.Fatalf("brand-only got %q", got)
+	}
+}
+
+func TestIsSafeAssetName(t *testing.T) {
+	ok := []string{"model-1-1-123.png", "site-9-9.html"}
+	bad := []string{"", "../etc/passwd", "a/b.png", "a\\b.png", "..", "x..png/../y"}
+	for _, n := range ok {
+		if !isSafeAssetName(n) {
+			t.Fatalf("expected safe: %q", n)
+		}
+	}
+	for _, n := range bad {
+		if isSafeAssetName(n) {
+			t.Fatalf("expected unsafe (path traversal): %q", n)
+		}
+	}
+}
+
+func TestCleanAssetName(t *testing.T) {
+	// 内存态 []string
+	md1 := map[string]interface{}{"clean_assets": []string{"a.png", "b.png"}}
+	if cleanAssetName(md1, 0) != "a.png" || cleanAssetName(md1, 1) != "b.png" {
+		t.Fatal("[]string indexing wrong")
+	}
+	if cleanAssetName(md1, 5) != "" || cleanAssetName(md1, -1) != "" {
+		t.Fatal("out-of-range must return empty")
+	}
+	// Postgres JSON 回读态 []interface{}
+	md2 := map[string]interface{}{"clean_assets": []interface{}{"x.png"}}
+	if cleanAssetName(md2, 0) != "x.png" {
+		t.Fatal("[]interface{} indexing wrong")
+	}
+	if cleanAssetName(nil, 0) != "" || cleanAssetName(map[string]interface{}{}, 0) != "" {
+		t.Fatal("missing must return empty")
+	}
+}
+
+func TestInjectAIContentLabelHTML(t *testing.T) {
+	withBody := injectAIContentLabelHTML("<html><body><h1>hi</h1></body></html>")
+	if !strings.Contains(withBody, "本内容由 AI 生成") {
+		t.Fatal("label must be injected")
+	}
+	if strings.Index(withBody, "本内容由 AI 生成") > strings.Index(strings.ToLower(withBody), "</body>") {
+		t.Fatal("label must be before </body>")
+	}
+	noBody := injectAIContentLabelHTML("<div>x</div>")
+	if !strings.HasSuffix(noBody, "本内容由 AI 生成</div>") {
+		t.Fatal("label must be appended when no body tag")
 	}
 }
 

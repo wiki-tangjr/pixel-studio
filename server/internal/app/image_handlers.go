@@ -66,6 +66,7 @@ func RegisterImageRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskR
 				RecordAudit:   true,
 				RealModel:     realModel,
 				ModelBackend:  effectiveBackend,
+				Watermark:     config.OperationsSettings.Watermark,
 			}
 			// 异步：先置「生成中」立即返回，后台执行，前端轮询 /api/tasks/:id
 			if prepared.Metadata == nil {

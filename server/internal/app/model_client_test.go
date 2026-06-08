@@ -1,6 +1,7 @@
 package app
 
 import (
+	"bytes"
 	"encoding/base64"
 	"encoding/json"
 	"net/http"
@@ -91,7 +92,7 @@ func TestCompleteTaskWithModelSetsAssets(t *testing.T) {
 	defer srv.Close()
 
 	task := TaskRecord{ID: 1, TaskType: "image_generate", Prompt: "p", GenerateNum: 1, Resolution: "1024x1024"}
-	out, err := CompleteTaskWithModel(task, ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"})
+	out, err := CompleteTaskWithModel(task, ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"}, WatermarkSettingsConfig{})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -118,7 +119,7 @@ func TestCompleteTaskWithModelHandlesBase64(t *testing.T) {
 
 	t.Setenv("APP_GENERATED_DIR", t.TempDir())
 	task := TaskRecord{ID: 7, TaskType: "image_generate", Prompt: "p", GenerateNum: 1, Resolution: "1024x1024"}
-	out, err := CompleteTaskWithModel(task, ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"})
+	out, err := CompleteTaskWithModel(task, ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"}, WatermarkSettingsConfig{})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -131,7 +132,7 @@ func TestCompleteTaskWithModelHandlesBase64(t *testing.T) {
 func TestResolveImageURLSavesDataURI(t *testing.T) {
 	b64 := base64.StdEncoding.EncodeToString([]byte("\x89PNG\r\n\x1a\nfake"))
 	t.Setenv("APP_GENERATED_DIR", t.TempDir())
-	url, err := resolveImageURL(ImageResult{URL: "data:image/png;base64," + b64}, 5, 1)
+	url, _, err := resolveImageURL(ImageResult{URL: "data:image/png;base64," + b64}, 5, 1, WatermarkSettingsConfig{})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -141,9 +142,49 @@ func TestResolveImageURLSavesDataURI(t *testing.T) {
 }
 
 func TestResolveImageURLKeepsHTTPURL(t *testing.T) {
-	url, err := resolveImageURL(ImageResult{URL: "https://cdn.example.com/x.png"}, 1, 1)
+	url, _, err := resolveImageURL(ImageResult{URL: "https://cdn.example.com/x.png"}, 1, 1, WatermarkSettingsConfig{})
 	if err != nil || url != "https://cdn.example.com/x.png" {
 		t.Fatalf("expected http passthrough, got %q err=%v", url, err)
+	}
+}
+
+// 水印开启：生成应「干净原图进私有目录 + 公开目录为水印版」，且 clean_assets 对用户响应被脱敏剔除。
+func TestCompleteTaskWithModelWatermarkSplit(t *testing.T) {
+	b64 := base64.StdEncoding.EncodeToString(makeTestPNG(512, 512))
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{"data": []map[string]string{{"b64_json": b64}}})
+	}))
+	defer srv.Close()
+
+	pubDir := t.TempDir()
+	privDir := t.TempDir()
+	t.Setenv("APP_GENERATED_DIR", pubDir)
+	t.Setenv("APP_PRIVATE_GENERATED_DIR", privDir)
+	wm := WatermarkSettingsConfig{Enabled: true, AILabel: "AI生成", BrandText: "像素工坊", Position: "bottom-right", Opacity: 0.85, FontSize: 28}
+
+	task := TaskRecord{ID: 9, TaskType: "image_generate", Prompt: "p", GenerateNum: 1, Resolution: "1024x1024"}
+	out, err := CompleteTaskWithModel(task, ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"}, wm)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	cleanNames, ok := out.Metadata["clean_assets"].([]string)
+	if !ok || len(cleanNames) != 1 || cleanNames[0] == "" {
+		t.Fatalf("clean_assets not populated: %v", out.Metadata["clean_assets"])
+	}
+	cleanBytes, err := os.ReadFile(filepath.Join(privDir, cleanNames[0]))
+	if err != nil {
+		t.Fatalf("clean original must exist in private dir: %v", err)
+	}
+	url, _ := out.Metadata["output_asset_url"].(string)
+	pubBytes, err := os.ReadFile(filepath.Join(pubDir, strings.TrimPrefix(url, "/generated/")))
+	if err != nil {
+		t.Fatalf("public watermarked file must exist: %v", err)
+	}
+	if bytes.Equal(pubBytes, cleanBytes) {
+		t.Fatal("public file must be watermarked (differ from clean original)")
+	}
+	if _, exists := sanitizeTaskForUser(out).Metadata["clean_assets"]; exists {
+		t.Fatal("clean_assets must be stripped from user-facing response")
 	}
 }
 
@@ -192,7 +233,7 @@ func TestCompleteTaskWithModelEditPath(t *testing.T) {
 	}))
 	defer srv.Close()
 	task := TaskRecord{ID: 8, TaskType: "image_to_image", Prompt: "换背景", GenerateNum: 1, Resolution: "1024x1024", Metadata: map[string]interface{}{"input_asset_url": "/uploads/in.png"}}
-	out, err := CompleteTaskWithModel(task, ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"})
+	out, err := CompleteTaskWithModel(task, ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"}, WatermarkSettingsConfig{})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -249,7 +290,7 @@ func TestCompleteTaskWithTextPlain(t *testing.T) {
 	}))
 	defer srv.Close()
 	task := TaskRecord{ID: 10, TaskType: "text_generate", Prompt: "写文案", Metadata: map[string]interface{}{}}
-	out, err := CompleteTaskWithModel(task, ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"})
+	out, err := CompleteTaskWithModel(task, ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"}, WatermarkSettingsConfig{})
 	if err != nil {
 		t.Fatalf("err %v", err)
 	}
@@ -267,7 +308,7 @@ func TestCompleteTaskWithTextWeb(t *testing.T) {
 	}))
 	defer srv.Close()
 	task := TaskRecord{ID: 9, TaskType: "web_generate", Prompt: "做个落地页", Metadata: map[string]interface{}{}}
-	out, err := CompleteTaskWithModel(task, ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"})
+	out, err := CompleteTaskWithModel(task, ModelBackendConfig{BaseURL: srv.URL, APIKey: "k"}, WatermarkSettingsConfig{})
 	if err != nil {
 		t.Fatalf("err %v", err)
 	}
