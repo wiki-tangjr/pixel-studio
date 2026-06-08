@@ -1,0 +1,10 @@
+[build]
+base = "web"
+command = "pnpm build"
+publish = ".output/public"
+
+[build.environment]
+NODE_VERSION = "22"
+NITRO_PRESET = "netlify"
+NUXT_PUBLIC_API_BASE = "/api"
+
