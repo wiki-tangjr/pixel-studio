@@ -1062,8 +1062,12 @@ func debitWallet(wallets []WalletRecord, userID int64, amount float64) []WalletR
 	now := time.Now()
 	for index, item := range wallets {
 		if item.UserID == userID {
+			before := item.Balance
 			item.Balance -= amount
 			if item.Balance < 0 {
+				// 账本告警：余额不足被钳零，但对应流水仍记完整负额 → 逐笔流水累加 ≠ 钱包 Balance。
+				// 仅 admin 退款/超扣等特定时序可达；记录以便对账发现（不改对外扣减行为）。
+				log.Printf("[wallet] debit clamp: userID=%d balanceBefore=%.2f debitAmount=%.2f clamped=%.2f (ledger drift)", userID, before, amount, -item.Balance)
 				item.Balance = 0
 			}
 			item.UpdatedAt = now

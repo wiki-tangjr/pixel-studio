@@ -406,6 +406,10 @@ func RegisterAdminRoutes(r *gin.Engine, store *ConfigStore, businessStore *Busin
 			Metadata:  callbackMeta,
 			CreatedAt: time.Now(),
 		})
+		// 与生产/真实回调路径(payment_callback_real.go)保持一致：入账成功后补做分销返佣与会员开通。
+		// 两者幂等（按订单号去重 / 非订阅订单自动跳过），重复调用安全。
+		businessStore.CreditReferralCommission(order, config.OperationsSettings.Commission)
+		businessStore.ActivateMembership(order, config.OperationsSettings.Membership)
 		c.JSON(http.StatusOK, SuccessResponse("admin-sandbox-payment-callback", SandboxPaymentActionResponse{OK: true, Status: "ready", Mode: "sandbox-only", Message: record.Message, Order: &order, Record: record, Callback: callbackMeta}))
 	})
 

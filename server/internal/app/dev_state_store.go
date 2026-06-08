@@ -207,7 +207,7 @@ func (s *RuntimeStateStore) Save(state RuntimeState) error {
 		return err
 	}
 
-	return os.WriteFile(runtimeStateFile, bytes, 0o644)
+	return atomicWriteFile(runtimeStateFile, bytes, 0o644)
 }
 
 func (s *RuntimeStateStore) Update(mutator func(*RuntimeState)) error {
@@ -228,7 +228,11 @@ func (s *RuntimeStateStore) Update(mutator func(*RuntimeState)) error {
 	runtimeStateFile := localRuntimeStateFilePath()
 	bytes, err := os.ReadFile(runtimeStateFile)
 	if err == nil {
-		_ = json.Unmarshal(bytes, &state)
+		// 已存在的文件若解析失败，说明是损坏数据：中止本次写。
+		// 绝不在损坏数据上跑 mutator 再用种子默认值覆盖，否则会把可能可救的损坏文件永久覆写成默认值。
+		if err := json.Unmarshal(bytes, &state); err != nil {
+			return fmt.Errorf("runtime state 文件已损坏，拒绝覆盖以避免数据丢失: %w", err)
+		}
 		normalizeRuntimeState(&state)
 	} else if !os.IsNotExist(err) {
 		return err
@@ -245,7 +249,45 @@ func (s *RuntimeStateStore) Update(mutator func(*RuntimeState)) error {
 		return err
 	}
 
-	return os.WriteFile(runtimeStateFile, output, 0o644)
+	return atomicWriteFile(runtimeStateFile, output, 0o644)
+}
+
+// atomicWriteFile 原子写文件：在目标同目录写临时文件并 fsync 后 rename 到目标，
+// 避免直接 O_TRUNC 覆写时写一半崩溃/磁盘满把整份文件截断成非法 JSON。
+// 同一文件系统内的 rename 是原子的，读方要么看到旧的完整文件、要么看到新的完整文件。
+func atomicWriteFile(path string, data []byte, perm os.FileMode) error {
+	dir := filepath.Dir(path)
+	tmp, err := os.CreateTemp(dir, "."+filepath.Base(path)+".tmp-*")
+	if err != nil {
+		return err
+	}
+	tmpName := tmp.Name()
+	// 失败路径统一清理临时文件（成功 rename 后 tmpName 已不存在，Remove 无副作用）。
+	cleanup := true
+	defer func() {
+		if cleanup {
+			_ = tmp.Close()
+			_ = os.Remove(tmpName)
+		}
+	}()
+
+	if _, err := tmp.Write(data); err != nil {
+		return err
+	}
+	if err := tmp.Sync(); err != nil {
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	if err := os.Chmod(tmpName, perm); err != nil {
+		return err
+	}
+	if err := os.Rename(tmpName, path); err != nil {
+		return err
+	}
+	cleanup = false
+	return nil
 }
 
 func (s *RuntimeStateStore) loadPostgresLocked(defaultState RuntimeState) (RuntimeState, error) {

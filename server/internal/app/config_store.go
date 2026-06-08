@@ -161,6 +161,35 @@ func mergeOperationsSettingsDefaults(settings OperationsSettingsConfig, defaults
 	if len(settings.Billing.PricingRules) == 0 {
 		settings.Billing.PricingRules = defaults.Billing.PricingRules
 	}
+	// 会员档位：仅在缺失时回填默认，绝不凭空造档；保证结构存在即可。
+	if len(settings.Membership.Tiers) == 0 {
+		settings.Membership.Tiers = defaults.Membership.Tiers
+	}
+	// 水印：法定 AI 标识水印默认必须开，partial PUT 不得静默关闭（合规）。
+	settings.Watermark.Enabled = true
+	if settings.Watermark.AILabel == "" {
+		settings.Watermark.AILabel = defaults.Watermark.AILabel
+	}
+	if settings.Watermark.BrandText == "" {
+		settings.Watermark.BrandText = defaults.Watermark.BrandText
+	}
+	if settings.Watermark.Position == "" {
+		settings.Watermark.Position = defaults.Watermark.Position
+	}
+	if settings.Watermark.Opacity == 0 {
+		settings.Watermark.Opacity = defaults.Watermark.Opacity
+	}
+	if settings.Watermark.FontSize == 0 {
+		settings.Watermark.FontSize = defaults.Watermark.FontSize
+	}
+	// 审核：Provider 留空表示仅敏感词兜底；Action 缺省回填默认。
+	if settings.Moderation.Action == "" {
+		settings.Moderation.Action = defaults.Moderation.Action
+	}
+	// 实名：强制时机缺省回填；不强制改 Enabled（仅在开启时有意义）。
+	if settings.RealName.EnforceAt == "" {
+		settings.RealName.EnforceAt = defaults.RealName.EnforceAt
+	}
 	if settings.Agent.SettlementCycle == "" {
 		settings.Agent.ApplicationEnabled = defaults.Agent.ApplicationEnabled
 		settings.Agent.SettlementCycle = defaults.Agent.SettlementCycle

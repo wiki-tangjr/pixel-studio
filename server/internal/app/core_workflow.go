@@ -645,12 +645,9 @@ func firstOperationLogs(items []OperationLogRecord, limit int) []OperationLogRec
 }
 
 func trimRuntimeCollections(state *RuntimeState) {
-	if len(state.WalletTransactions) > 300 {
-		state.WalletTransactions = state.WalletTransactions[:300]
-	}
-	if len(state.PaymentCallbacks) > 160 {
-		state.PaymentCallbacks = state.PaymentCallbacks[:160]
-	}
+	// 资金审计链（WalletTransactions / PaymentCallbacks / AffiliateRecords）不参与裁剪：
+	// 保留全量，避免每次任务完成时静默截断资金流水/支付回调/分销返佣记录。
+	// 其余非资金集合（模型调用/通知/服务测试/操作日志）维持原有上限裁剪。
 	if len(state.ModelCalls) > 160 {
 		state.ModelCalls = state.ModelCalls[:160]
 	}

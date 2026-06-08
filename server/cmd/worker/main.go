@@ -15,6 +15,12 @@ import (
 func main() {
 	log.Println("image-site worker started")
 
+	// 独立 worker 与 API 进程是两个无关进程，json/本地文件驱动下各持一把无关的进程内锁，
+	// 同时扫描同一存储会造成双重退款/丢更新。仅 postgres 驱动具备跨进程事务保证，故拒绝其它驱动启动。
+	if driver := app.CurrentStorageDriver(); driver != "postgres" {
+		log.Fatalf("独立 worker 仅支持 postgres 驱动（当前 APP_STORAGE_DRIVER=%q）；非 postgres 请改用 API 内置巡检（TASK_JANITOR_ENABLED=true）", driver)
+	}
+
 	repos, cleanup, err := app.BuildRepositories()
 	if err != nil {
 		log.Fatalf("build repositories failed: %v", err)

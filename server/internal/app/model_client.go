@@ -680,6 +680,21 @@ func CompleteTaskWithModel(task TaskRecord, backend ModelBackendConfig, watermar
 			if u, _ := a["url"].(string); u != "" {
 				if pass, label := moderateOutputImage(u, moderation); !pass {
 					if moderationBlocks(moderation) {
+						// 防御性清理：审核命中 block 判为失败前，移除本次已落盘的公开水印图与私有干净图，
+						// 避免违规图残留在公开目录（os.Remove 对不存在文件返回 not-exist，忽略即可）。
+						pubDir := publicGeneratedDir()
+						privDir := privateGeneratedDir()
+						for _, asset := range assets {
+							// 公开 URL 形如 /generated/<name>（见 resolveImageURL），剥前缀还原文件名后删除。
+							if au, _ := asset["url"].(string); strings.HasPrefix(au, "/generated/") {
+								_ = os.Remove(filepath.Join(pubDir, strings.TrimPrefix(au, "/generated/")))
+							}
+						}
+						for _, cn := range cleanNames {
+							if cn != "" {
+								_ = os.Remove(filepath.Join(privDir, cn))
+							}
+						}
 						return task, fmt.Errorf("生成图片未通过内容审核(%s)", label)
 					}
 					task.Metadata["moderation_flag"] = label
