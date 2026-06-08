@@ -51,7 +51,7 @@ func RegisterImageRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskR
 			prepared, ok, billingErr := businessStore.PrepareTaskForBilling(auth.UserID, task, config.OperationsSettings.Billing, auth.Nickname, c.ClientIP())
 			if !ok {
 				task = taskRepo.UpdateTask(prepared)
-				c.JSON(http.StatusPaymentRequired, APIResponse{Code: 4081, Message: billingErr.Error(), Data: task, RequestID: "image-credit-insufficient"})
+				c.JSON(http.StatusPaymentRequired, APIResponse{Code: 4081, Message: billingErr.Error(), Data: sanitizeTaskForUser(task), RequestID: "image-credit-insufficient"})
 				return
 			}
 			effectiveBackend := backend
@@ -76,7 +76,7 @@ func RegisterImageRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskR
 			prepared.Metadata["processing_started_at"] = time.Now()
 			prepared = taskRepo.UpdateTask(prepared)
 			ExecuteTaskAsync(businessStore, taskRepo, prepared, opts)
-			c.JSON(http.StatusAccepted, SuccessResponse("image-task-accepted", prepared))
+			c.JSON(http.StatusAccepted, SuccessResponse("image-task-accepted", sanitizeTaskForUser(prepared)))
 		}
 	}
 

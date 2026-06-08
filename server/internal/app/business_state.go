@@ -1542,7 +1542,7 @@ func BuildWorksFromTasks(userID int64, tasks []TaskRecord, favoriteTaskIDs map[s
 			ModelName:  task.BackendName,
 			Favorited:  favorites[taskFavoriteKey(userID, task.ID)],
 			Published:  false,
-			Metadata:   task.Metadata,
+			Metadata:   sanitizeMetadataForUser(task.Metadata),
 			CreatedAt:  task.CreatedAt,
 		})
 	}

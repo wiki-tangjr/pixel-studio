@@ -282,7 +282,7 @@ func handlePublicCreatorAction(c *gin.Context, payload CreatorActionRequest, con
 			Status:      "succeeded",
 			Message:     "网页草案任务已创建，可到项目库继续编辑。",
 			Route:       "/projects?type=web_generate",
-			Task:        &task,
+			Task:        sanitizeTaskPtrForUser(task),
 			WebDraft:    webDraft,
 			NextActions: []string{"查看项目", "继续生成页面", "导出需求"},
 		}, http.StatusOK, nil
@@ -293,7 +293,7 @@ func handlePublicCreatorAction(c *gin.Context, payload CreatorActionRequest, con
 			Status:      "succeeded",
 			Message:     "视频沙箱任务已创建，当前不会调用生产模型。",
 			Route:       "/workspace?type=video_generate",
-			Task:        &task,
+			Task:        sanitizeTaskPtrForUser(task),
 			NextActions: []string{"查看任务", "补充首尾帧", "进入工作台"},
 		}, http.StatusOK, nil
 	default:
@@ -303,7 +303,7 @@ func handlePublicCreatorAction(c *gin.Context, payload CreatorActionRequest, con
 			Status:      "succeeded",
 			Message:     "图片生成任务已创建，并返回沙箱预览结果。",
 			Route:       "/workspace?type=image_generate",
-			Task:        &task,
+			Task:        sanitizeTaskPtrForUser(task),
 			NextActions: []string{"查看作品", "继续处理", "下载预览"},
 		}, http.StatusOK, nil
 	}

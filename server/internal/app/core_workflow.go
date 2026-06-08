@@ -364,7 +364,7 @@ func (s *BusinessStateStore) RunSandboxWorkflow(userID int64, providerID string,
 		return map[string]interface{}{
 			"ok":      false,
 			"order":   paidOrder,
-			"task":    task,
+			"task":    sanitizeTaskForUser(task),
 			"message": billingErr.Error(),
 		}
 	}
@@ -382,7 +382,7 @@ func (s *BusinessStateStore) RunSandboxWorkflow(userID int64, providerID string,
 	return map[string]interface{}{
 		"ok":      true,
 		"order":   paidOrder,
-		"task":    task,
+		"task":    sanitizeTaskForUser(task),
 		"work":    BuildWorksFromTasks(userID, []TaskRecord{task}, map[string]bool{}),
 		"message": "沙箱支付、积分入账、任务扣费、模型演练、作品保存已完成。",
 	}

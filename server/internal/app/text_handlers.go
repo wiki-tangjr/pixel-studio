@@ -46,7 +46,7 @@ func RegisterTextRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 			prepared, ok, billingErr := businessStore.PrepareTaskForBilling(auth.UserID, task, config.OperationsSettings.Billing, auth.Nickname, c.ClientIP())
 			if !ok {
 				prepared = taskRepo.UpdateTask(prepared)
-				c.JSON(http.StatusPaymentRequired, APIResponse{Code: 4082, Message: billingErr.Error(), Data: prepared, RequestID: "text-credit-insufficient"})
+				c.JSON(http.StatusPaymentRequired, APIResponse{Code: 4082, Message: billingErr.Error(), Data: sanitizeTaskForUser(prepared), RequestID: "text-credit-insufficient"})
 				return
 			}
 			effectiveBackend := backend
@@ -70,7 +70,7 @@ func RegisterTextRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 			prepared.Metadata["processing_started_at"] = time.Now()
 			prepared = taskRepo.UpdateTask(prepared)
 			ExecuteTaskAsync(businessStore, taskRepo, prepared, opts)
-			c.JSON(http.StatusAccepted, SuccessResponse(taskType+"-accepted", prepared))
+			c.JSON(http.StatusAccepted, SuccessResponse(taskType+"-accepted", sanitizeTaskForUser(prepared)))
 		}
 	}
 

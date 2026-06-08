@@ -61,7 +61,7 @@ func RegisterConversationRoutes(r *gin.Engine, configStore *ConfigStore, convers
 		c.JSON(http.StatusOK, SuccessResponse("conversation-detail", gin.H{
 			"conversation": record,
 			"messages":     conversationRepo.ListMessages(id),
-			"tasks":        taskRepo.ListTasksByConversationID(id),
+			"tasks":        sanitizeTasksForUser(taskRepo.ListTasksByConversationID(id)),
 		}))
 	})
 
@@ -207,7 +207,7 @@ func RegisterConversationRoutes(r *gin.Engine, configStore *ConfigStore, convers
 		prepared, ok, billingErr := businessStore.PrepareTaskForBilling(auth.UserID, task, config.OperationsSettings.Billing, auth.Nickname, c.ClientIP())
 		if !ok {
 			task = taskRepo.UpdateTask(prepared)
-			c.JSON(http.StatusPaymentRequired, APIResponse{Code: 4080, Message: billingErr.Error(), Data: task, RequestID: "conversation-credit-insufficient"})
+			c.JSON(http.StatusPaymentRequired, APIResponse{Code: 4080, Message: billingErr.Error(), Data: sanitizeTaskForUser(task), RequestID: "conversation-credit-insufficient"})
 			return
 		}
 		task = businessStore.FinalizeTaskExecution(prepared, TaskCompletionOptions{
@@ -221,7 +221,7 @@ func RegisterConversationRoutes(r *gin.Engine, configStore *ConfigStore, convers
 			RecordAudit:   true,
 		})
 		task = taskRepo.UpdateTask(task)
-		c.JSON(http.StatusOK, SuccessResponse("conversation-generate-created", task))
+		c.JSON(http.StatusOK, SuccessResponse("conversation-generate-created", sanitizeTaskForUser(task)))
 	})
 
 	conversations.POST("/:id/refine", func(c *gin.Context) {

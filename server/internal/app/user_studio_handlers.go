@@ -189,7 +189,7 @@ func RegisterUserStudioRoutes(r *gin.Engine, configStore *ConfigStore, businessS
 		prepared, ok, billingErr := businessStore.PrepareTaskForBilling(auth.UserID, task, config.OperationsSettings.Billing, auth.Nickname, c.ClientIP())
 		if !ok {
 			task = taskRepo.UpdateTask(prepared)
-			c.JSON(http.StatusPaymentRequired, APIResponse{Code: 4089, Message: billingErr.Error(), Data: task, RequestID: "video-credit-insufficient"})
+			c.JSON(http.StatusPaymentRequired, APIResponse{Code: 4089, Message: billingErr.Error(), Data: sanitizeTaskForUser(task), RequestID: "video-credit-insufficient"})
 			return
 		}
 		task = prepared
@@ -213,7 +213,7 @@ func RegisterUserStudioRoutes(r *gin.Engine, configStore *ConfigStore, businessS
 			RealModel:     realModel,
 			ModelBackend:  backend,
 		})
-		c.JSON(http.StatusAccepted, SuccessResponse("video-task-accepted", task))
+		c.JSON(http.StatusAccepted, SuccessResponse("video-task-accepted", sanitizeTaskForUser(task)))
 	})
 }
 

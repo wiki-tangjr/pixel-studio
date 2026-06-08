@@ -46,6 +46,52 @@ func TestConversationOwnershipIsolation(t *testing.T) {
 	}
 }
 
+// 任务脱敏：面向普通用户的响应必须抹掉上游网关地址/后端类型/后端ID，metadata 仅白名单放行（防泄露国外模型上游与内部细节）。
+func TestSanitizeTaskForUserHidesUpstream(t *testing.T) {
+	task := TaskRecord{
+		ID:          7,
+		TaskType:    "image_generate",
+		Status:      "succeeded",
+		BackendID:   "sub2api-node-1",
+		BackendName: "像素工坊 Pro", // 品牌名，应保留
+		BackendType: "sub2api",
+		Endpoint:    "https://secret-upstream.example.com/v1",
+		Metadata: map[string]interface{}{
+			"result_assets":  []map[string]interface{}{{"url": "/generated/x.png"}},
+			"cost":           1.0,
+			"model_mode":     "production",          // 内部，必须剔除
+			"execution_mode": "real",                // 内部，必须剔除
+			"storage_mode":   "local",               // 内部，必须剔除
+			"endpoint":       "https://leak.example", // 任何上游线索，必须剔除
+		},
+	}
+
+	got := sanitizeTaskForUser(task)
+
+	if got.Endpoint != "" || got.BackendType != "" || got.BackendID != "" {
+		t.Fatalf("upstream fields must be cleared, got endpoint=%q type=%q id=%q", got.Endpoint, got.BackendType, got.BackendID)
+	}
+	if got.BackendName != "像素工坊 Pro" {
+		t.Fatalf("branded BackendName must be kept, got %q", got.BackendName)
+	}
+	for _, leak := range []string{"model_mode", "execution_mode", "storage_mode", "endpoint"} {
+		if _, exists := got.Metadata[leak]; exists {
+			t.Fatalf("internal metadata key %q must be stripped", leak)
+		}
+	}
+	if _, ok := got.Metadata["result_assets"]; !ok {
+		t.Fatal("whitelisted result_assets must be kept")
+	}
+	if _, ok := got.Metadata["cost"]; !ok {
+		t.Fatal("whitelisted cost must be kept")
+	}
+
+	// 原任务不可被原地篡改（脱敏返回的是副本）。
+	if task.Endpoint == "" || task.Metadata["model_mode"] != "production" {
+		t.Fatal("sanitize must not mutate the original task")
+	}
+}
+
 // 充值回调入账抢占：同一订单只能赢一次（防重放/重复回调双入账）；释放后可再抢；空订单号 fail-closed 报错。
 func TestClaimRechargeCallbackSingleWinner(t *testing.T) {
 	store := newIsolatedRuntimeStore(t)

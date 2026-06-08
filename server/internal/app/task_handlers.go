@@ -33,12 +33,12 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 					owned = append(owned, task)
 				}
 			}
-			c.JSON(http.StatusOK, SuccessResponse("task-list-by-conversation", owned))
+			c.JSON(http.StatusOK, SuccessResponse("task-list-by-conversation", sanitizeTasksForUser(owned)))
 			return
 		}
 
-		// 仅返回当前用户自己的任务，绝不返回全站任务（防数据泄露）。
-		c.JSON(http.StatusOK, SuccessResponse("task-list", taskRepo.ListTasksByUserID(auth.UserID)))
+		// 仅返回当前用户自己的任务，绝不返回全站任务（防数据泄露）；脱敏上游/内部细节。
+		c.JSON(http.StatusOK, SuccessResponse("task-list", sanitizeTasksForUser(taskRepo.ListTasksByUserID(auth.UserID))))
 	})
 
 	tasks.GET("/:id", func(c *gin.Context) {
@@ -64,7 +64,7 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 			return
 		}
 
-		c.JSON(http.StatusOK, SuccessResponse("task-detail", task))
+		c.JSON(http.StatusOK, SuccessResponse("task-detail", sanitizeTaskForUser(task)))
 	})
 
 	tasks.GET("/:id/media", func(c *gin.Context) {
@@ -110,7 +110,7 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 			} else if task.Status == "succeeded" {
 				message, requestID = "任务已完成，如需重新生成请新建任务", "task-retry-already-succeeded"
 			}
-			c.JSON(http.StatusConflict, APIResponse{Code: 4090, Message: message, Data: task, RequestID: requestID})
+			c.JSON(http.StatusConflict, APIResponse{Code: 4090, Message: message, Data: sanitizeTaskForUser(task), RequestID: requestID})
 			return
 		}
 		// 原子抢占重试资格：failed → retrying，确保并发/重复点击重试只有一个赢家，
@@ -119,7 +119,7 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 		claimRecord.Status = "retrying"
 		claimedTask, won := taskRepo.UpdateTaskIfStatus(claimRecord, "failed")
 		if !won {
-			c.JSON(http.StatusConflict, APIResponse{Code: 4090, Message: "任务正在执行中，请稍候", Data: claimedTask, RequestID: "task-retry-in-progress"})
+			c.JSON(http.StatusConflict, APIResponse{Code: 4090, Message: "任务正在执行中，请稍候", Data: sanitizeTaskForUser(claimedTask), RequestID: "task-retry-in-progress"})
 			return
 		}
 		task = claimedTask
@@ -157,7 +157,7 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 				// 计费失败：退回 failed，让用户充值后可再次重试（已抢占为 retrying，必须显式回滚）。
 				rebilled.Status = "failed"
 				rebilled = taskRepo.UpdateTask(rebilled)
-				c.JSON(http.StatusPaymentRequired, APIResponse{Code: 4083, Message: billingErr.Error(), Data: rebilled, RequestID: "task-retry-credit-insufficient"})
+				c.JSON(http.StatusPaymentRequired, APIResponse{Code: 4083, Message: billingErr.Error(), Data: sanitizeTaskForUser(rebilled), RequestID: "task-retry-credit-insufficient"})
 				return
 			}
 			task = rebilled
@@ -190,7 +190,7 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 			RealModel:     realModel,
 			ModelBackend:  backend,
 		})
-		c.JSON(http.StatusAccepted, SuccessResponse("task-retry-accepted", task))
+		c.JSON(http.StatusAccepted, SuccessResponse("task-retry-accepted", sanitizeTaskForUser(task)))
 	})
 
 	tasks.POST("", func(c *gin.Context) {
@@ -223,7 +223,7 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 			prepared, ok, billingErr := businessStore.PrepareTaskForBilling(auth.UserID, task, config.OperationsSettings.Billing, auth.Nickname, c.ClientIP())
 			if !ok {
 				task = taskRepo.UpdateTask(prepared)
-				c.JSON(http.StatusPaymentRequired, APIResponse{Code: 4074, Message: billingErr.Error(), Data: task, RequestID: "task-credit-insufficient"})
+				c.JSON(http.StatusPaymentRequired, APIResponse{Code: 4074, Message: billingErr.Error(), Data: sanitizeTaskForUser(task), RequestID: "task-credit-insufficient"})
 				return
 			}
 			task = prepared
@@ -239,7 +239,7 @@ func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRe
 			RecordAudit:   true,
 		})
 		task = taskRepo.UpdateTask(task)
-		c.JSON(http.StatusOK, SuccessResponse("task-created", task))
+		c.JSON(http.StatusOK, SuccessResponse("task-created", sanitizeTaskForUser(task)))
 	})
 
 	previewGenerationService := func(c *gin.Context) {

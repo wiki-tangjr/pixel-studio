@@ -343,7 +343,7 @@ func RegisterPublicRoutes(r *gin.Engine, store *ConfigStore, repos *AppRepositor
 		task = repos.Task.UpdateTask(CompleteTaskForLocalPreview(task))
 		c.SetCookie("image_site_guest_trial_used", "1", 86400*30, "/", "", false, true)
 		c.JSON(http.StatusOK, SuccessResponse("guest-trial-created", gin.H{
-			"task":      task,
+			"task":      sanitizeTaskForUser(task),
 			"remaining": 0,
 		}))
 	})
