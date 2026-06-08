@@ -22,6 +22,15 @@ import (
 // aiImplicitLabel 隐式标识文案，写入图片元数据（即便可见水印被会员去掉，隐式标识仍保留，符合深度合成管理规定）。
 const aiImplicitLabel = "AI生成"
 
+// applyVideoWatermark 视频水印接口（M2 留接口，待接入）。
+// 视频需用 ffmpeg 叠帧（drawtext/overlay）渲染「AI生成 · 品牌」，属部署依赖较重的异步处理；
+// 当前未接入：返回 nil（视频暂不加可见水印），接入时在此调用 ffmpeg 处理并替换产物。
+// 注意：无论是否加可见水印，视频的 AI 显式标识/合规标注仍应在交付侧或元数据补齐。
+func applyVideoWatermark(_ string, _ WatermarkSettingsConfig) error {
+	// TODO(接入): ffmpeg 叠帧水印。需服务器安装 ffmpeg；异步处理后替换 /generated 下视频文件。
+	return nil
+}
+
 // addPNGTextChunk 在 PNG 的 IHDR 之后插入一个 tEXt 文本块（隐式标识）。非 PNG 原样返回。
 func addPNGTextChunk(data []byte, keyword, text string) []byte {
 	sig := []byte{0x89, 'P', 'N', 'G', 0x0d, 0x0a, 0x1a, 0x0a}
