@@ -118,8 +118,43 @@
           </button>
           <NuxtLink class="proto-link" to="/login">登录</NuxtLink>
           <NuxtLink class="proto-primary" to="/workspace">开始创作</NuxtLink>
+          <button
+            type="button"
+            class="proto-burger"
+            :aria-label="mobileNav ? '关闭菜单' : '打开菜单'"
+            :aria-expanded="mobileNav"
+            @click="mobileNav = !mobileNav"
+          >
+            <X v-if="mobileNav" :size="20" aria-hidden="true" />
+            <Menu v-else :size="20" aria-hidden="true" />
+          </button>
         </div>
       </nav>
+
+      <!-- 移动端下拉菜单（≤980px 显示） -->
+      <Transition name="lp-mnav">
+        <div v-if="mobileNav" class="proto-mnav" role="menu" aria-label="移动端导航">
+          <NuxtLink class="proto-mnav__item" to="/workspace" role="menuitem" @click="mobileNav = false">
+            <LayoutDashboard :size="17" aria-hidden="true" /> 工作台
+          </NuxtLink>
+          <NuxtLink class="proto-mnav__item" to="/market" role="menuitem" @click="mobileNav = false">
+            <Store :size="17" aria-hidden="true" /> 市场
+          </NuxtLink>
+          <NuxtLink class="proto-mnav__item" to="/showcases" role="menuitem" @click="mobileNav = false">
+            <GalleryHorizontalEnd :size="17" aria-hidden="true" /> 案例库
+          </NuxtLink>
+          <NuxtLink class="proto-mnav__item" to="/billing" role="menuitem" @click="mobileNav = false">
+            <CreditCard :size="17" aria-hidden="true" /> 充值
+          </NuxtLink>
+          <NuxtLink class="proto-mnav__item" to="/docs" role="menuitem" @click="mobileNav = false">
+            <BookOpen :size="17" aria-hidden="true" /> 文档
+          </NuxtLink>
+          <div class="proto-mnav__actions">
+            <NuxtLink class="proto-mnav__login" to="/login" @click="mobileNav = false">登录</NuxtLink>
+            <NuxtLink class="proto-mnav__cta" to="/workspace" @click="mobileNav = false">开始创作</NuxtLink>
+          </div>
+        </div>
+      </Transition>
     </div>
 
     <!-- ══ HERO ═══════════════════════════════════════════════════════════ -->
@@ -476,7 +511,11 @@ import {
   Sun,
   Moon,
   MessageSquareText,
-  Globe
+  Globe,
+  Menu,
+  X,
+  GalleryHorizontalEnd,
+  CreditCard
 } from 'lucide-vue-next'
 
 const { publicApiURL } = usePublicApi()
@@ -687,6 +726,9 @@ function onPageMove(e: MouseEvent) {
     parallaxTicking = false
   })
 }
+
+// 移动端导航抽屉开关
+const mobileNav = ref(false)
 
 // 顶部悬浮导航：下滑收起、上滑出现（rAF 节流）
 const navHidden = ref(false)
@@ -909,9 +951,46 @@ onBeforeUnmount(() => {
   transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
 }
 .proto-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(28, 24, 18, 0.16); }
+/* 移动端汉堡按钮 + 下拉菜单（桌面端隐藏） */
+.proto-burger {
+  display: none;
+  width: 40px; height: 40px;
+  align-items: center; justify-content: center;
+  border: 1px solid var(--ds-border); border-radius: 10px;
+  background: var(--ds-surface); color: var(--ds-text); cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+.proto-burger:hover { background: var(--ds-surface-2); border-color: var(--ds-accent); }
+.proto-mnav {
+  display: none; flex-direction: column; gap: 4px;
+  width: 100%; pointer-events: auto;
+  margin: 10px 0 0; padding: 10px;
+  background: var(--ds-surface); border: 1px solid var(--ds-border);
+  border-radius: 12px; box-shadow: 0 18px 40px rgba(0, 0, 0, .12);
+}
+.proto-mnav__item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px; border-radius: 10px;
+  font-size: 15px; font-weight: 500; color: var(--ds-text);
+}
+.proto-mnav__item > svg { color: var(--ds-accent); }
+.proto-mnav__item:hover, .proto-mnav__item:focus-visible { background: var(--ds-surface-2); outline: none; }
+.proto-mnav__actions { display: flex; gap: 10px; margin-top: 6px; }
+.proto-mnav__login, .proto-mnav__cta {
+  flex: 1; text-align: center; padding: 11px 14px; border-radius: 10px;
+  font-size: 15px; font-weight: 600;
+}
+.proto-mnav__login { border: 1px solid var(--ds-border); color: var(--ds-text); }
+.proto-mnav__cta { background: var(--ds-accent); color: #fff; }
+.lp-mnav-enter-active, .lp-mnav-leave-active { transition: opacity 180ms ease, transform 180ms ease; }
+.lp-mnav-enter-from, .lp-mnav-leave-to { opacity: 0; transform: translateY(-8px); }
+
 @media (max-width: 980px) {
   .proto-nav__links { display: none; }
-  .lp-navwrap { padding: 12px 16px 0; }
+  .proto-nav__actions .proto-link, .proto-nav__actions .proto-primary { display: none; }
+  .proto-burger { display: inline-flex; }
+  .proto-mnav { display: flex; }
+  .lp-navwrap { flex-direction: column; align-items: center; padding: 12px 16px 0; }
 }
 
 /* ── 滚动入场：默认可见，进入视口时加 .reveal-in 播放一次性入场动画。

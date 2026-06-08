@@ -475,8 +475,11 @@ function navIcon(to: string, icon?: string) {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
     gap: 8px;
-    overflow: visible;
-    padding: 2px 0 0;
+    /* 限高 + 内部滚动：避免 20+ 导航项在手机端把页面内容挤到很下面 */
+    max-height: 40vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 2px 2px 6px;
   }
 
   .pixel-sidebar__item {
