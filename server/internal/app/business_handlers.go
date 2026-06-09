@@ -342,7 +342,11 @@ func RegisterBusinessRoutes(r *gin.Engine, configStore *ConfigStore, businessSto
 			c.JSON(http.StatusForbidden, APIResponse{Code: 4033, Message: "总后台已关闭代理查看客户作品权限", RequestID: "agent-customer-works-forbidden"})
 			return
 		}
-		c.JSON(http.StatusOK, SuccessResponse("agent-customer-works", businessStore.ListWorksFromTasks(auth.UserID, taskRepo.ListTasks())))
+		// 修正：返回代理名下「客户」的作品（此前误传 agent 自己的 UserID → 只返回代理本人作品）；
+		// 提示词是否下发由 AllowAgentViewCustomerPrompts 隐私开关控制（默认关 → 不下发客户提示词）。
+		profile := businessStore.GetAgentProfile(auth.UserID)
+		works := businessStore.ListCustomerWorks(profile.ID, config.OperationsSettings.Agent.AllowAgentViewCustomerPrompts)
+		c.JSON(http.StatusOK, SuccessResponse("agent-customer-works", works))
 	})
 
 	agent.GET("/domains", func(c *gin.Context) {

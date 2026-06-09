@@ -1537,6 +1537,35 @@ func (s *BusinessStateStore) ListFavoriteWorks(userID int64) []WorkRecord {
 	return result
 }
 
+// ListCustomerWorks 返回某代理(agentID=代理档案 ID)名下所有客户的作品（单一真相源：任务从仓库取）。
+// includePrompts=false 时清空 Prompt——落实 AllowAgentViewCustomerPrompts 隐私开关，避免无条件下发客户提示词。
+func (s *BusinessStateStore) ListCustomerWorks(agentID int64, includePrompts bool) []WorkRecord {
+	customers := s.ListAgentCustomers(agentID)
+	custSet := make(map[int64]bool, len(customers))
+	for _, c := range customers {
+		if c.UserID > 0 {
+			custSet[c.UserID] = true
+		}
+	}
+	if len(custSet) == 0 {
+		return []WorkRecord{}
+	}
+	tasks := s.tasksSnapshot()
+	result := make([]WorkRecord, 0)
+	for _, task := range tasks {
+		if !custSet[task.UserID] {
+			continue
+		}
+		for _, w := range BuildWorksFromTasks(task.UserID, []TaskRecord{task}, map[string]bool{}) {
+			if !includePrompts {
+				w.Prompt = "" // 隐私：未开启「代理可见客户提示词」时不下发
+			}
+			result = append(result, w)
+		}
+	}
+	return result
+}
+
 func (s *BusinessStateStore) ToggleWorkFavorite(userID int64, taskID int64) (WorkRecord, bool) {
 	// 单一真相源：先在临界区外取任务快照（避免 TaskStore↔stateStore 反向加锁），再走带 tasks 的实现。
 	return s.ToggleWorkFavoriteFromTasks(userID, taskID, s.tasksSnapshot())

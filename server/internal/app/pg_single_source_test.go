@@ -38,3 +38,36 @@ func TestTasksSnapshotPrefersTaskRepo(t *testing.T) {
 		t.Fatalf("未绑定 taskRepo 应回退到空 state.Tasks, got %d", len(got))
 	}
 }
+
+// TestListCustomerWorksScopesAndGatesPrompts 锁定代理客户作品修复：
+// 只返回代理名下客户(非代理本人)的作品；AllowAgentViewCustomerPrompts=false 时清空提示词。
+func TestListCustomerWorksScopesAndGatesPrompts(t *testing.T) {
+	store := NewBusinessStateStore(newIsolatedRuntimeStore(t))
+	// 代理档案 ID=10 名下客户 user=200；user=999 非其客户。
+	if err := store.stateStore.Update(func(s *RuntimeState) {
+		s.AgentCustomers = []AgentCustomerRecord{{ID: 1, AgentID: 10, UserID: 200, Nickname: "客户A"}}
+	}); err != nil {
+		t.Fatalf("seed AgentCustomers failed: %v", err)
+	}
+	mkTask := func(id, uid int64) TaskRecord {
+		return TaskRecord{
+			ID: id, UserID: uid, Status: "succeeded", TaskType: "image_generate", Prompt: "机密提示词",
+			Metadata: map[string]interface{}{"output_asset_url": "http://img/x.png"},
+		}
+	}
+	store.AttachTaskRepository(stubTaskRepo{tasks: []TaskRecord{mkTask(1, 200), mkTask(2, 999)}})
+
+	// 关闭提示词可见：只返回客户200 的 1 个作品（排除非客户999），且提示词被清空。
+	works := store.ListCustomerWorks(10, false)
+	if len(works) != 1 {
+		t.Fatalf("应只返回客户(200)的 1 个作品、排除非客户(999), got %d", len(works))
+	}
+	if works[0].Prompt != "" {
+		t.Fatalf("AllowAgentViewCustomerPrompts=false 时应清空客户提示词, got %q", works[0].Prompt)
+	}
+	// 开启提示词可见：保留提示词。
+	works2 := store.ListCustomerWorks(10, true)
+	if len(works2) != 1 || works2[0].Prompt != "机密提示词" {
+		t.Fatalf("开启后应保留提示词, got %+v", works2)
+	}
+}
