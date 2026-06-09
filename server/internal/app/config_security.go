@@ -198,6 +198,9 @@ func publicSiteConfigView(config PublicSiteConfig) PublicSiteConfig {
 	config.OperationsSettings.Sub2API.TextBaseURL = ""
 	config.OperationsSettings.Sub2API.ImageBaseURL = ""
 	config.OperationsSettings.Sub2API.VideoBaseURL = ""
+	// 白标：默认模型/默认节点是后端模型代号(如 gpt-image-1)与节点 id，仅后台配置中心需要，公开配置不得暴露。
+	config.OperationsSettings.Generation.DefaultModel = ""
+	config.OperationsSettings.Generation.DefaultProvider = ""
 	for index := range config.OperationsSettings.VideoModels.Backends {
 		config.OperationsSettings.VideoModels.Backends[index].Name = ""
 		config.OperationsSettings.VideoModels.Backends[index].BaseURL = ""

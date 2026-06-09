@@ -17,6 +17,8 @@ func TestPublicSiteConfigViewStripsModelAndProviderSecrets(t *testing.T) {
 	cfg.OperationsSettings.Sub2API.TextBaseURL = "https://t.example"
 	cfg.OperationsSettings.Sub2API.ImageBaseURL = "https://i.example"
 	cfg.OperationsSettings.Sub2API.VideoBaseURL = "https://v.example"
+	cfg.OperationsSettings.Generation.DefaultModel = "gpt-image-1"
+	cfg.OperationsSettings.Generation.DefaultProvider = "image-primary-node"
 	cfg.OperationsSettings.Moderation.AccessKey = "mod-ak"
 	cfg.OperationsSettings.Moderation.SecretKey = "mod-sk"
 	cfg.OperationsSettings.RealName.AccessKey = "rn-ak"
@@ -31,6 +33,9 @@ func TestPublicSiteConfigViewStripsModelAndProviderSecrets(t *testing.T) {
 	s := out.OperationsSettings
 	if s.Sub2API.TextBaseURL != "" || s.Sub2API.ImageBaseURL != "" || s.Sub2API.VideoBaseURL != "" {
 		t.Fatalf("公开视图泄露了 Sub2API 网关地址: %+v", s.Sub2API)
+	}
+	if s.Generation.DefaultModel != "" || s.Generation.DefaultProvider != "" {
+		t.Fatalf("公开视图泄露了默认模型代号/节点: %+v", s.Generation)
 	}
 	if s.Moderation.AccessKey != "" || s.Moderation.SecretKey != "" {
 		t.Fatalf("公开视图泄露了审核供应商密钥: %+v", s.Moderation)
