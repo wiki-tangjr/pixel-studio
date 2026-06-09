@@ -53,7 +53,7 @@ func BuildRepositories() (*AppRepositories, func(), error) {
 				Conversation: conversationRepo,
 				Task:         taskRepo,
 				StateStore:   runtimeStateStore,
-				Business:     NewBusinessStateStore(runtimeStateStore),
+				Business:     NewBusinessStateStore(runtimeStateStore).AttachTaskRepository(taskRepo),
 				Config:       configStore,
 			},
 			func() { _ = db.Close() },
@@ -62,11 +62,12 @@ func BuildRepositories() (*AppRepositories, func(), error) {
 		log.Println("using local json repositories")
 		runtimeStateStore := NewRuntimeStateStore()
 		configStore := NewConfigStore()
+		taskStore := NewTaskStore(runtimeStateStore)
 		return &AppRepositories{
 				Conversation: NewConversationStore(runtimeStateStore),
-				Task:         NewTaskStore(runtimeStateStore),
+				Task:         taskStore,
 				StateStore:   runtimeStateStore,
-				Business:     NewBusinessStateStore(runtimeStateStore),
+				Business:     NewBusinessStateStore(runtimeStateStore).AttachTaskRepository(taskStore),
 				Config:       configStore,
 			},
 			func() {},

@@ -519,10 +519,30 @@ type SavePromptTemplateRequest struct {
 
 type BusinessStateStore struct {
 	stateStore *RuntimeStateStore
+	// taskRepo 是任务的单一真相源。PG 模式任务存 app_tasks 表、JSONB 的 state.Tasks 恒空；
+	// 绑定后所有"作品/统计"读路径统一从这里取任务，杜绝 state.Tasks 在 PG 下空导致的空作品/错统计。
+	taskRepo TaskRepository
 }
 
 func NewBusinessStateStore(stateStore *RuntimeStateStore) *BusinessStateStore {
 	return &BusinessStateStore{stateStore: stateStore}
+}
+
+// AttachTaskRepository 绑定任务仓库作为单一真相源（链式返回）。
+// 不改 NewBusinessStateStore 签名以免波及 40+ 调用点；未绑定时各方法回退到 state.Tasks（JSON 模式下正确）。
+func (s *BusinessStateStore) AttachTaskRepository(repo TaskRepository) *BusinessStateStore {
+	s.taskRepo = repo
+	return s
+}
+
+// tasksSnapshot 返回任务权威快照：优先任务仓库（PG/JSON 一致），未绑定时回退 state.Tasks。
+// 必须在进入 stateStore.Update 临界区之前调用，避免 TaskStore↔stateStore 反向加锁死锁。
+func (s *BusinessStateStore) tasksSnapshot() []TaskRecord {
+	if s.taskRepo != nil {
+		return s.taskRepo.ListTasks()
+	}
+	state, _ := s.stateStore.Load()
+	return state.Tasks
 }
 
 func DefaultUserProfileForID(userID int64) UserProfileRecord {
@@ -1494,11 +1514,8 @@ func (s *BusinessStateStore) DeleteExternalKey(userID int64, id int64) bool {
 }
 
 func (s *BusinessStateStore) ListWorks(userID int64) []WorkRecord {
-	state, err := s.stateStore.Load()
-	if err != nil {
-		return []WorkRecord{}
-	}
-	return BuildWorksFromTasks(userID, state.Tasks, state.FavoriteTaskIDs)
+	// 单一真相源：任务从仓库取（PG=app_tasks），不再读 PG 下恒空的 state.Tasks。
+	return s.ListWorksFromTasks(userID, s.tasksSnapshot())
 }
 
 func (s *BusinessStateStore) ListWorksFromTasks(userID int64, tasks []TaskRecord) []WorkRecord {
@@ -1521,22 +1538,8 @@ func (s *BusinessStateStore) ListFavoriteWorks(userID int64) []WorkRecord {
 }
 
 func (s *BusinessStateStore) ToggleWorkFavorite(userID int64, taskID int64) (WorkRecord, bool) {
-	var selected WorkRecord
-	found := false
-	_ = s.stateStore.Update(func(state *RuntimeState) {
-		favorites := ensureFavoriteTaskMap(state.FavoriteTaskIDs)
-		key := taskFavoriteKey(userID, taskID)
-		favorites[key] = !favorites[key]
-		state.FavoriteTaskIDs = favorites
-		for _, work := range BuildWorksFromTasks(userID, state.Tasks, state.FavoriteTaskIDs) {
-			if work.TaskID == taskID {
-				selected = work
-				found = true
-				return
-			}
-		}
-	})
-	return selected, found
+	// 单一真相源：先在临界区外取任务快照（避免 TaskStore↔stateStore 反向加锁），再走带 tasks 的实现。
+	return s.ToggleWorkFavoriteFromTasks(userID, taskID, s.tasksSnapshot())
 }
 
 func (s *BusinessStateStore) ToggleWorkFavoriteFromTasks(userID int64, taskID int64, tasks []TaskRecord) (WorkRecord, bool) {
