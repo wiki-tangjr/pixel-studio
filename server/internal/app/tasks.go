@@ -202,9 +202,9 @@ func (s *TaskStore) UpdateTaskIfStatus(record TaskRecord, allowed ...string) (Ta
 			}
 		}
 		if !matched {
-			return s.tasks[index], false
+			return taskWithClonedMetadata(s.tasks[index]), false
 		}
-		s.tasks[index] = record
+		s.tasks[index] = taskWithClonedMetadata(record) // 与 UpdateTask 一致：存入独立 Metadata,杜绝共享 map 与并发 ListTasks 撞车 fatal
 		s.persist()
 		return record, true
 	}

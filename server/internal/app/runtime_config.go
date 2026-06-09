@@ -106,6 +106,11 @@ func localUploadDirPath() string {
 }
 
 func ValidateRuntimeConfig() error {
+	// fail-closed：postgres 是明确的生产信号；若同时未显式声明 APP_ENV，release 加固会被静默旁路
+	// (IsReleaseEnv=false → 强密钥/沙箱闸门不触发、签名密钥回退公开常量→可伪造 admin)。强制显式声明环境。
+	if strings.TrimSpace(os.Getenv("APP_ENV")) == "" && CurrentStorageDriver() == "postgres" {
+		return errors.New("APP_ENV must be explicitly set (e.g. production) when APP_STORAGE_DRIVER=postgres")
+	}
 	if IsReleaseEnv() && EnvBool("APP_E2E_RATE_LIMIT_BYPASS", false) {
 		return errors.New("APP_E2E_RATE_LIMIT_BYPASS must be false in release environments")
 	}
@@ -157,7 +162,14 @@ func ValidateRuntimeConfig() error {
 
 	origins := EnvList("APP_CORS_ALLOWED_ORIGINS", nil)
 	if len(origins) == 0 {
-		return errors.New("APP_CORS_ALLOWED_ORIGINS must be set in production")
+		// 同根域部署兜底：未显式配置 CORS 时,从站点访问地址(WEB_PUBLIC_BASE_URL,向导会写)推导,
+		// 避免 CORS 空值导致重启即 Fatal 砖机(向导不采集 CORS 的场景)。
+		if web := strings.TrimSpace(os.Getenv("WEB_PUBLIC_BASE_URL")); web != "" {
+			origins = []string{web}
+		}
+	}
+	if len(origins) == 0 {
+		return errors.New("APP_CORS_ALLOWED_ORIGINS (or WEB_PUBLIC_BASE_URL) must be set in production")
 	}
 	for _, origin := range origins {
 		if origin == "*" {

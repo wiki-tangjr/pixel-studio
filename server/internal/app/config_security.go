@@ -206,6 +206,7 @@ func publicSiteConfigView(config PublicSiteConfig) PublicSiteConfig {
 		config.OperationsSettings.VideoModels.Backends[index].BaseURL = ""
 		config.OperationsSettings.VideoModels.Backends[index].ModelCode = ""
 		config.OperationsSettings.VideoModels.Backends[index].BackendType = ""
+		config.OperationsSettings.VideoModels.Backends[index].APIKey = "" // 图像循环已清,视频循环此前漏清(掩码态密钥仍泄漏)
 	}
 	for index := range config.OperationsSettings.Payment.Providers {
 		config.OperationsSettings.Payment.Providers[index].AppID = ""
@@ -226,6 +227,16 @@ func publicSiteConfigView(config PublicSiteConfig) PublicSiteConfig {
 	config.OperationsSettings.RealName.Endpoint = ""
 	config.OperationsSettings.Storage.AccessKey = ""
 	config.OperationsSettings.Storage.SecretKey = ""
+	// 基础设施细节(端点/桶/CDN/本地目录/SMTP 主机/统计站点 id)前端不消费,匿名公开配置不应暴露(白标+减少侦察面)。
+	config.OperationsSettings.Storage.Endpoint = ""
+	config.OperationsSettings.Storage.Bucket = ""
+	config.OperationsSettings.Storage.CDNDomain = ""
+	config.OperationsSettings.Storage.LocalUploadDir = ""
+	config.OperationsSettings.Storage.LocalGeneratedDir = ""
+	config.OperationsSettings.Notification.SMTPHost = ""
+	config.OperationsSettings.Notification.SMTPPort = 0
+	config.OperationsSettings.Notification.SMTPSender = ""
+	config.OperationsSettings.ExternalServices.AnalyticsSiteID = ""
 	config.OperationsSettings.Security.SensitiveWords = []string{}
 	config.OperationsSettings.Security.IPBlocklist = []string{}
 	config.OperationsSettings.Security.IPAllowlist = []string{}

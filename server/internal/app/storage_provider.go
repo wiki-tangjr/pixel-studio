@@ -33,9 +33,12 @@ func BuildRepositories() (*AppRepositories, func(), error) {
 			_ = db.Close()
 			return nil, nil, err
 		}
-		if err := seedPostgresDemoData(db); err != nil {
-			_ = db.Close()
-			return nil, nil, err
+		// 仅非 release(或显式开启)才写入演示会话/任务,避免生产 PG 首启被脏数据污染 /admin/tasks 与统计。
+		if !IsReleaseEnv() || EnvBool("APP_SEED_DEMO_DATA", false) {
+			if err := seedPostgresDemoData(db); err != nil {
+				_ = db.Close()
+				return nil, nil, err
+			}
 		}
 		runtimeStateStore := NewPostgresRuntimeStateStore(db)
 		if err := runtimeStateStore.Prepare(); err != nil {

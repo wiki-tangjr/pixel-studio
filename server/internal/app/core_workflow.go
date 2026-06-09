@@ -43,7 +43,7 @@ func (s *BusinessStateStore) PrepareTaskForBilling(userID int64, task TaskRecord
 	now := time.Now()
 	err := s.stateStore.Update(func(state *RuntimeState) {
 		balance := walletBalance(state.Wallets, userID)
-		if balance < cost {
+		if !moneyGTE(balance, cost) { // 分级整数比较,与提现门禁统一;避免 float epsilon 误判余额不足拒单
 			task.Status = "failed"
 			task.Metadata["billing_status"] = "failed"
 			task.Metadata["failure_reason"] = "余额不足"
@@ -64,7 +64,7 @@ func (s *BusinessStateStore) PrepareTaskForBilling(userID int64, task TaskRecord
 			Type:      "consume",
 			RefType:   "task",
 			RefID:     strconv.FormatInt(task.ID, 10),
-			Amount:    -cost,
+			Amount:    -roundMoney(cost), // 流水量化口径与余额(subMoney)一致,杜绝逐笔累加≠Balance 的对账漂移
 			Balance:   walletBalance(state.Wallets, userID),
 			Remark:    fmt.Sprintf("创建任务 #%d 扣除积分", task.ID),
 			CreatedAt: now,
@@ -241,7 +241,8 @@ func (s *BusinessStateStore) FinalizeTaskExecution(task TaskRecord, options Task
 				Type:      "refund",
 				RefType:   "task",
 				RefID:     strconv.FormatInt(task.ID, 10),
-				Amount:    cost,
+				Amount:    roundMoney(cost), // 量化口径与余额一致
+
 				Balance:   walletBalance(state.Wallets, options.UserID),
 				Remark:    fmt.Sprintf("任务 #%d 失败退回积分", task.ID),
 				CreatedAt: now,

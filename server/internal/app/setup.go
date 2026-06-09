@@ -104,6 +104,8 @@ func ApplyBootstrapConfig() {
 	setIfEmpty("APP_STORAGE_DRIVER", cfg.StorageDriver)
 	setIfEmpty("APP_PUBLIC_BASE_URL", cfg.PublicBaseURL)
 	setIfEmpty("WEB_PUBLIC_BASE_URL", cfg.WebBaseURL)
+	// 向导不单独采集 CORS：同根域部署用站点访问地址兜底,避免 production 下 CORS 空值 Fatal 砖机。
+	setIfEmpty("APP_CORS_ALLOWED_ORIGINS", cfg.WebBaseURL)
 	setIfEmpty("JWT_SECRET", cfg.JWTSecret)
 	setIfEmpty("APP_CONFIG_ENCRYPTION_KEY", cfg.EncryptionKey)
 	setIfEmpty("DB_HOST", cfg.DB.Host)

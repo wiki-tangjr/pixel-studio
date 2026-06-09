@@ -15,6 +15,10 @@ import (
 func main() {
 	log.Println("image-site worker started")
 
+	// 与 API 对齐：先把安装向导写入的 bootstrap.json 注入环境变量(APP_STORAGE_DRIVER/DB_* 等)，
+	// 否则向导式部署里 worker 的 env 为空→CurrentStorageDriver() 误判 json→直接 Fatalf crashloop。
+	app.ApplyBootstrapConfig()
+
 	// 独立 worker 与 API 进程是两个无关进程，json/本地文件驱动下各持一把无关的进程内锁，
 	// 同时扫描同一存储会造成双重退款/丢更新。仅 postgres 驱动具备跨进程事务保证，故拒绝其它驱动启动。
 	if driver := app.CurrentStorageDriver(); driver != "postgres" {

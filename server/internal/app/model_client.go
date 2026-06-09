@@ -18,13 +18,42 @@ import (
 	"time"
 )
 
+// ssrfBlockedCIDRs：net.IP 标准方法未覆盖的保留/特殊网段。
+// 关键：100.64.0.0/10(CGNAT) 含阿里云 ECS 元数据 100.100.100.200，必须拦截以防 STS 凭证被 SSRF 窃取。
+var ssrfBlockedCIDRs = func() []*net.IPNet {
+	out := make([]*net.IPNet, 0, 4)
+	for _, c := range []string{
+		"100.64.0.0/10",  // CGNAT(含阿里云元数据 100.100.100.200)
+		"198.18.0.0/15",  // 网络基准测试
+		"240.0.0.0/4",    // 保留(含 255.255.255.255)
+		"192.0.0.0/24",   // IETF 协议分配
+	} {
+		if _, n, err := net.ParseCIDR(c); err == nil {
+			out = append(out, n)
+		}
+	}
+	return out
+}()
+
 // isBlockedSSRFIP 判断解析后的 IP 是否属于内网/回环/链路本地/云元数据等禁止访问的地址段。
 func isBlockedSSRFIP(ip net.IP) bool {
 	if ip == nil {
 		return true
 	}
-	return ip.IsLoopback() || ip.IsPrivate() || ip.IsUnspecified() ||
-		ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsMulticast()
+	if v4 := ip.To4(); v4 != nil { // 归一 IPv4-mapped IPv6(::ffff:a.b.c.d),防绕过
+		ip = v4
+	}
+	if ip.IsLoopback() || ip.IsPrivate() || ip.IsUnspecified() ||
+		ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() ||
+		ip.IsInterfaceLocalMulticast() || ip.IsMulticast() {
+		return true
+	}
+	for _, n := range ssrfBlockedCIDRs {
+		if n.Contains(ip) {
+			return true
+		}
+	}
+	return false
 }
 
 // ssrfSafeHTTPClient 返回带 SSRF 防护的 HTTP 客户端：在连接层(解析后真实 IP)校验目标地址，

@@ -118,7 +118,13 @@ func (s *RuntimeStateStore) ClaimRechargeCallback(orderNo string) (bool, error) 
 		return false, errors.New("order_no 不能为空")
 	}
 	if s.db != nil {
-		res, err := s.db.Exec(`INSERT INTO app_recharge_callback_claims (order_no) VALUES ($1) ON CONFLICT (order_no) DO NOTHING`, orderNo)
+		// TTL 兜底：抢占者在"抢占→入账"窗口崩溃/被杀(国内云单实例滚动重启常见)会留下陈旧 claim 行,
+		// 否则渠道重推被永久挡住→已付款订单永不入账。陈旧(>15min)的 claim 允许被重新赢得;
+		// 因 MarkRechargeOrderPaidWithCallback 对已 paid 订单幂等(不重复入账),重新赢得不会双重加点。
+		res, err := s.db.Exec(`
+			INSERT INTO app_recharge_callback_claims (order_no, claimed_at) VALUES ($1, NOW())
+			ON CONFLICT (order_no) DO UPDATE SET claimed_at = NOW()
+			WHERE app_recharge_callback_claims.claimed_at < NOW() - INTERVAL '15 minutes'`, orderNo)
 		if err != nil {
 			return false, err
 		}

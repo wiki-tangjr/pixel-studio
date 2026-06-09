@@ -1723,7 +1723,7 @@ func (s *BusinessStateStore) CreateWithdraw(userID int64, req CreateWithdrawRequ
 		record = WithdrawRecord{
 			ID:        state.WithdrawNextID,
 			UserID:    userID,
-			Amount:    req.Amount,
+			Amount:    roundMoney(req.Amount), // 存储值规整到分,与 yuanToFen 校验口径一致,杜绝脏小数/<0.005 边界蹭取
 			Account:   account,
 			Status:    "pending",
 			CreatedAt: time.Now(),
