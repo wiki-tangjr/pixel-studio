@@ -283,6 +283,7 @@
                           <template v-if="modelsStatus === 'pending' || modelsStatus === 'idle'">
                             <AppSkeleton v-for="n in 4" :key="`mk-${n}`" height="58px" radius="12px" />
                           </template>
+                          <p v-else-if="modelsStatus === 'error'" class="ws-muted">模型加载失败，<button type="button" style="background:none;border:none;padding:0;color:var(--ds-accent);cursor:pointer;text-decoration:underline;font:inherit" @click="refreshModels">点击重试</button>。</p>
                           <p v-else class="ws-muted">暂无可用模型，请联系管理员配置。</p>
                         </template>
                       </div>

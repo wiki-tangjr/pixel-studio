@@ -29,7 +29,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   nuxtApp.vueApp.directive('reveal', {
     mounted(el: HTMLElement) {
-      el.setAttribute('data-reveal', '')
+      el.setAttribute('data-reveal-js', '')
       if (reduce || !supported) {
         el.classList.add('is-revealed') // 无障碍降级 / 不支持时立即显示
         return

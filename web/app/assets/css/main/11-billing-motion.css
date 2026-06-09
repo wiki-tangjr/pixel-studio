@@ -613,12 +613,12 @@ html body :where(
 
 /* 3) 滚动揭示：v-reveal 指令（plugins/reveal.client.ts）在元素进入视口时加 .is-revealed。
    仅当 JS 就绪（<html class="reveal-ready">）才进入隐藏初始态——无 JS / SSR 首屏内容始终可见，避免白屏。 */
-.reveal-ready [data-reveal] {
+.reveal-ready [data-reveal-js] {
   opacity: 0;
   transform: translateY(16px);
   will-change: opacity, transform;
 }
-.reveal-ready [data-reveal].is-revealed {
+.reveal-ready [data-reveal-js].is-revealed {
   opacity: 1;
   transform: none;
   transition: opacity 600ms var(--ds-ease), transform 600ms var(--ds-ease);
@@ -645,7 +645,7 @@ html body :where(
 /* reduced-motion：关闭带 delay 的级联/揭示与骨架微光，内容立即以终态可见 */
 @media (prefers-reduced-motion: reduce) {
   html body .pixel-shell__main > * > *,
-  html body .reveal-ready [data-reveal] {
+  html body .reveal-ready [data-reveal-js] {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
