@@ -1,0 +1,892 @@
+/* Gold accent polish: keep the Linear shell neutral and use gold only as guidance. */
+.pixel-sidebar__item.active .pixel-sidebar__icon,
+.pixel-sidebar__item:hover .pixel-sidebar__icon,
+.home-nav__logo,
+.home-badge,
+.case-gallery__eyebrow,
+.px-eyebrow,
+.eyebrow,
+.tab-icon,
+.case-gallery__filter-icon,
+.scene-button-icon,
+.app-theme-toggle__icon {
+  color: var(--ds-accent) !important;
+}
+
+.px-tabbar button.active,
+.auth-tabs button.active,
+.mode-tabs button.active,
+.status-tab.active,
+.config-tabs button.active,
+.control-segment button.active,
+.home-scenes button.active,
+.case-gallery__filters button.active,
+.case-gallery__ratio-filters button.active,
+.case-gallery__subfilters button.active {
+  border-color: color-mix(in srgb, var(--ds-accent) 38%, var(--ds-border)) !important;
+  background: var(--ds-accent-soft) !important;
+  color: var(--ds-accent-strong, var(--ds-accent)) !important;
+  box-shadow: none !important;
+}
+
+.px-tabbar button.active svg,
+.auth-tabs button.active svg,
+.mode-tabs button.active svg,
+.status-tab.active svg,
+.config-tabs button.active svg,
+.control-segment button.active svg,
+.home-scenes button.active svg,
+.case-gallery__filters button.active svg,
+.case-gallery__ratio-filters button.active svg,
+.case-gallery__subfilters button.active svg {
+  color: currentColor !important;
+}
+
+.case-gallery__subfilter-toggle {
+  border-color: var(--ds-border-strong) !important;
+  background: var(--ds-primary) !important;
+  color: var(--ds-primary-text) !important;
+}
+
+.px-tag,
+.soft-chip,
+.preview-card__chip,
+.chat-panel__status {
+  border-color: color-mix(in srgb, var(--ds-accent) 20%, var(--ds-border)) !important;
+}
+
+.bar-chart i,
+.agent-bars i {
+  background: linear-gradient(180deg, var(--ds-accent), #111827) !important;
+}
+
+/* Human UI polish: keep interactions tactile but quiet, and make icon actions scan well. */
+:where(.px-btn, .px-btn-secondary, .px-btn-ghost, .primary-btn, .save-btn, .ghost-btn, .secondary-btn, .danger-btn, .mini-btn, .mini-link, .topbar-link, .case-modal__cta, .reference-action, .text-btn, .ghost-link) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  white-space: nowrap !important;
+}
+
+:where(.px-btn, .px-btn-secondary, .px-btn-ghost, .primary-btn, .save-btn, .ghost-btn, .secondary-btn, .danger-btn, .mini-btn, .mini-link, .topbar-link, .case-modal__cta, .reference-action, .text-btn, .ghost-link) svg {
+  width: 16px !important;
+  height: 16px !important;
+  flex: 0 0 auto !important;
+  color: currentColor !important;
+}
+
+:where(button, a) {
+  transition-duration: var(--ds-motion) !important;
+}
+
+:where(a:hover, button:hover) {
+  transform: translateY(-1px);
+}
+
+:where(a:has(img):hover, button:has(img):hover) {
+  transform: translateY(-2px);
+}
+
+:where(a:active, button:active) {
+  transform: translateY(0) scale(0.99);
+}
+
+:where(button:disabled, button:disabled:hover, button:disabled:active, a[aria-disabled="true"], a[aria-disabled="true"]:hover, a[aria-disabled="true"]:active) {
+  filter: grayscale(0.16);
+}
+
+:where(.px-empty, .empty-state, .empty-card) {
+  position: relative;
+  overflow: hidden;
+}
+
+:where(.px-empty strong, .empty-state h2, .empty-card h2) {
+  letter-spacing: 0 !important;
+}
+
+:where(.home-generator__tabs button, .control-segment button, .mode-tabs button, .px-tabbar button, .auth-tabs button, .status-tab, .status-tabs button, .config-tabs button, .case-gallery__filters button, .case-gallery__ratio-filters button, .case-gallery__subfilters button) {
+  min-height: 34px !important;
+}
+
+.home-generator__tabs button,
+.control-segment button,
+.mode-tabs button,
+.px-tabbar button,
+.auth-tabs button,
+.status-tab,
+.status-tabs button,
+.config-tabs button,
+.case-gallery__filters button,
+.case-gallery__ratio-filters button,
+.case-gallery__subfilters button {
+  min-height: 34px !important;
+}
+
+.btn-icon--spin {
+  animation: px-spin 900ms linear infinite;
+}
+
+@keyframes px-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.config-tabs button span {
+  display: inline-grid !important;
+  place-items: center !important;
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: var(--ds-radius-control) !important;
+  background: var(--ds-accent-soft) !important;
+  color: var(--ds-accent) !important;
+}
+
+@media (min-width: 1600px) {
+  .case-gallery__filters {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Landing detail polish: give the homepage a calmer desktop rhythm without changing content. */
+.pencil-home__frame {
+  width: min(1560px, calc(100% - 72px)) !important;
+  max-width: 1560px !important;
+  margin: 0 auto !important;
+}
+
+.pencil-home__content {
+  gap: clamp(52px, 5vw, 76px) !important;
+  padding: 26px clamp(34px, 3.6vw, 56px) 58px !important;
+}
+
+.home-stage {
+  min-height: auto !important;
+  grid-template-rows: 68px auto auto auto !important;
+  gap: clamp(26px, 2.8vw, 40px) !important;
+}
+
+.home-hero {
+  grid-template-columns: minmax(370px, 0.9fr) minmax(640px, 1.1fr) !important;
+  justify-content: normal !important;
+  align-items: center !important;
+  gap: clamp(42px, 4.8vw, 76px) !important;
+  height: auto !important;
+  min-height: clamp(560px, 62vh, 620px) !important;
+}
+
+.home-hero__intro {
+  height: auto !important;
+  min-height: clamp(520px, 58vh, 590px) !important;
+  justify-content: center !important;
+  gap: clamp(34px, 4.2vh, 54px) !important;
+  padding: 0 !important;
+}
+
+.home-hero__main {
+  gap: 22px !important;
+  padding-top: 0 !important;
+}
+
+.home-hero__copy {
+  gap: 15px !important;
+}
+
+.home-hero__copy h1 {
+  max-width: 8.15em !important;
+  font-size: clamp(56px, 4.05vw, 74px) !important;
+  line-height: 0.98 !important;
+}
+
+.home-hero__copy p {
+  max-width: 420px !important;
+  font-size: 15px !important;
+  line-height: 1.7 !important;
+}
+
+.home-hero__footer {
+  max-width: 430px !important;
+  gap: 16px !important;
+  padding-bottom: 0 !important;
+}
+
+.home-start-panel {
+  border-radius: var(--ds-radius-card) !important;
+  padding: 16px !important;
+}
+
+.home-metrics {
+  gap: 9px !important;
+}
+
+.home-metrics article {
+  border-radius: 12px !important;
+  padding: 10px 11px !important;
+}
+
+.home-metrics strong {
+  font-size: clamp(21px, 1.65vw, 24px) !important;
+}
+
+.home-scenes {
+  gap: 11px !important;
+}
+
+.home-scenes > div {
+  gap: 8px !important;
+}
+
+.home-scenes button {
+  min-height: 37px !important;
+  padding: 0 12px !important;
+}
+
+.home-generator {
+  height: clamp(560px, 61vh, 600px) !important;
+  min-height: 560px !important;
+  padding: clamp(18px, 1.7vw, 26px) !important;
+  border-radius: var(--ds-radius-card) !important;
+}
+
+.home-generator__tabs {
+  border-radius: 12px !important;
+}
+
+.home-generator__tabs button {
+  min-height: 36px !important;
+  border-radius: 12px !important;
+}
+
+.home-generator__body {
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr) !important;
+  gap: 14px !important;
+  overflow: hidden !important;
+}
+
+.chat-panel,
+.preview-panel,
+.prompt-box,
+.control-box,
+.preview-panel__stage {
+  min-width: 0 !important;
+}
+
+.preview-panel {
+  overflow: hidden !important;
+}
+
+.preview-card {
+  width: min(100%, 360px) !important;
+  max-width: 100% !important;
+}
+
+.preview-card__chip,
+.preview-card strong {
+  max-width: calc(50% - 22px) !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+.home-features {
+  gap: 16px !important;
+}
+
+.home-features article {
+  min-height: 128px !important;
+  gap: 12px !important;
+  border-radius: var(--ds-radius-card) !important;
+  padding: 18px !important;
+}
+
+.home-features strong {
+  font-size: 16px !important;
+}
+
+.home-features p {
+  font-size: 13px !important;
+  line-height: 1.62 !important;
+}
+
+.case-gallery {
+  min-height: auto !important;
+  gap: 22px !important;
+  border-radius: var(--ds-radius-card) !important;
+  padding: clamp(34px, 3vw, 46px) !important;
+}
+
+.case-gallery__header {
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px) !important;
+  gap: clamp(36px, 4.6vw, 82px) !important;
+  align-items: end !important;
+}
+
+.case-gallery h2 {
+  max-width: 780px !important;
+  font-size: clamp(42px, 3vw, 56px) !important;
+  line-height: 1.08 !important;
+}
+
+.case-gallery__header p {
+  max-width: 420px !important;
+  justify-self: end !important;
+  font-size: 14px !important;
+  line-height: 1.66 !important;
+}
+
+.case-gallery__filter-stack {
+  gap: 9px !important;
+  margin: 2px 0 28px !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.case-gallery__filter-row {
+  grid-template-columns: 58px minmax(0, 1fr) !important;
+  gap: 14px !important;
+  border: 1px solid var(--ds-border) !important;
+  border-radius: 12px !important;
+  padding: 11px 12px !important;
+  background: color-mix(in srgb, var(--ds-surface) 92%, var(--ds-bg)) !important;
+}
+
+.case-gallery__filter-row--industry,
+.case-gallery__filter-row--scenes {
+  padding-top: 11px !important;
+  padding-bottom: 11px !important;
+}
+
+.case-gallery__filter-label {
+  font-size: 11px !important;
+  letter-spacing: 0.02em !important;
+  text-transform: none !important;
+}
+
+.case-gallery__filters,
+.case-gallery__ratio-filters,
+.case-gallery__subfilters {
+  gap: 8px !important;
+}
+
+.case-gallery__filters button,
+.case-gallery__ratio-filters button,
+.case-gallery__subfilters button {
+  min-height: 35px !important;
+  border-radius: 10px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
+}
+
+.case-gallery__filters button {
+  justify-content: center !important;
+}
+
+.case-gallery__filter-icon {
+  width: 18px !important;
+  height: 18px !important;
+  padding: 2px !important;
+}
+
+.case-gallery__ratio-filters {
+  display: inline-flex !important;
+  width: auto !important;
+}
+
+.case-gallery__subfilters {
+  max-height: 36px !important;
+  transition: max-height var(--ds-motion-slow) var(--ds-ease) !important;
+}
+
+.case-gallery__subfilters.is-expanded {
+  max-height: 128px !important;
+}
+
+.case-gallery__subfilters button {
+  min-width: 102px !important;
+}
+
+.case-gallery__subfilter-toggle {
+  margin-left: auto !important;
+}
+
+.case-gallery__grid,
+.case-gallery__grid--landscape {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: clamp(16px, 1.3vw, 20px) !important;
+}
+
+.case-card {
+  border-radius: 12px !important;
+}
+
+.case-card__meta {
+  gap: 8px !important;
+  padding: 14px !important;
+}
+
+.case-card__meta strong {
+  font-size: 14px !important;
+  line-height: 1.35 !important;
+}
+
+.case-card__meta p {
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+
+@media (min-width: 1600px) {
+  .case-gallery__grid,
+  .case-gallery__grid--landscape {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 1480px) {
+  .pencil-home__frame {
+    width: 100% !important;
+    max-width: none !important;
+  }
+}
+
+@media (max-width: 1320px) {
+  .home-hero {
+    grid-template-columns: minmax(330px, 0.88fr) minmax(600px, 1.12fr) !important;
+    gap: 36px !important;
+  }
+
+  .home-hero__copy h1 {
+    font-size: clamp(52px, 4.3vw, 60px) !important;
+  }
+
+  .home-generator {
+    height: 560px !important;
+    min-height: 540px !important;
+  }
+
+  .home-generator__body {
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr) !important;
+  }
+
+  .case-gallery__grid,
+  .case-gallery__grid--landscape {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Warm Linear radius system: final global pass.
+   Keeps the Linear-style structure while restoring a soft ivory brand base. */
+html,
+body,
+#__nuxt {
+  background: var(--ds-bg) !important;
+}
+
+body {
+  color: var(--ds-text);
+}
+
+:where(
+  .pixel-shell,
+  .pixel-shell__main,
+  .pixel-shell__content,
+  .admin-shell,
+  .agent-shell,
+  .page-shell,
+  .auth-shell,
+  .workspace-shell,
+  .showcase-shell,
+  .pencil-home,
+  .pencil-home__frame,
+  .pencil-home__content,
+  .not-found-page,
+  .error-page
+) {
+  background:
+    radial-gradient(circle at 14% -14%, var(--ds-bg-glow), transparent 34%),
+    linear-gradient(180deg, var(--ds-bg), var(--ds-bg-soft)) !important;
+}
+
+:root:not([data-theme="dark"]) :where(.pixel-sidebar, .app-sidebar) {
+  background: var(--ds-sidebar-bg) !important;
+  border-color: var(--ds-border) !important;
+}
+
+:root:not([data-theme="dark"]) :where(
+  .px-page-head,
+  .px-card,
+  .px-dark-card,
+  .px-panel,
+  .px-table,
+  .panel,
+  .login-card,
+  .register-card,
+  .auth-card,
+  .composer-card,
+  .task-panel,
+  .result-panel,
+  .result-tile,
+  .workspace-card,
+  .profile-panel,
+  .wallet-panel,
+  .form-panel,
+  .billing-hero,
+  .order-card,
+  .overview-card,
+  .metric-card,
+  .service-card,
+  .credential-card,
+  .sandbox-panel,
+  .audit-card,
+  .preflight-card,
+  .deploy-card,
+  .artifact-card,
+  .run-card,
+  .evidence-card,
+  .readiness-card,
+  .uat-card,
+  .backup-card,
+  .log-card,
+  .role-card,
+  .config-panel,
+  .home-nav,
+  .home-start-panel,
+  .home-generator,
+  .chat-panel,
+  .preview-panel,
+  .home-features article,
+  .case-gallery,
+  .case-card,
+  .home-footer
+) {
+  background: var(--ds-surface) !important;
+}
+
+:root:not([data-theme="dark"]) :where(
+  .px-table,
+  .px-filter,
+  .filter-bar,
+  .toolbar,
+  .data-row,
+  .row,
+  .list-row,
+  .empty-card,
+  .prompt-box,
+  .control-box,
+  .preview-panel__stage,
+  .case-gallery__filter-row,
+  .case-card__meta,
+  .auth-tabs,
+  .mode-tabs,
+  .control-segment,
+  .config-tabs,
+  .tab-strip,
+  .settings-row,
+  .service-row,
+  .audit-row
+) {
+  background: color-mix(in srgb, var(--ds-surface-2) 72%, var(--ds-surface)) !important;
+}
+
+:where(
+  .px-page-head,
+  .px-card,
+  .px-dark-card,
+  .px-panel,
+  .px-table,
+  .panel,
+  .login-card,
+  .register-card,
+  .auth-card,
+  .composer-card,
+  .task-panel,
+  .result-panel,
+  .result-tile,
+  .workspace-card,
+  .profile-panel,
+  .wallet-panel,
+  .form-panel,
+  .billing-hero,
+  .order-card,
+  .overview-card,
+  .metric-card,
+  .service-card,
+  .credential-card,
+  .sandbox-panel,
+  .audit-card,
+  .preflight-card,
+  .deploy-card,
+  .artifact-card,
+  .run-card,
+  .evidence-card,
+  .readiness-card,
+  .uat-card,
+  .backup-card,
+  .log-card,
+  .role-card,
+  .config-panel,
+  .home-nav,
+  .home-start-panel,
+  .home-generator,
+  .chat-panel,
+  .preview-panel,
+  .home-metrics article,
+  .home-features article,
+  .case-gallery,
+  .case-card,
+  .home-footer,
+  .case-modal__panel,
+  .modal-panel,
+  .modal-card,
+  .confirm-dialog,
+  .toast-card,
+  .app-feedback
+) {
+  border-radius: var(--ds-radius-card) !important;
+}
+
+:where(
+  .px-btn,
+  .px-btn-secondary,
+  .px-btn-ghost,
+  .primary-btn,
+  .secondary-btn,
+  .ghost-btn,
+  .danger-btn,
+  .save-btn,
+  .mini-btn,
+  .nav-btn,
+  .action-btn,
+  .icon-btn,
+  .copy-btn,
+  .delete-btn,
+  .download-btn,
+  .refresh-btn,
+  .topbar-link,
+  .home-scenes button,
+  .home-generator__tabs button,
+  .case-gallery__filters button,
+  .case-gallery__ratio-filters button,
+  .case-gallery__subfilters button,
+  .case-gallery__subfilter-toggle,
+  .auth-tabs button,
+  .mode-tabs button,
+  .control-segment button,
+  .config-tabs button,
+  .tab-strip button,
+  .filter-btn,
+  .filter-chip,
+  .field,
+  .textarea,
+  input,
+  textarea,
+  select
+) {
+  border-radius: var(--ds-radius-control) !important;
+}
+
+:where(
+  .px-chip,
+  .px-tag,
+  .px-status,
+  .soft-chip,
+  .status-chip,
+  .readiness-badge,
+  .case-card__tag,
+  .preview-card__chip,
+  .chat-panel__status,
+  .home-badge,
+  .case-gallery__eyebrow,
+  .badge,
+  .pill,
+  .tag
+) {
+  border-radius: var(--ds-radius-pill) !important;
+}
+
+:where(
+  .px-data-row,
+  .data-row,
+  .row,
+  .list-row,
+  .table-row,
+  .settings-row,
+  .service-row,
+  .audit-row,
+  .px-filter,
+  .filter-bar,
+  .toolbar,
+  .home-generator__tabs,
+  .case-gallery__filter-stack,
+  .case-gallery__filter-row,
+  .case-gallery__ratio-filters,
+  .auth-tabs,
+  .mode-tabs,
+  .control-segment,
+  .config-tabs,
+  .tab-strip,
+  .prompt-box,
+  .control-box,
+  .preview-panel__stage
+) {
+  border-radius: var(--ds-radius-md) !important;
+}
+
+:where(
+  img,
+  .case-card__media,
+  .case-card img,
+  .preview-card,
+  .preview-card img,
+  .result-tile img,
+  .work-card img,
+  .showcase-card img,
+  .avatar,
+  .media-frame,
+  .image-frame,
+  .upload-dropzone
+) {
+  border-radius: var(--ds-radius-image) !important;
+}
+
+:where(.modal-panel, .modal-card, .confirm-dialog, .case-modal__panel) {
+  border-radius: var(--ds-radius-modal) !important;
+}
+
+:where(.px-btn, .primary-btn, .save-btn, .mini-btn) {
+  box-shadow: none !important;
+}
+
+:where(
+  .px-card,
+  .px-panel,
+  .px-table,
+  .panel,
+  .home-nav,
+  .home-generator,
+  .case-gallery,
+  .case-card,
+  .login-card,
+  .register-card,
+  .service-card,
+  .credential-card,
+  .uat-card,
+  .readiness-card
+) {
+  border-color: var(--ds-border) !important;
+  box-shadow: var(--ds-shadow) !important;
+}
+
+:where(
+  .px-btn,
+  .px-btn-secondary,
+  .px-btn-ghost,
+  .primary-btn,
+  .secondary-btn,
+  .ghost-btn,
+  .danger-btn,
+  .save-btn,
+  .mini-btn,
+  .nav-btn,
+  .action-btn,
+  .icon-btn,
+  input,
+  textarea,
+  select,
+  .field,
+  .textarea,
+  .home-generator__tabs button,
+  .case-gallery__filters button,
+  .case-gallery__ratio-filters button,
+  .case-gallery__subfilters button
+) {
+  transition:
+    background-color var(--ds-motion) var(--ds-ease),
+    border-color var(--ds-motion) var(--ds-ease),
+    color var(--ds-motion) var(--ds-ease),
+    transform var(--ds-motion-fast) var(--ds-ease),
+    box-shadow var(--ds-motion) var(--ds-ease) !important;
+}
+
+:where(
+  .px-btn,
+  .px-btn-secondary,
+  .px-btn-ghost,
+  .primary-btn,
+  .secondary-btn,
+  .ghost-btn,
+  .danger-btn,
+  .save-btn,
+  .mini-btn,
+  .nav-btn,
+  .action-btn,
+  .icon-btn,
+  .home-generator__tabs button,
+  .case-gallery__filters button,
+  .case-gallery__ratio-filters button,
+  .case-gallery__subfilters button
+):hover {
+  transform: translateY(-1px);
+}
+
+:where(
+  .px-btn,
+  .px-btn-secondary,
+  .px-btn-ghost,
+  .primary-btn,
+  .secondary-btn,
+  .ghost-btn,
+  .danger-btn,
+  .save-btn,
+  .mini-btn,
+  .nav-btn,
+  .action-btn,
+  .icon-btn,
+  .home-generator__tabs button,
+  .case-gallery__filters button,
+  .case-gallery__ratio-filters button,
+  .case-gallery__subfilters button
+):active {
+  transform: translateY(0);
+}
+
+:where(input, textarea, select, .field, .textarea):focus {
+  border-color: var(--ds-border-focus) !important;
+  box-shadow: 0 0 0 3px var(--ds-focus-ring) !important;
+  outline: 0 !important;
+}
+
+.home-hero {
+  gap: clamp(44px, 5vw, 84px) !important;
+}
+
+.home-generator {
+  border-radius: var(--ds-radius-card) !important;
+}
+
+.case-gallery {
+  border-radius: var(--ds-radius-card) !important;
+  background:
+    linear-gradient(180deg, var(--ds-surface), color-mix(in srgb, var(--ds-surface) 82%, var(--ds-bg))) !important;
+}
+
+.case-gallery__filter-row {
+  border-radius: var(--ds-radius-md) !important;
+}
+
+.case-card {
+  border-radius: var(--ds-radius-card) !important;
+}
+
+.case-gallery__subfilters.is-expanded {
+  max-height: 132px !important;
+}
+
+@media (max-width: 1320px) {
+  .home-hero {
+    gap: 42px !important;
+  }
+}
+

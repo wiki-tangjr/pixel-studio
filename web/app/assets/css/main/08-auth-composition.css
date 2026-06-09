@@ -1,0 +1,1138 @@
+/* Auth composition polish: balanced SaaS-style split layout with one clear
+   visual anchor and one compact action card. */
+html body .login-shell,
+html body .register-shell {
+  width: min(1440px, calc(100vw - 80px)) !important;
+  max-width: 1440px !important;
+  min-height: 100vh !important;
+  display: grid !important;
+  grid-template-columns: minmax(560px, 1fr) minmax(390px, 460px) !important;
+  align-items: start !important;
+  gap: clamp(48px, 5vw, 76px) !important;
+  margin-inline: auto !important;
+  padding: clamp(52px, 8vh, 88px) 0 clamp(34px, 6vh, 64px) !important;
+  background:
+    radial-gradient(circle at 14% 12%, color-mix(in srgb, var(--ds-accent-soft) 64%, transparent), transparent 34%),
+    linear-gradient(180deg, var(--ds-bg-soft), var(--ds-bg)) !important;
+}
+
+html body .login-brand,
+html body .register-visual {
+  width: 100% !important;
+  max-width: none !important;
+  min-height: auto !important;
+  align-self: center !important;
+  display: grid !important;
+  align-content: center !important;
+  gap: 26px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  color: var(--ds-text) !important;
+  box-shadow: none !important;
+}
+
+html body .login-brand::before,
+html body .register-visual::before {
+  width: 100% !important;
+  max-width: none !important;
+  height: clamp(300px, 29vw, 430px) !important;
+  border: 1px solid var(--ds-border) !important;
+  border-radius: var(--ds-radius-card) !important;
+  background:
+    linear-gradient(135deg, rgba(16, 17, 20, 0.06), transparent 40%),
+    url("/generated-ui/final-cta-workstation.png") center / cover !important;
+  box-shadow: var(--ds-shadow-lg) !important;
+}
+
+html body .register-visual::before {
+  background:
+    linear-gradient(135deg, rgba(16, 17, 20, 0.06), transparent 40%),
+    url("/generated-ui/review-client-atelier.png") center / cover !important;
+}
+
+html body .auth-brand {
+  width: fit-content !important;
+  min-width: 0 !important;
+  height: auto !important;
+  gap: 12px !important;
+  border: 1px solid var(--ds-border) !important;
+  border-radius: var(--ds-radius-card) !important;
+  padding: 12px 14px !important;
+  background: color-mix(in srgb, var(--ds-surface) 88%, var(--ds-bg)) !important;
+  color: var(--ds-heading) !important;
+  box-shadow: var(--ds-shadow) !important;
+}
+
+html body .auth-brand span {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: var(--ds-radius-control) !important;
+  background: linear-gradient(135deg, var(--ds-accent-tint), var(--ds-accent)) !important;
+}
+
+html body .auth-brand img {
+  width: 23px !important;
+  height: 23px !important;
+}
+
+html body .auth-brand strong {
+  color: var(--ds-heading) !important;
+  font-size: 18px !important;
+  line-height: 1.05 !important;
+}
+
+html body .auth-brand small {
+  color: var(--ds-accent) !important;
+  font-size: 11px !important;
+  font-weight: 760 !important;
+  letter-spacing: 0 !important;
+}
+
+html body .login-brand__copy,
+html body .register-visual__copy {
+  max-width: 620px !important;
+}
+
+html body .login-brand__copy h1,
+html body .register-visual__copy h1 {
+  max-width: 620px !important;
+  color: var(--ds-heading) !important;
+  font-size: clamp(42px, 3.3vw, 56px) !important;
+  font-weight: 820 !important;
+  line-height: 1.02 !important;
+  letter-spacing: -0.015em !important;
+}
+
+html body .login-brand__copy p,
+html body .register-visual__copy p {
+  max-width: 520px !important;
+  margin-top: 16px !important;
+  color: var(--ds-muted) !important;
+  font-size: 16px !important;
+  font-weight: 720 !important;
+  line-height: 1.68 !important;
+}
+
+html body .login-card,
+html body .register-card {
+  align-self: center !important;
+  justify-self: stretch !important;
+  width: 100% !important;
+  max-width: 460px !important;
+  display: grid !important;
+  align-content: start !important;
+  gap: 16px !important;
+  border: 1px solid var(--ds-border) !important;
+  border-radius: var(--ds-radius-card) !important;
+  padding: 30px !important;
+  background: color-mix(in srgb, var(--ds-surface) 94%, var(--ds-bg)) !important;
+  box-shadow: var(--ds-shadow-lg) !important;
+}
+
+html body .login-card h2,
+html body .register-card h2 {
+  font-size: 28px !important;
+  line-height: 1.12 !important;
+  letter-spacing: -0.01em !important;
+}
+
+html body .login-card__desc,
+html body .register-card__desc {
+  margin-top: -8px !important;
+  font-size: 14px !important;
+  line-height: 1.55 !important;
+}
+
+html body .login-shell .auth-tabs,
+html body .register-shell .auth-tabs {
+  height: 46px !important;
+  padding: 5px !important;
+  gap: 5px !important;
+  border: 1px solid var(--ds-border) !important;
+  border-radius: var(--ds-radius-control) !important;
+  background: var(--ds-surface-2) !important;
+}
+
+html body .login-shell .auth-tabs button,
+html body .register-shell .auth-tabs button {
+  min-height: 34px !important;
+  height: 34px !important;
+  border-radius: calc(var(--ds-radius-control) - 2px) !important;
+  color: var(--ds-muted) !important;
+  font-size: 13px !important;
+  font-weight: 780 !important;
+}
+
+html body .login-shell .auth-tabs.ds-segmented-motion.is-ready > button.active,
+html body .register-shell .auth-tabs.ds-segmented-motion.is-ready > button.active {
+  background: transparent !important;
+  color: var(--ds-heading) !important;
+}
+
+html body .login-shell .field,
+html body .register-shell .field {
+  min-height: 48px !important;
+  border-radius: var(--ds-radius-control) !important;
+  border-color: var(--ds-border) !important;
+  padding-inline: 14px !important;
+  background: var(--ds-surface) !important;
+  color: var(--ds-heading) !important;
+  font-size: 14px !important;
+  font-weight: 720 !important;
+}
+
+html body .login-shell .code-field button {
+  right: 12px !important;
+  height: 48px !important;
+  color: var(--ds-accent) !important;
+  font-size: 13px !important;
+  font-weight: 820 !important;
+}
+
+html body .login-shell .captcha-card,
+html body .register-shell .captcha-card,
+html body .login-shell .wechat-box,
+html body .register-shell .wechat-box {
+  min-height: 48px !important;
+  border: 1px solid var(--ds-border) !important;
+  border-radius: var(--ds-radius-control) !important;
+  padding: 12px 14px !important;
+  background: var(--ds-surface-2) !important;
+}
+
+html body .login-shell .captcha-card strong,
+html body .register-shell .captcha-card strong {
+  color: var(--ds-heading) !important;
+  font-size: 13px !important;
+  font-weight: 780 !important;
+}
+
+html body .login-shell .primary-btn,
+html body .register-shell .primary-btn {
+  min-height: 48px !important;
+  border-radius: var(--ds-radius-control) !important;
+  background: var(--ds-primary) !important;
+  color: var(--ds-primary-text) !important;
+  font-size: 14px !important;
+  box-shadow: none !important;
+}
+
+html body .login-shell .text-btn,
+html body .register-shell .ghost-link {
+  min-height: 40px !important;
+  margin-top: 2px !important;
+  border: 1px solid var(--ds-border) !important;
+  border-radius: var(--ds-radius-control) !important;
+  background: transparent !important;
+  color: var(--ds-heading) !important;
+  font-size: 13px !important;
+}
+
+html body .login-shell .text-btn.subtle {
+  margin-top: 0 !important;
+  color: var(--ds-muted) !important;
+}
+
+html body .login-note,
+html body .register-shell .hint {
+  margin-top: 8px !important;
+  color: var(--ds-muted) !important;
+  font-size: 12px !important;
+  line-height: 1.62 !important;
+}
+
+@media (min-width: 1660px) {
+  html body .login-shell,
+  html body .register-shell {
+    width: min(1440px, calc(100vw - 160px)) !important;
+    grid-template-columns: minmax(660px, 1fr) minmax(420px, 460px) !important;
+  }
+}
+
+@media (max-width: 1180px) {
+  html body .login-shell,
+  html body .register-shell {
+    width: min(100%, calc(100vw - 48px)) !important;
+    grid-template-columns: minmax(480px, 1fr) minmax(360px, 420px) !important;
+    gap: 38px !important;
+    padding-block: 48px 36px !important;
+  }
+
+  html body .login-brand__copy h1,
+  html body .register-visual__copy h1 {
+    font-size: clamp(38px, 4.4vw, 52px) !important;
+  }
+}
+
+/* MCP-X reference layout pass: borrow the mature AI-studio information rhythm
+   without copying brand, assets, code, or business behavior. */
+:root {
+  --mcpx-rail: min(1680px, calc(100vw - clamp(48px, 5vw, 96px)));
+  --mcpx-app-rail: min(1520px, calc(100vw - 320px));
+  --mcpx-panel: color-mix(in srgb, var(--ds-surface) 92%, var(--ds-bg));
+  --mcpx-panel-soft: color-mix(in srgb, var(--ds-surface-2) 64%, var(--ds-surface));
+  --mcpx-line: var(--ds-border);
+  --mcpx-line-strong: var(--ds-border-strong);
+  --mcpx-toolbar-h: 46px;
+  --mcpx-card-radius: 12px;
+  --mcpx-control-radius: 9px;
+}
+
+:root[data-theme="dark"] {
+  --mcpx-panel: color-mix(in srgb, var(--ds-surface) 92%, var(--ds-bg));
+  --mcpx-panel-soft: color-mix(in srgb, var(--ds-surface-2) 72%, var(--ds-surface));
+}
+
+html body {
+  background:
+    radial-gradient(circle at 18% -8%, var(--ds-bg-glow), transparent 30%),
+    linear-gradient(180deg, var(--ds-bg), var(--ds-bg-soft)) !important;
+}
+
+html body :where(.pencil-home, .pixel-shell) {
+  isolation: isolate;
+}
+
+html body :where(.pencil-home__frame) {
+  width: var(--mcpx-rail) !important;
+  max-width: var(--mcpx-rail) !important;
+  margin-inline: auto !important;
+}
+
+html body :where(.pencil-home__content) {
+  width: 100% !important;
+  gap: clamp(36px, 3vw, 54px) !important;
+  padding: 24px 0 56px !important;
+}
+
+html body :where(.home-nav, .home-hero, .home-features, .case-gallery, .home-footer) {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-inline: 0 !important;
+}
+
+html body .home-stage {
+  min-height: auto !important;
+  display: grid !important;
+  grid-template-rows: auto auto auto !important;
+  gap: clamp(20px, 2vw, 30px) !important;
+  padding: 0 !important;
+}
+
+html body .home-nav {
+  position: sticky !important;
+  top: 12px !important;
+  z-index: 50 !important;
+  height: 68px !important;
+  min-height: 68px !important;
+  display: grid !important;
+  grid-template-columns: minmax(230px, auto) minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  gap: 20px !important;
+  border: 1px solid var(--mcpx-line) !important;
+  border-radius: var(--mcpx-card-radius) !important;
+  padding: 0 24px !important;
+  background: color-mix(in srgb, var(--ds-surface) 88%, transparent) !important;
+  box-shadow: var(--ds-shadow-lg) !important;
+  backdrop-filter: blur(18px) saturate(1.05) !important;
+}
+
+html body .home-nav__brand {
+  min-width: 0 !important;
+}
+
+html body .home-nav__links {
+  display: flex !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  overflow: hidden !important;
+}
+
+html body .home-nav__links a,
+html body .home-nav__actions a {
+  min-height: 34px !important;
+  border-radius: var(--mcpx-control-radius) !important;
+  padding-inline: 11px !important;
+  transition:
+    background var(--ds-motion) var(--ds-ease),
+    color var(--ds-motion) var(--ds-ease),
+    border-color var(--ds-motion) var(--ds-ease),
+    transform var(--ds-motion-fast) var(--ds-ease) !important;
+}
+
+html body .home-nav__start {
+  min-width: 96px !important;
+  background: var(--ds-primary) !important;
+  color: var(--ds-primary-text) !important;
+}
+
+html body .home-hero {
+  min-height: clamp(620px, calc(100vh - 122px), 760px) !important;
+  display: grid !important;
+  grid-template-columns: minmax(420px, 0.82fr) minmax(660px, 1.18fr) !important;
+  align-items: stretch !important;
+  gap: 1px !important;
+  overflow: hidden !important;
+  border: 1px solid var(--mcpx-line) !important;
+  border-radius: var(--mcpx-card-radius) !important;
+  padding: 0 !important;
+  background: var(--mcpx-line) !important;
+  box-shadow: var(--ds-shadow-lg) !important;
+}
+
+html body .home-hero__intro {
+  min-height: 0 !important;
+  display: grid !important;
+  align-content: center !important;
+  gap: clamp(28px, 3vw, 46px) !important;
+  padding: clamp(38px, 4vw, 64px) !important;
+  border: 0 !important;
+  background:
+    radial-gradient(circle at 14% 10%, color-mix(in srgb, var(--ds-accent) 10%, transparent), transparent 28%),
+    var(--mcpx-panel) !important;
+}
+
+html body .home-badge {
+  width: fit-content !important;
+  max-width: 100% !important;
+  min-height: 34px !important;
+  border: 1px solid var(--mcpx-line) !important;
+  border-radius: var(--mcpx-control-radius) !important;
+  padding: 0 12px !important;
+  background: var(--mcpx-panel-soft) !important;
+  box-shadow: none !important;
+  font-size: 11px !important;
+  letter-spacing: 0.08em !important;
+}
+
+html body .home-badge span {
+  width: 6px !important;
+  height: 6px !important;
+}
+
+html body .home-hero__copy h1 {
+  max-width: 8.2em !important;
+  font-size: clamp(58px, 4.15vw, 76px) !important;
+  font-weight: 820 !important;
+  letter-spacing: -0.018em !important;
+  line-height: 0.98 !important;
+}
+
+html body .home-hero__copy p {
+  max-width: 480px !important;
+  margin-top: 18px !important;
+  color: var(--ds-muted) !important;
+  font-size: 15px !important;
+  font-weight: 640 !important;
+  line-height: 1.72 !important;
+}
+
+html body .home-hero__trust {
+  gap: 8px !important;
+}
+
+html body .home-hero__trust span {
+  min-height: 34px !important;
+  border-radius: var(--mcpx-control-radius) !important;
+  padding-inline: 11px !important;
+  background: var(--ds-surface) !important;
+}
+
+html body .home-start-panel {
+  max-width: 520px !important;
+  border: 1px solid var(--mcpx-line) !important;
+  border-radius: var(--mcpx-card-radius) !important;
+  padding: 16px !important;
+  background: color-mix(in srgb, var(--ds-surface) 92%, var(--ds-bg)) !important;
+  box-shadow: none !important;
+}
+
+html body .home-start-panel__head {
+  padding-bottom: 12px !important;
+  border-bottom: 1px solid var(--mcpx-line) !important;
+}
+
+html body .home-metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  margin-top: 14px !important;
+}
+
+html body .home-metrics article {
+  min-height: 74px !important;
+  display: grid !important;
+  align-content: center !important;
+  border-radius: var(--mcpx-control-radius) !important;
+  padding: 12px !important;
+  background: var(--mcpx-panel-soft) !important;
+}
+
+html body .home-metrics strong {
+  font-size: clamp(22px, 1.8vw, 28px) !important;
+  letter-spacing: -0.01em !important;
+}
+
+html body .home-scenes__controls {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+
+html body .home-scenes__controls button {
+  min-height: 44px !important;
+  border-radius: var(--mcpx-control-radius) !important;
+  padding-inline: 12px !important;
+  justify-content: center !important;
+}
+
+html body .home-generator {
+  min-height: 0 !important;
+  height: auto !important;
+  display: grid !important;
+  grid-template-rows: auto minmax(0, 1fr) !important;
+  gap: 14px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: clamp(22px, 2.2vw, 36px) !important;
+  background:
+    radial-gradient(circle at 74% 14%, color-mix(in srgb, var(--ds-accent) 9%, transparent), transparent 28%),
+    var(--mcpx-panel) !important;
+  box-shadow: none !important;
+}
+
+html body .home-generator__tabs {
+  height: var(--mcpx-toolbar-h) !important;
+  min-height: var(--mcpx-toolbar-h) !important;
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  border: 1px solid var(--mcpx-line) !important;
+  border-radius: var(--mcpx-card-radius) !important;
+  padding: 5px !important;
+  background: var(--mcpx-panel-soft) !important;
+}
+
+html body .home-generator__tabs button {
+  min-height: 34px !important;
+  height: 34px !important;
+  border-radius: var(--mcpx-control-radius) !important;
+  padding: 0 10px !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  font-size: 12px !important;
+}
+
+html body .home-generator__body {
+  min-height: 0 !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr) !important;
+  gap: 14px !important;
+}
+
+html body .chat-panel,
+html body .preview-panel {
+  min-height: 0 !important;
+  border: 1px solid var(--mcpx-line) !important;
+  border-radius: var(--mcpx-card-radius) !important;
+  background: color-mix(in srgb, var(--ds-surface) 94%, var(--ds-bg)) !important;
+}
+
+html body .chat-panel {
+  display: grid !important;
+  grid-template-rows: auto minmax(180px, 1fr) auto auto !important;
+  gap: 12px !important;
+  padding: 14px !important;
+}
+
+html body .preview-panel {
+  display: grid !important;
+  grid-template-rows: auto minmax(0, 1fr) !important;
+  gap: 12px !important;
+  padding: 14px !important;
+}
+
+html body .prompt-box,
+html body .control-box,
+html body .preview-panel__stage {
+  border-radius: var(--mcpx-control-radius) !important;
+  background: var(--mcpx-panel-soft) !important;
+}
+
+html body .prompt-box textarea {
+  min-height: 168px !important;
+  font-size: 13px !important;
+  line-height: 1.62 !important;
+}
+
+html body .control-segment {
+  min-height: 38px !important;
+  padding: 4px !important;
+  border-radius: var(--mcpx-control-radius) !important;
+}
+
+html body .control-segment button {
+  min-height: 30px !important;
+  height: 30px !important;
+  border-radius: calc(var(--mcpx-control-radius) - 2px) !important;
+  font-size: 12px !important;
+}
+
+html body .preview-panel__stage {
+  min-height: 0 !important;
+  padding: 16px !important;
+}
+
+html body .preview-card {
+  width: min(100%, 390px) !important;
+  border-radius: var(--mcpx-card-radius) !important;
+}
+
+html body .home-features {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+html body .home-features article {
+  min-height: 112px !important;
+  border: 1px solid var(--mcpx-line) !important;
+  border-radius: var(--mcpx-card-radius) !important;
+  padding: 18px !important;
+  background: var(--mcpx-panel) !important;
+}
+
+html body .home-features p {
+  margin: 7px 0 0 !important;
+  font-size: 12px !important;
+  line-height: 1.58 !important;
+}
+
+html body .case-gallery {
+  display: grid !important;
+  gap: 22px !important;
+  border: 1px solid var(--mcpx-line) !important;
+  border-radius: var(--mcpx-card-radius) !important;
+  padding: clamp(30px, 3vw, 46px) !important;
+  background: var(--mcpx-panel) !important;
+  box-shadow: var(--ds-shadow-lg) !important;
+}
+
+html body .case-gallery__header {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px) !important;
+  gap: clamp(32px, 4vw, 74px) !important;
+  align-items: end !important;
+  margin: 0 !important;
+}
+
+html body .case-gallery h2 {
+  max-width: 780px !important;
+  font-size: clamp(40px, 3vw, 56px) !important;
+  line-height: 1.08 !important;
+  letter-spacing: -0.015em !important;
+}
+
+html body .case-gallery__header p {
+  justify-self: end !important;
+  max-width: 420px !important;
+  font-size: 14px !important;
+  line-height: 1.66 !important;
+}
+
+html body .case-gallery__filter-stack {
+  display: grid !important;
+  gap: 8px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  margin: 0 !important;
+  overflow: visible !important;
+}
+
+html body .case-gallery__filter-row {
+  display: grid !important;
+  grid-template-columns: 56px minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 12px !important;
+  min-height: 54px !important;
+  border: 1px solid var(--mcpx-line) !important;
+  border-radius: var(--mcpx-card-radius) !important;
+  padding: 9px 10px !important;
+  background: var(--mcpx-panel-soft) !important;
+}
+
+html body .case-gallery__filter-row--scenes {
+  align-items: start !important;
+}
+
+html body .case-gallery__filters {
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+}
+
+html body .case-gallery__filters button,
+html body .case-gallery__ratio-filters button,
+html body .case-gallery__subfilters button {
+  min-height: 34px !important;
+  border-radius: var(--mcpx-control-radius) !important;
+  padding-inline: 10px !important;
+  background: transparent !important;
+  font-size: 12px !important;
+}
+
+html body .case-gallery__filters button {
+  justify-content: center !important;
+}
+
+html body .case-gallery__subfilters {
+  max-height: 34px !important;
+  gap: 6px !important;
+  transition: max-height var(--ds-motion-slow) var(--ds-ease) !important;
+}
+
+html body .case-gallery__subfilters.is-expanded {
+  max-height: 120px !important;
+}
+
+html body .case-gallery__subfilters button:not(.case-gallery__subfilter-toggle) {
+  min-width: 100px !important;
+}
+
+html body .case-gallery__subfilter-toggle {
+  margin-left: auto !important;
+  background: var(--ds-primary) !important;
+  color: var(--ds-primary-text) !important;
+}
+
+html body .case-gallery__grid,
+html body .case-gallery__grid--landscape {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: clamp(14px, 1.2vw, 18px) !important;
+}
+
+html body .case-card {
+  border-radius: var(--mcpx-card-radius) !important;
+  transition:
+    border-color var(--ds-motion) var(--ds-ease),
+    background var(--ds-motion) var(--ds-ease),
+    transform var(--ds-motion) var(--ds-ease) !important;
+}
+
+html body .case-card:hover {
+  border-color: var(--mcpx-line-strong) !important;
+  background: color-mix(in srgb, var(--ds-surface) 96%, var(--ds-accent-soft)) !important;
+  transform: translateY(-2px) !important;
+}
+
+html body .case-card__media,
+html body .case-card__media img {
+  border-radius: 0 !important;
+}
+
+html body .case-card__meta {
+  padding: 13px !important;
+}
+
+html body .home-footer {
+  border: 1px solid var(--mcpx-line) !important;
+  border-radius: var(--mcpx-card-radius) !important;
+  padding: 24px !important;
+  background: var(--mcpx-panel) !important;
+}
+
+html body .pixel-shell {
+  grid-template-columns: 256px minmax(0, 1fr) !important;
+  background:
+    radial-gradient(circle at 8% -8%, var(--ds-bg-glow), transparent 28%),
+    linear-gradient(180deg, var(--ds-bg), var(--ds-bg-soft)) !important;
+}
+
+html body .pixel-shell__main {
+  width: 100% !important;
+  max-width: none !important;
+  display: grid !important;
+  align-content: start !important;
+  gap: 18px !important;
+  padding: 24px clamp(24px, 2.3vw, 40px) 38px !important;
+  background: transparent !important;
+}
+
+html body .pixel-shell__main > :where(section, article, div) {
+  max-width: min(100%, 1520px) !important;
+}
+
+/* 移动端：抵消上面 legacy !important 的桌面两栏，使侧栏堆叠到顶、内容占满（修复全 app 页手机错位） */
+@media (max-width: 980px) {
+  html body .pixel-shell {
+    grid-template-columns: 1fr !important;
+  }
+  html body .pixel-shell__main {
+    padding: 16px !important;
+  }
+}
+
+html body .pixel-sidebar {
+  padding: 16px 12px !important;
+}
+
+html body .pixel-sidebar__item {
+  min-height: 32px !important;
+  border-radius: var(--mcpx-control-radius) !important;
+}
+
+html body .px-page-head {
+  min-height: auto !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: end !important;
+  gap: 18px !important;
+  border: 1px solid var(--mcpx-line) !important;
+  border-radius: var(--mcpx-card-radius) !important;
+  padding: 18px 20px !important;
+  background: var(--mcpx-panel) !important;
+  box-shadow: none !important;
+}
+
+html body .px-page-head h1 {
+  margin: 3px 0 0 !important;
+  font-size: clamp(24px, 2.2vw, 34px) !important;
+  letter-spacing: -0.01em !important;
+  line-height: 1.12 !important;
+}
+
+html body .px-page-head p:not(.px-eyebrow) {
+  max-width: 820px !important;
+  margin-top: 8px !important;
+  color: var(--ds-muted) !important;
+  font-size: 13px !important;
+  line-height: 1.55 !important;
+}
+
+html body .px-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+}
+
+html body :where(.px-card, .px-panel, .px-table, .px-metric, .px-kpi, .overview-card, .metric-card, .service-card, .credential-card, .sandbox-panel, .audit-card, .preflight-card, .deploy-card, .artifact-card, .run-card, .evidence-card, .role-card) {
+  border: 1px solid var(--mcpx-line) !important;
+  border-radius: var(--mcpx-card-radius) !important;
+  background: var(--mcpx-panel) !important;
+  box-shadow: none !important;
+}
+
+html body :where(.px-card, .px-panel, .px-table) {
+  padding: 18px !important;
+}
+
+html body :where(.px-btn, .px-btn-secondary, .px-btn-ghost, .primary-btn, .secondary-btn, .ghost-btn, .danger-btn, .save-btn, .mini-btn, .topbar-link, .reference-action, .text-btn, .ghost-link) {
+  min-height: 36px !important;
+  border-radius: var(--mcpx-control-radius) !important;
+  padding-inline: 13px !important;
+  font-size: 13px !important;
+  font-weight: 720 !important;
+}
+
+html body :where(.mini-btn, .mini-link, .px-btn-ghost.mini, .px-btn-secondary.mini) {
+  min-height: 30px !important;
+  padding-inline: 9px !important;
+  font-size: 12px !important;
+}
+
+html body :where(input, textarea, select, .px-field, .px-textarea, .px-select, .field, .textarea) {
+  border: 1px solid var(--mcpx-line) !important;
+  border-radius: var(--mcpx-control-radius) !important;
+  background: var(--ds-surface) !important;
+  transition:
+    border-color var(--ds-motion) var(--ds-ease),
+    background var(--ds-motion) var(--ds-ease),
+    box-shadow var(--ds-motion) var(--ds-ease) !important;
+}
+
+html body :where(input, textarea, select, .px-field, .px-textarea, .px-select, .field, .textarea):focus {
+  border-color: var(--ds-border-focus) !important;
+  box-shadow: 0 0 0 3px var(--ds-focus-ring) !important;
+  outline: 0 !important;
+}
+
+html body :where(.px-table table) {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+}
+
+html body :where(.px-table th) {
+  color: var(--ds-subtle) !important;
+  font-size: 11px !important;
+  font-weight: 740 !important;
+  letter-spacing: 0.04em !important;
+}
+
+html body :where(.px-table td) {
+  color: var(--ds-text) !important;
+  font-size: 13px !important;
+}
+
+html body .workbench-topbar {
+  min-height: 58px !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  border: 1px solid var(--mcpx-line) !important;
+  border-radius: var(--mcpx-card-radius) !important;
+  padding: 14px 16px !important;
+  background: var(--mcpx-panel) !important;
+}
+
+html body .workbench-topbar h1 {
+  font-size: 26px !important;
+}
+
+html body .workbench-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 336px !important;
+  gap: 14px !important;
+  align-items: start !important;
+}
+
+html body .workbench-primary {
+  display: grid !important;
+  grid-template-columns: minmax(360px, 0.78fr) minmax(0, 1fr) !important;
+  grid-template-rows: minmax(560px, calc(100vh - 150px)) !important;
+  gap: 14px !important;
+  align-items: stretch !important;
+}
+
+html body .composer-card {
+  min-height: 0 !important;
+  display: grid !important;
+  grid-template-rows: auto auto minmax(0, 1fr) auto !important;
+  gap: 12px !important;
+  border: 1px solid var(--mcpx-line) !important;
+  border-radius: var(--mcpx-card-radius) !important;
+  padding: 16px !important;
+  background: var(--mcpx-panel) !important;
+}
+
+html body .message-list {
+  min-height: 0 !important;
+  overflow: auto !important;
+  border: 1px solid var(--mcpx-line) !important;
+  border-radius: var(--mcpx-control-radius) !important;
+  padding: 10px !important;
+  background: var(--mcpx-panel-soft) !important;
+}
+
+html body .chat-form {
+  display: grid !important;
+  gap: 10px !important;
+}
+
+html body .chat-form textarea {
+  min-height: 110px !important;
+}
+
+html body .result-masonry {
+  min-height: 0 !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-template-rows: 1fr 1fr !important;
+  gap: 14px !important;
+}
+
+html body .result-tile--large {
+  grid-row: span 2 !important;
+}
+
+html body .result-tile {
+  min-height: 0 !important;
+  overflow: hidden !important;
+  border-radius: var(--mcpx-card-radius) !important;
+  background: var(--mcpx-panel-soft) !important;
+}
+
+html body .result-tile img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+html body .parameter-panel {
+  position: sticky !important;
+  top: 18px !important;
+  display: grid !important;
+  gap: 14px !important;
+}
+
+html body .parameter-panel .px-card,
+html body .points-card {
+  border: 1px solid var(--mcpx-line) !important;
+  border-radius: var(--mcpx-card-radius) !important;
+  background: var(--mcpx-panel) !important;
+  box-shadow: none !important;
+}
+
+html body .task-panel {
+  padding: 16px !important;
+}
+
+html body .mode-tabs,
+html body .config-tabs,
+html body .px-tabbar,
+html body .status-tabs {
+  min-height: var(--mcpx-toolbar-h) !important;
+  border: 1px solid var(--mcpx-line) !important;
+  border-radius: var(--mcpx-card-radius) !important;
+  padding: 5px !important;
+  background: var(--mcpx-panel-soft) !important;
+}
+
+html body .mode-tabs button,
+html body .config-tabs button,
+html body .px-tabbar button,
+html body .status-tabs button,
+html body .status-tab {
+  min-height: 34px !important;
+  border-radius: var(--mcpx-control-radius) !important;
+  font-size: 12px !important;
+}
+
+html body .overview-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)) !important;
+  gap: 12px !important;
+}
+
+html body .overview-card {
+  min-height: 146px !important;
+  display: grid !important;
+  align-content: start !important;
+  gap: 8px !important;
+  padding: 16px !important;
+  color: var(--ds-text) !important;
+}
+
+html body .overview-card.dark {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--ds-primary) 7%, var(--ds-surface)), var(--mcpx-panel)) !important;
+  color: var(--ds-text) !important;
+}
+
+html body .overview-card:hover {
+  border-color: var(--mcpx-line-strong) !important;
+  background: color-mix(in srgb, var(--ds-surface) 92%, var(--ds-accent-soft)) !important;
+  transform: translateY(-2px) !important;
+}
+
+html body .overview-card h2 {
+  margin: 2px 0 0 !important;
+  color: var(--ds-heading) !important;
+  font-size: 18px !important;
+  line-height: 1.25 !important;
+}
+
+html body .overview-card p:last-child {
+  color: var(--ds-muted) !important;
+  font-size: 12px !important;
+  line-height: 1.52 !important;
+}
+
+html body :where(.admin-stat-row, .agent-stat-row, .credit-kpi-strip, .uat-metrics, .metric-grid) {
+  gap: 12px !important;
+}
+
+html body :where(.admin-dashboard-grid, .agent-dashboard-grid, .workspace-secondary, .config-grid, .service-grid, .credential-grid, .delivery-grid, .evidence-grid) {
+  gap: 14px !important;
+}
+
+html body :where(.works-grid, .project-grid, .result-grid, .asset-grid) {
+  gap: 14px !important;
+}
+
+html body :where(.work-card, .project-card, .result-card, .asset-card, .plan-card, .benefit-card, .role-card) {
+  border-radius: var(--mcpx-card-radius) !important;
+}
+
+html body :where(.work-card img, .project-card img, .result-card img, .asset-card img) {
+  border-radius: calc(var(--mcpx-card-radius) - 1px) calc(var(--mcpx-card-radius) - 1px) 0 0 !important;
+}
+
+html body :where(.ds-segmented-motion)::before {
+  border-radius: calc(var(--mcpx-control-radius) - 2px) !important;
+}
+
+html body :where(button, a, input, textarea, select) {
+  scroll-margin-top: 80px;
+}
+
+html body :where(a:hover, button:hover) {
+  transform: none !important;
+}
+
+html body :where(.case-card:hover, .overview-card:hover, .result-card:hover, .work-card:hover, .project-card:hover, .asset-card:hover, .plan-card:hover) {
+  transform: translateY(-2px) !important;
+}
+
+@media (min-width: 1700px) {
+  :root {
+    --mcpx-rail: min(1760px, calc(100vw - 96px));
+  }
+
+  html body .pixel-shell {
+    grid-template-columns: 268px minmax(0, 1fr) !important;
+  }
+
+  html body .case-gallery__grid,
+  html body .case-gallery__grid--landscape {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 1340px) {
+  :root {
+    --mcpx-rail: min(100%, calc(100vw - 32px));
+  }
+
+  html body .home-hero {
+    grid-template-columns: minmax(360px, 0.78fr) minmax(590px, 1.22fr) !important;
+  }
+
+  html body .home-hero__intro {
+    padding: 34px !important;
+  }
+
+  html body .home-hero__copy h1 {
+    font-size: clamp(52px, 4.2vw, 62px) !important;
+  }
+
+  html body .home-generator {
+    padding: 22px !important;
+  }
+
+  html body .home-generator__tabs button {
+    font-size: 11px !important;
+    padding-inline: 7px !important;
+  }
+
+  html body .case-gallery__filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  html body .case-gallery__grid,
+  html body .case-gallery__grid--landscape {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  html body .workbench-layout {
+    grid-template-columns: minmax(0, 1fr) 310px !important;
+  }
+
+  html body .workbench-primary {
+    grid-template-columns: minmax(330px, 0.82fr) minmax(0, 1fr) !important;
+  }
+}
+

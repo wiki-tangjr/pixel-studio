@@ -1,0 +1,756 @@
+/* MCP-X creator-hub precision pass.
+   The previous pass still read like a classic marketing hero. This pass makes
+   the landing page behave like the reference creator hub: centered intent,
+   one primary prompt surface, compact controls, six clear creation cards, then
+   the community/case stream. */
+html body {
+  --mcpx-rail: min(1320px, calc(100vw - 72px));
+  --mcpx-hub-width: min(980px, 100%);
+}
+
+html body .pencil-home__content {
+  gap: 42px !important;
+  padding-top: 24px !important;
+}
+
+html body .home-stage {
+  min-height: auto !important;
+  grid-template-rows: auto auto auto !important;
+  gap: 22px !important;
+}
+
+html body .home-hero--creator-hub {
+  padding: clamp(18px, 2.6vw, 34px) 0 0 !important;
+  gap: 16px !important;
+}
+
+html body .home-hero__intro {
+  width: min(1180px, 100%) !important;
+}
+
+html body .home-hero__main,
+html body .home-hero__copy {
+  align-items: center !important;
+  text-align: center !important;
+}
+
+html body .home-hero__copy {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+html body .home-badge {
+  min-height: 30px !important;
+  padding: 0 12px !important;
+  font-size: 11px !important;
+  letter-spacing: .14em !important;
+}
+
+html body .home-creator-heading {
+  max-width: 1180px !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  align-items: baseline !important;
+  gap: 8px 12px !important;
+  margin: 0 !important;
+  font-size: clamp(40px, 3.7vw, 56px) !important;
+  line-height: 1.02 !important;
+  letter-spacing: -0.045em !important;
+}
+
+html body .home-creator-heading > span,
+html body .home-creator-heading > button {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: none !important;
+}
+
+html body .home-creator-heading > span {
+  display: inline !important;
+}
+
+html body .home-mode-picker {
+  min-height: .92em !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: .12em !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  padding: 0 .08em !important;
+  background: transparent !important;
+  color: var(--ds-accent-strong) !important;
+  font: inherit !important;
+  font-weight: 900 !important;
+  letter-spacing: inherit !important;
+  cursor: pointer !important;
+  vertical-align: baseline !important;
+}
+
+html body .home-mode-picker svg {
+  width: .42em !important;
+  height: .42em !important;
+  stroke-width: 2.4 !important;
+}
+
+html body .home-mode-picker svg:last-child {
+  width: .34em !important;
+  height: .34em !important;
+  transform: translateY(.08em) !important;
+  opacity: .72 !important;
+}
+
+html body .home-mode-picker:hover {
+  color: var(--ds-heading) !important;
+  background: color-mix(in srgb, var(--ds-accent) 10%, transparent) !important;
+}
+
+html body .home-hero__copy p {
+  max-width: 680px !important;
+  margin: 6px auto 0 !important;
+  font-size: 16px !important;
+  line-height: 1.75 !important;
+}
+
+html body .home-hero__trust {
+  justify-content: center !important;
+  margin-top: 10px !important;
+}
+
+html body .home-generator {
+  width: var(--mcpx-hub-width) !important;
+  padding: 8px !important;
+  border-radius: 12px !important;
+  box-shadow:
+    0 24px 70px rgba(27, 23, 17, 0.11),
+    inset 0 1px 0 rgba(255,255,255,.58) !important;
+}
+
+html body .home-generator__tabs {
+  height: 42px !important;
+  min-height: 44px !important;
+  border-radius: 10px !important;
+}
+
+html body .home-generator__tabs button {
+  min-height: 34px !important;
+  border-radius: 8px !important;
+}
+
+html body .home-generator__body {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  min-height: auto !important;
+  gap: 8px !important;
+  padding-top: 8px !important;
+}
+
+html body .chat-panel {
+  padding: 14px !important;
+}
+
+html body .chat-panel__header {
+  margin-bottom: 10px !important;
+}
+
+html body .chat-panel__avatar {
+  border-radius: 8px !important;
+}
+
+html body .prompt-box {
+  min-height: 128px !important;
+  padding: 12px !important;
+  border-radius: 11px !important;
+}
+
+html body .prompt-box textarea {
+  min-height: 64px !important;
+  max-height: 92px !important;
+  font-size: 15px !important;
+  line-height: 1.58 !important;
+}
+
+html body .prompt-box__footer {
+  margin-top: 8px !important;
+}
+
+html body .control-box {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px 12px !important;
+  margin-top: 8px !important;
+  padding: 10px !important;
+  border-radius: 11px !important;
+}
+
+html body .control-box__head {
+  grid-column: 1 / -1 !important;
+  margin-bottom: 8px !important;
+}
+
+html body .control-row {
+  min-height: 36px !important;
+  display: grid !important;
+  grid-template-columns: 68px minmax(0, 1fr) !important;
+  gap: 10px !important;
+  align-items: center !important;
+  width: 100% !important;
+}
+
+html body .control-segment {
+  padding: 3px !important;
+  border-radius: 8px !important;
+}
+
+html body .control-segment button {
+  min-height: 30px !important;
+  border-radius: 6px !important;
+}
+
+html body .preview-panel {
+  min-height: 128px !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 204px !important;
+  gap: 12px !important;
+  align-items: stretch !important;
+  padding: 12px !important;
+  border-radius: 11px !important;
+}
+
+html body .preview-panel__header {
+  display: flex !important;
+  min-width: 0 !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+
+html body .preview-panel__header strong {
+  font-size: 15px !important;
+}
+
+html body .preview-panel__header span {
+  font-size: 12px !important;
+}
+
+html body .reference-action {
+  min-height: 32px !important;
+  border-radius: 8px !important;
+}
+
+html body .preview-panel__stage {
+  min-height: 0 !important;
+  height: 128px !important;
+  border-radius: 10px !important;
+}
+
+html body .preview-card {
+  height: 100% !important;
+  width: 100% !important;
+  border-radius: 10px !important;
+}
+
+html body .preview-card__chip,
+html body .preview-card strong {
+  transform: scale(.86) !important;
+  transform-origin: top left !important;
+}
+
+html body .home-launchpad {
+  width: var(--mcpx-hub-width) !important;
+  gap: 10px !important;
+}
+
+html body .home-start-panel {
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  padding: 8px !important;
+  border-radius: 12px !important;
+}
+
+html body .home-start-panel__head {
+  min-height: 62px !important;
+  padding: 10px 12px !important;
+  border-radius: 9px !important;
+  align-content: center !important;
+}
+
+html body .home-start-panel__head span {
+  font-size: 11px !important;
+}
+
+html body .home-start-panel__head strong {
+  font-size: 17px !important;
+}
+
+html body .home-metrics {
+  width: 430px !important;
+}
+
+html body .home-metrics article {
+  min-height: 62px !important;
+  padding: 10px 12px !important;
+  border-radius: 9px !important;
+}
+
+html body .home-metrics article strong {
+  font-size: 25px !important;
+}
+
+html body .home-creation-options {
+  gap: 8px !important;
+}
+
+html body .home-creation-options button {
+  min-height: 104px !important;
+  border-radius: 11px !important;
+  padding: 12px !important;
+}
+
+html body .home-creation-options button span {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 8px !important;
+}
+
+html body .home-creation-options button strong {
+  font-size: 13px !important;
+}
+
+html body .home-creation-options button small {
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+
+html body .home-features {
+  margin-top: 0 !important;
+}
+
+@media (min-width: 1700px) {
+  html body {
+    --mcpx-rail: min(1480px, calc(100vw - 96px));
+    --mcpx-hub-width: min(1080px, 100%);
+  }
+}
+
+@media (max-width: 1340px) {
+  html body {
+    --mcpx-rail: min(1180px, calc(100vw - 48px));
+    --mcpx-hub-width: min(920px, 100%);
+  }
+
+  html body .home-creator-heading {
+    font-size: clamp(40px, 4.8vw, 58px) !important;
+  }
+
+  html body .home-metrics {
+    width: 360px !important;
+  }
+
+  html body .home-creation-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Keep parameter segmented controls simple. The animated sliding indicator is
+   useful for single-row tabs, but it looked doubled and off-center inside the
+   compact resolution/ratio rows. */
+html body .control-segment.ds-segmented-motion::before {
+  display: none !important;
+}
+
+html body .control-segment.ds-segmented-motion > button.active {
+  background: var(--ds-heading) !important;
+  color: var(--ds-surface) !important;
+  box-shadow: none !important;
+}
+
+/* Final landing rail lock.
+   Every large landing block should inherit the same invisible page rail as the
+   navigation. Earlier exploratory passes used full-bleed sections; this clamps
+   them back so the page feels designed on one grid instead of drifting. */
+html body .pencil-home .home-nav,
+html body .pencil-home .home-hero,
+html body .pencil-home .home-features,
+html body .pencil-home .case-gallery,
+html body .pencil-home .home-footer {
+  width: var(--mcpx-rail) !important;
+  max-width: var(--mcpx-rail) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  justify-self: center !important;
+}
+
+html body .pencil-home .home-generator,
+html body .pencil-home .home-launchpad {
+  width: var(--mcpx-hub-width) !important;
+  max-width: var(--mcpx-hub-width) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  justify-self: center !important;
+}
+
+@media (min-width: 1700px) {
+  html body .pencil-home .home-nav,
+  html body .pencil-home .home-hero,
+  html body .pencil-home .home-features,
+  html body .pencil-home .case-gallery,
+  html body .pencil-home .home-footer {
+    width: var(--mcpx-rail) !important;
+    max-width: var(--mcpx-rail) !important;
+  }
+}
+
+/* MCP-X reference synthesis pass 01.
+   Purpose: keep our warm-gold brand, but make the landing/auth entry points
+   follow the reference product rhythm: one generous creator hub, six compact
+   capability cards, and a calm account form. */
+html body {
+  --mcpx-rail: min(1360px, calc(100vw - 72px));
+  --mcpx-hub-width: min(1120px, 100%);
+  --mcpx-panel: color-mix(in srgb, var(--ds-surface) 88%, transparent);
+  --mcpx-panel-soft: color-mix(in srgb, var(--ds-bg-soft) 82%, var(--ds-surface));
+  --mcpx-line: color-mix(in srgb, var(--ds-border) 86%, transparent);
+}
+
+html body .pencil-home__frame,
+html body .pencil-home__content {
+  width: 100% !important;
+}
+
+html body .pencil-home__content {
+  padding: 24px 0 48px !important;
+}
+
+html body .home-stage {
+  width: 100% !important;
+  gap: 30px !important;
+}
+
+html body .home-nav,
+html body .home-hero,
+html body .home-features,
+html body .case-gallery,
+html body .home-footer {
+  width: var(--mcpx-rail) !important;
+  max-width: var(--mcpx-rail) !important;
+  margin-inline: auto !important;
+}
+
+html body .home-nav {
+  border-radius: 12px !important;
+}
+
+html body .home-hero--creator-hub {
+  gap: 22px !important;
+  padding-top: clamp(30px, 4vw, 56px) !important;
+}
+
+html body .home-creator-heading {
+  max-width: 1180px !important;
+  font-size: clamp(48px, 4.4vw, 72px) !important;
+  line-height: .98 !important;
+}
+
+html body .home-hero__copy p {
+  max-width: 760px !important;
+}
+
+html body .home-generator {
+  width: var(--mcpx-hub-width) !important;
+  max-width: var(--mcpx-hub-width) !important;
+  padding: 10px !important;
+  border-radius: 12px !important;
+}
+
+html body .home-generator__body {
+  grid-template-columns: minmax(0, 1fr) 320px !important;
+  min-height: 426px !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+}
+
+html body .chat-panel {
+  min-height: 426px !important;
+  grid-template-rows: 34px minmax(170px, 1fr) auto auto !important;
+  padding: 16px !important;
+}
+
+html body .prompt-box {
+  min-height: 210px !important;
+  grid-template-rows: auto minmax(118px, 1fr) 40px !important;
+}
+
+html body .prompt-box textarea {
+  max-height: none !important;
+  min-height: 112px !important;
+}
+
+html body .control-box {
+  margin-top: 10px !important;
+}
+
+html body .preview-panel {
+  min-height: 426px !important;
+  grid-template-columns: 1fr !important;
+  grid-template-rows: auto minmax(0, 1fr) !important;
+}
+
+html body .preview-panel__header {
+  min-height: auto !important;
+}
+
+html body .reference-action {
+  width: 100% !important;
+  justify-content: center !important;
+}
+
+html body .preview-panel__stage {
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+html body .preview-card {
+  height: 100% !important;
+  min-height: 0 !important;
+}
+
+html body .home-launchpad {
+  width: var(--mcpx-hub-width) !important;
+  max-width: var(--mcpx-hub-width) !important;
+}
+
+html body .home-start-panel {
+  grid-template-columns: minmax(210px, .42fr) minmax(0, 1fr) !important;
+}
+
+html body .home-metrics {
+  width: auto !important;
+}
+
+html body .home-creation-options {
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+}
+
+html body .home-creation-options button {
+  min-height: 118px !important;
+}
+
+html body .case-gallery {
+  width: var(--mcpx-rail) !important;
+}
+
+html body .login-shell,
+html body .register-shell {
+  width: min(1180px, calc(100vw - 96px)) !important;
+  grid-template-columns: minmax(0, 1fr) minmax(380px, 430px) !important;
+  gap: clamp(48px, 5vw, 76px) !important;
+  align-items: center !important;
+  padding-block: clamp(46px, 8vh, 76px) !important;
+}
+
+html body .login-brand::before,
+html body .register-visual::before {
+  height: clamp(260px, 24vw, 360px) !important;
+  border-radius: 12px !important;
+}
+
+html body .login-brand,
+html body .register-visual {
+  gap: 22px !important;
+}
+
+html body .login-brand__copy h1,
+html body .register-visual__copy h1 {
+  font-size: clamp(38px, 3.2vw, 52px) !important;
+  line-height: 1.04 !important;
+}
+
+html body .login-card,
+html body .register-card {
+  max-width: 430px !important;
+  border-radius: 12px !important;
+  padding: 28px !important;
+}
+
+@media (min-width: 1700px) {
+  html body {
+    --mcpx-rail: min(1480px, calc(100vw - 120px));
+    --mcpx-hub-width: min(1180px, 100%);
+  }
+}
+
+@media (max-width: 1340px) {
+  html body {
+    --mcpx-rail: min(1180px, calc(100vw - 48px));
+    --mcpx-hub-width: min(1020px, 100%);
+  }
+
+  html body .home-generator__body {
+    grid-template-columns: minmax(0, 1fr) 286px !important;
+  }
+
+  html body .home-creation-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+/* MCP-X content-library pass.
+   The reference product makes asset pages feel like a quiet library, not a
+   stack of repeated promo cards. Keep our data and actions, but tighten the
+   rhythm so images lead and metadata scans quickly. */
+html body :where(.works-grid, .project-grid) {
+  grid-template-columns: repeat(auto-fit, minmax(248px, 1fr)) !important;
+  gap: 16px !important;
+  align-items: start !important;
+}
+
+html body :where(.work-card, .project-card) {
+  display: grid !important;
+  overflow: hidden !important;
+  border: 1px solid color-mix(in srgb, var(--ds-border) 92%, transparent) !important;
+  border-radius: 12px !important;
+  background: color-mix(in srgb, var(--ds-surface) 94%, var(--ds-bg-soft)) !important;
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04), 0 18px 42px rgba(15, 23, 42, 0.045) !important;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background 180ms ease !important;
+}
+
+html body :where(.work-card:hover, .project-card:hover) {
+  transform: translateY(-2px) !important;
+  border-color: color-mix(in srgb, var(--ds-accent) 28%, var(--ds-border)) !important;
+  background: var(--ds-surface) !important;
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04), 0 24px 56px rgba(15, 23, 42, 0.075) !important;
+}
+
+html body .work-media {
+  position: relative !important;
+  min-width: 0 !important;
+}
+
+html body :where(.work-card img, .project-card img) {
+  height: 218px !important;
+  width: 100% !important;
+  display: block !important;
+  object-fit: cover !important;
+  border-radius: 12px 12px 0 0 !important;
+  background: var(--ds-surface-2) !important;
+}
+
+html body .card-icon-action {
+  position: absolute !important;
+  top: 10px !important;
+  right: 10px !important;
+  width: 34px !important;
+  height: 34px !important;
+  display: grid !important;
+  place-items: center !important;
+  border: 1px solid color-mix(in srgb, var(--ds-border) 82%, transparent) !important;
+  border-radius: 10px !important;
+  background: color-mix(in srgb, var(--ds-surface) 82%, transparent) !important;
+  color: var(--ds-heading) !important;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, .10) !important;
+  cursor: pointer !important;
+  backdrop-filter: blur(10px) !important;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease !important;
+}
+
+html body .card-icon-action:hover {
+  transform: translateY(-1px) !important;
+  border-color: color-mix(in srgb, var(--ds-accent) 36%, var(--ds-border)) !important;
+  background: var(--ds-surface) !important;
+  color: var(--ds-accent) !important;
+}
+
+html body :where(.work-body, .project-body) {
+  display: grid !important;
+  gap: 10px !important;
+  padding: 16px !important;
+}
+
+html body :where(.work-body .px-eyebrow, .project-body .px-eyebrow) {
+  margin: 0 !important;
+  font-size: 10px !important;
+  letter-spacing: .1em !important;
+  color: var(--ds-accent) !important;
+}
+
+html body :where(.work-body h2, .project-body h2) {
+  margin: 0 !important;
+  color: var(--ds-heading) !important;
+  font-size: 17px !important;
+  line-height: 1.28 !important;
+  letter-spacing: 0 !important;
+}
+
+html body :where(.work-body p:not(.px-eyebrow), .project-body p:not(.px-eyebrow)) {
+  margin: 0 !important;
+  color: var(--ds-muted) !important;
+  font-size: 13px !important;
+  line-height: 1.58 !important;
+  display: -webkit-box !important;
+  overflow: hidden !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+}
+
+html body .meta-row {
+  margin: 2px 0 0 !important;
+  gap: 6px !important;
+}
+
+html body .meta-row span {
+  min-height: 26px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  border-radius: 7px !important;
+  padding: 0 8px !important;
+  background: color-mix(in srgb, var(--ds-surface-2) 82%, var(--ds-accent-soft)) !important;
+  color: var(--ds-muted) !important;
+  font-size: 11px !important;
+}
+
+html body :where(.work-body .px-actions, .project-body .px-actions) {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(116px, 1fr)) !important;
+  gap: 8px !important;
+  margin-top: 4px !important;
+}
+
+html body :where(.work-body .px-btn-ghost, .work-body .px-btn-secondary, .project-body .px-btn-ghost, .project-body .px-btn-secondary) {
+  min-height: 36px !important;
+  border-radius: 9px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
+}
+
+html body .works-grid > .empty-card,
+html body .project-grid > .empty-card {
+  grid-column: 1 / -1 !important;
+  min-height: 350px !important;
+  display: grid !important;
+  place-items: center !important;
+  align-content: center !important;
+  justify-items: center !important;
+  gap: 12px !important;
+  border-radius: 12px !important;
+  text-align: center !important;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 92%, transparent), color-mix(in srgb, var(--ds-bg-soft) 88%, var(--ds-surface))),
+    var(--ds-surface) !important;
+}
+
+html body .works-grid > .empty-card h2,
+html body .project-grid > .empty-card h2 {
+  max-width: 520px !important;
+  margin: 0 !important;
+  font-size: 24px !important;
+}
+

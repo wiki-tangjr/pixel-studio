@@ -1,6 +1,17 @@
 /* legacy 层（旧 main.css）：高于 preflight 保护旧页面 class，低于 utilities 让 Figma 类生效 */
 @layer theme, base, legacy, components, utilities;
-@import './main.css' layer(legacy);
+/* legacy 层按历史 pass 拆分为有序模块（保序拼接 == 原 main.css，零级联变更）；便于按主题/页面定位与后续增量整理 */
+@import './main/01-foundation.css' layer(legacy);
+@import './main/02-pencil-fidelity.css' layer(legacy);
+@import './main/03-linear-system.css' layer(legacy);
+@import './main/04-pages.css' layer(legacy);
+@import './main/05-ui-polish.css' layer(legacy);
+@import './main/06-landing-rhythm.css' layer(legacy);
+@import './main/07-thinking-ui.css' layer(legacy);
+@import './main/08-auth-composition.css' layer(legacy);
+@import './main/09-mcpx-shell.css' layer(legacy);
+@import './main/10-creator-hub.css' layer(legacy);
+@import './main/11-billing-motion.css' layer(legacy);
 @import 'tailwindcss';
 @import 'tw-animate-css';
 

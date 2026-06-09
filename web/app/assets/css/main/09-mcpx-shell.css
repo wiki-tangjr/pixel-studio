@@ -1,0 +1,945 @@
+/* MCP-X faithful shell pass.
+   The previous site sections are deliberately re-composed into a creator-hub
+   pattern: centered prompt studio, compact tool cards, community gallery. */
+html body .pencil-home__content {
+  gap: 34px !important;
+}
+
+html body .home-stage {
+  gap: 24px !important;
+}
+
+html body .home-hero {
+  min-height: auto !important;
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 22px !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: clamp(54px, 7vw, 96px) 0 0 !important;
+}
+
+html body .home-hero__intro {
+  width: min(980px, 100%) !important;
+  justify-self: center !important;
+  display: grid !important;
+  place-items: center !important;
+  gap: 20px !important;
+  border: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  text-align: center !important;
+}
+
+html body .home-hero__main {
+  display: grid !important;
+  place-items: center !important;
+  gap: 18px !important;
+}
+
+html body .home-hero__copy {
+  display: grid !important;
+  place-items: center !important;
+}
+
+html body .home-hero__copy h1 {
+  max-width: 980px !important;
+  font-size: clamp(42px, 4vw, 64px) !important;
+  font-weight: 820 !important;
+  line-height: 1.06 !important;
+  text-align: center !important;
+}
+
+html body .home-hero__copy h1 span {
+  display: inline !important;
+}
+
+html body .home-hero__copy h1 span + span::before {
+  content: " " !important;
+}
+
+html body .home-hero__copy p {
+  max-width: 620px !important;
+  margin: 16px auto 0 !important;
+  text-align: center !important;
+}
+
+html body .home-hero__trust {
+  justify-content: center !important;
+  margin-top: 18px !important;
+}
+
+html body .home-hero__footer {
+  width: min(1040px, 100%) !important;
+  max-width: none !important;
+  justify-self: center !important;
+}
+
+html body .home-start-panel {
+  width: 100% !important;
+  max-width: none !important;
+  display: grid !important;
+  grid-template-columns: minmax(220px, 0.34fr) minmax(0, 1fr) !important;
+  align-items: stretch !important;
+  gap: 12px !important;
+  border-radius: var(--mcpx-card-radius) !important;
+  padding: 12px !important;
+}
+
+html body .home-start-panel__head {
+  display: grid !important;
+  align-content: center !important;
+  justify-items: start !important;
+  border: 1px solid var(--mcpx-line) !important;
+  border-radius: var(--mcpx-control-radius) !important;
+  padding: 14px !important;
+  background: var(--mcpx-panel-soft) !important;
+}
+
+html body .home-metrics {
+  margin: 0 !important;
+}
+
+html body .home-scenes {
+  grid-column: 1 / -1 !important;
+  margin: 0 !important;
+}
+
+html body .home-scenes__controls {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+html body .home-generator {
+  width: min(1120px, 100%) !important;
+  justify-self: center !important;
+  min-height: auto !important;
+  border: 1px solid var(--mcpx-line) !important;
+  border-radius: var(--mcpx-card-radius) !important;
+  padding: clamp(18px, 2vw, 28px) !important;
+  background: color-mix(in srgb, var(--ds-surface) 91%, var(--ds-bg)) !important;
+  box-shadow: var(--ds-shadow-lg) !important;
+}
+
+html body .home-generator__body {
+  grid-template-columns: minmax(0, 1.12fr) minmax(320px, 0.88fr) !important;
+  min-height: 390px !important;
+}
+
+html body .chat-panel {
+  grid-template-rows: auto minmax(0, 1fr) auto !important;
+}
+
+html body .prompt-box {
+  min-height: 236px !important;
+  display: grid !important;
+  grid-template-rows: auto minmax(0, 1fr) auto !important;
+}
+
+html body .prompt-box textarea {
+  min-height: 0 !important;
+  height: 100% !important;
+  font-size: 15px !important;
+}
+
+html body .control-box {
+  display: grid !important;
+  grid-template-columns: 120px minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 10px 12px !important;
+}
+
+html body .control-box__head {
+  grid-column: 1 / -1 !important;
+}
+
+html body .control-row {
+  display: contents !important;
+}
+
+html body .control-row__label {
+  justify-self: start !important;
+}
+
+html body .preview-panel__stage {
+  min-height: 320px !important;
+}
+
+html body .home-features {
+  width: min(1120px, 100%) !important;
+  justify-self: center !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+}
+
+html body .case-gallery {
+  width: 100% !important;
+}
+
+html body .case-gallery__header {
+  align-items: start !important;
+}
+
+html body .case-gallery__filters {
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+}
+
+html body .case-gallery__grid,
+html body .case-gallery__grid--landscape {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  align-items: start !important;
+}
+
+html body .case-card__media {
+  aspect-ratio: auto !important;
+}
+
+html body .case-card__media img {
+  height: auto !important;
+  min-height: 0 !important;
+  object-fit: cover !important;
+}
+
+html body .workbench-layout {
+  grid-template-columns: minmax(0, 1fr) 320px !important;
+}
+
+html body .workbench-primary {
+  grid-template-columns: 324px minmax(0, 1fr) !important;
+  grid-template-rows: minmax(610px, calc(100vh - 150px)) !important;
+}
+
+html body .composer-card h2 {
+  font-size: 23px !important;
+  line-height: 1.08 !important;
+}
+
+html body .quick-session {
+  grid-template-columns: 34px minmax(0, 1fr) !important;
+  gap: 8px !important;
+}
+
+html body .quick-session .px-btn-secondary {
+  grid-column: 1 / -1 !important;
+}
+
+html body .result-masonry {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr) !important;
+  grid-template-rows: 1fr 1fr !important;
+}
+
+html body .parameter-panel {
+  top: 24px !important;
+}
+
+html body .admin-stat-row,
+html body .agent-stat-row,
+html body .credit-kpi-strip {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)) !important;
+}
+
+html body .overview-grid {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)) !important;
+}
+
+@media (min-width: 1700px) {
+  html body .home-generator,
+  html body .home-start-panel,
+  html body .home-features {
+    width: min(1240px, 100%) !important;
+  }
+}
+
+@media (max-width: 1340px) {
+  html body .home-hero {
+    padding-top: 48px !important;
+  }
+
+  html body .home-start-panel {
+    grid-template-columns: 1fr !important;
+  }
+
+  html body .home-generator__body {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 0.9fr) !important;
+  }
+
+  html body .workbench-primary {
+    grid-template-columns: 300px minmax(0, 1fr) !important;
+  }
+}
+
+/* Workspace: closer to MCP-X image editor, with canvas first and a floating prompt bar. */
+html body .workbench-layout {
+  grid-template-columns: minmax(0, 1fr) 326px !important;
+}
+
+html body .workbench-primary {
+  position: relative !important;
+  min-height: calc(100vh - 150px) !important;
+  display: block !important;
+  overflow: hidden !important;
+  border: 1px solid var(--mcpx-line) !important;
+  border-radius: var(--mcpx-card-radius) !important;
+  background:
+    linear-gradient(to right, color-mix(in srgb, var(--ds-border) 42%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--ds-border) 42%, transparent) 1px, transparent 1px),
+    radial-gradient(circle at 50% 24%, color-mix(in srgb, var(--ds-accent) 8%, transparent), transparent 32%),
+    var(--mcpx-panel-soft) !important;
+  background-size: 28px 28px, 28px 28px, auto, auto !important;
+}
+
+html body .result-masonry {
+  position: absolute !important;
+  inset: 18px 18px 104px !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr) !important;
+  grid-template-rows: 1fr 1fr !important;
+  gap: 14px !important;
+}
+
+html body .result-tile {
+  box-shadow: 0 18px 54px rgba(20, 20, 20, 0.08) !important;
+}
+
+html body .composer-card {
+  position: absolute !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: 18px !important;
+  z-index: 8 !important;
+  width: min(820px, calc(100% - 36px)) !important;
+  min-height: 0 !important;
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  grid-template-rows: auto auto !important;
+  align-items: end !important;
+  gap: 10px 12px !important;
+  padding: 12px !important;
+  transform: translateX(-50%) !important;
+  border-radius: 12px !important;
+  background: color-mix(in srgb, var(--ds-surface) 88%, transparent) !important;
+  box-shadow: var(--ds-shadow-xl) !important;
+  backdrop-filter: blur(16px) saturate(1.05) !important;
+}
+
+html body .composer-card .px-section-head {
+  display: none !important;
+}
+
+html body .composer-card .quick-session {
+  grid-column: 1 / -1 !important;
+  display: grid !important;
+  grid-template-columns: minmax(160px, 0.8fr) minmax(180px, 1fr) auto !important;
+  gap: 8px !important;
+}
+
+html body .composer-card .message-list {
+  display: none !important;
+}
+
+html body .composer-card .chat-form {
+  grid-column: 1 / -1 !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: end !important;
+  gap: 8px !important;
+}
+
+html body .composer-card .chat-form textarea {
+  min-height: 48px !important;
+  max-height: 110px !important;
+  resize: none !important;
+}
+
+html body .composer-card .chat-form .px-actions {
+  flex-wrap: nowrap !important;
+}
+
+html body .composer-card .chat-form .px-actions button {
+  min-height: 38px !important;
+}
+
+html body .parameter-panel {
+  align-self: start !important;
+}
+
+html body .parameter-panel .task-panel {
+  max-height: calc(100vh - 176px) !important;
+}
+
+@media (max-width: 1340px) {
+  html body .composer-card {
+    width: min(720px, calc(100% - 32px)) !important;
+    grid-template-columns: 1fr !important;
+  }
+
+  html body .composer-card .px-section-head,
+  html body .composer-card .chat-form {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+/* MCP-X near-1:1 layout rebuild pass.
+   Re-implements the reference product rhythm with our own tokens, content and
+   warm-gold brand system. This intentionally replaces the old marketing-page
+   composition with a creator-hub first structure. */
+html body {
+  --mcpx-rail: min(1360px, calc(100vw - 72px));
+  --mcpx-rail-wide: min(1480px, calc(100vw - 72px));
+  --mcpx-radius-sm: 8px;
+  --mcpx-radius-md: 10px;
+  --mcpx-radius-lg: 14px;
+  --mcpx-ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+html body :where(button, a, input, textarea, select, .px-card, .case-card, .home-generator, .home-nav, .pixel-sidebar__item) {
+  transition:
+    border-color 180ms var(--mcpx-ease),
+    background-color 180ms var(--mcpx-ease),
+    color 180ms var(--mcpx-ease),
+    box-shadow 180ms var(--mcpx-ease),
+    transform 180ms var(--mcpx-ease),
+    opacity 180ms var(--mcpx-ease) !important;
+}
+
+html body .pencil-home {
+  background:
+    radial-gradient(circle at 50% 4%, color-mix(in srgb, var(--ds-accent) 10%, transparent), transparent 34%),
+    linear-gradient(180deg, var(--ds-bg), var(--ds-bg-soft) 55%, var(--ds-bg)) !important;
+}
+
+html body .pencil-home__frame {
+  width: 100% !important;
+  padding: 24px 0 42px !important;
+}
+
+html body .pencil-home__content,
+html body .home-stage {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+html body .home-stage {
+  display: grid !important;
+  justify-items: center !important;
+  gap: 34px !important;
+}
+
+html body .home-nav,
+html body .home-hero,
+html body .home-features,
+html body .case-gallery,
+html body .home-footer {
+  width: var(--mcpx-rail) !important;
+  max-width: var(--mcpx-rail) !important;
+}
+
+html body .home-nav {
+  position: sticky !important;
+  top: 18px !important;
+  z-index: 40 !important;
+  min-height: 64px !important;
+  border-radius: 12px !important;
+  padding: 10px 18px !important;
+  background: color-mix(in srgb, var(--ds-surface) 84%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--ds-border) 78%, transparent) !important;
+  box-shadow: 0 18px 50px rgba(30, 26, 18, 0.08) !important;
+  backdrop-filter: blur(18px) saturate(1.06) !important;
+}
+
+html body .home-nav__logo {
+  border-radius: 10px !important;
+}
+
+html body .home-nav__links {
+  border-radius: var(--ds-radius-control) !important;
+  padding: 4px !important;
+  background: color-mix(in srgb, var(--ds-bg-soft) 58%, transparent) !important;
+}
+
+html body .home-nav__links :where(a) {
+  min-height: 34px !important;
+  border-radius: var(--ds-radius-control) !important;
+  padding: 0 14px !important;
+}
+
+html body .home-nav__links :where(a:hover) {
+  background: var(--ds-surface) !important;
+  color: var(--ds-heading) !important;
+}
+
+html body .home-nav__start {
+  border-radius: 10px !important;
+  background: var(--ds-heading) !important;
+  color: var(--ds-surface) !important;
+}
+
+html body .home-hero--creator-hub {
+  min-height: auto !important;
+  display: grid !important;
+  justify-items: center !important;
+  gap: 24px !important;
+  padding: clamp(18px, 3.6vw, 52px) 0 8px !important;
+  background: transparent !important;
+}
+
+html body .home-hero__intro {
+  width: min(980px, 100%) !important;
+}
+
+html body .home-badge {
+  min-height: 34px !important;
+  padding: 0 14px !important;
+  border-radius: var(--ds-radius-control) !important;
+  box-shadow: 0 12px 28px rgba(42, 34, 20, 0.06) !important;
+}
+
+html body .home-hero__copy h1 {
+  max-width: 980px !important;
+  font-size: clamp(46px, 4.8vw, 74px) !important;
+  line-height: .96 !important;
+  letter-spacing: -0.035em !important;
+}
+
+html body .home-hero__copy p {
+  max-width: 740px !important;
+  font-size: clamp(15px, 1.22vw, 19px) !important;
+  color: var(--ds-muted) !important;
+  margin-top: 10px !important;
+}
+
+html body .home-hero__trust {
+  gap: 8px !important;
+}
+
+html body .home-hero__trust span {
+  min-height: 36px !important;
+  border-radius: var(--ds-radius-control) !important;
+  padding: 0 14px !important;
+  background: color-mix(in srgb, var(--ds-surface) 76%, transparent) !important;
+  box-shadow: none !important;
+}
+
+html body .home-generator {
+  width: min(980px, 100%) !important;
+  border-radius: 12px !important;
+  padding: 10px !important;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 92%, transparent), color-mix(in srgb, var(--ds-bg-soft) 74%, transparent)) !important;
+  border: 1px solid color-mix(in srgb, var(--ds-border) 82%, transparent) !important;
+  box-shadow:
+    0 34px 90px rgba(27, 23, 17, 0.12),
+    inset 0 1px 0 rgba(255,255,255,.55) !important;
+}
+
+html body .home-hero__main {
+  gap: 14px !important;
+}
+
+html body .home-hero__trust {
+  margin-top: 8px !important;
+}
+
+html body .home-generator__tabs {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  border-radius: 12px !important;
+  padding: 4px !important;
+  background: color-mix(in srgb, var(--ds-bg-soft) 76%, transparent) !important;
+}
+
+html body .home-generator__tabs button {
+  justify-content: center !important;
+  min-height: 38px !important;
+  border-radius: 10px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--ds-muted) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+
+html body .home-generator__tabs button.active {
+  color: var(--ds-heading) !important;
+  background: var(--ds-surface) !important;
+  box-shadow: 0 10px 22px rgba(31, 28, 22, 0.08) !important;
+}
+
+html body .home-generator__tabs button:hover {
+  color: var(--ds-heading) !important;
+  transform: translateY(-1px) !important;
+}
+
+html body .home-generator__body {
+  min-height: 360px !important;
+  grid-template-columns: minmax(0, 1.05fr) minmax(260px, .78fr) !important;
+  gap: 10px !important;
+  padding-top: 10px !important;
+}
+
+html body .chat-panel,
+html body .preview-panel {
+  border-radius: 12px !important;
+  border-color: color-mix(in srgb, var(--ds-border) 84%, transparent) !important;
+  background: color-mix(in srgb, var(--ds-surface) 92%, transparent) !important;
+}
+
+html body .prompt-box {
+  min-height: 228px !important;
+  border-radius: 12px !important;
+  background: color-mix(in srgb, var(--ds-bg-soft) 66%, var(--ds-surface)) !important;
+}
+
+html body .prompt-box textarea {
+  font-size: 16px !important;
+  line-height: 1.66 !important;
+}
+
+html body .prompt-box__footer button:last-child {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: var(--ds-radius-control) !important;
+  background: var(--ds-heading) !important;
+  color: var(--ds-surface) !important;
+}
+
+html body .control-box {
+  border-radius: 12px !important;
+  background: color-mix(in srgb, var(--ds-bg-soft) 74%, var(--ds-surface)) !important;
+}
+
+html body .control-segment {
+  border-radius: var(--ds-radius-control) !important;
+  padding: 4px !important;
+  background: color-mix(in srgb, var(--ds-bg) 70%, var(--ds-surface)) !important;
+}
+
+html body .control-segment button {
+  min-height: 32px !important;
+  border-radius: var(--ds-radius-control) !important;
+}
+
+html body .control-segment button.active {
+  background: var(--ds-heading) !important;
+  color: var(--ds-surface) !important;
+  box-shadow: 0 8px 18px rgba(27, 23, 17, 0.08) !important;
+}
+
+html body .preview-panel__stage {
+  min-height: 302px !important;
+  border-radius: 12px !important;
+}
+
+html body .preview-card {
+  border-radius: 12px !important;
+  overflow: hidden !important;
+}
+
+html body .preview-card img {
+  transition: transform 300ms var(--mcpx-ease), filter 300ms var(--mcpx-ease) !important;
+}
+
+html body .preview-card:hover img {
+  transform: scale(1.025) !important;
+  filter: saturate(1.04) contrast(1.02) !important;
+}
+
+html body .home-launchpad {
+  width: min(980px, 100%) !important;
+  display: grid !important;
+  gap: 12px !important;
+}
+
+html body .home-start-panel {
+  width: 100% !important;
+  display: grid !important;
+  grid-template-columns: minmax(190px, .42fr) minmax(0, 1fr) !important;
+  gap: 10px !important;
+  padding: 10px !important;
+  border-radius: 12px !important;
+  border: 1px solid color-mix(in srgb, var(--ds-border) 82%, transparent) !important;
+  background: color-mix(in srgb, var(--ds-surface) 80%, transparent) !important;
+  box-shadow: 0 18px 48px rgba(27, 23, 17, 0.07) !important;
+}
+
+html body .home-start-panel__head {
+  min-height: 82px !important;
+  border-radius: 11px !important;
+}
+
+html body .home-metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+
+html body .home-metrics article {
+  min-height: 82px !important;
+  border-radius: 11px !important;
+  padding: 14px 16px !important;
+  background: color-mix(in srgb, var(--ds-bg-soft) 76%, var(--ds-surface)) !important;
+}
+
+html body .home-creation-options {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+
+html body .home-creation-options button {
+  min-height: 102px !important;
+  display: grid !important;
+  align-content: center !important;
+  justify-items: start !important;
+  gap: 8px !important;
+  border-radius: 12px !important;
+  padding: 14px !important;
+  border: 1px solid color-mix(in srgb, var(--ds-border) 82%, transparent) !important;
+  background: color-mix(in srgb, var(--ds-surface) 78%, transparent) !important;
+  color: var(--ds-heading) !important;
+  box-shadow: 0 16px 42px rgba(27, 23, 17, 0.055) !important;
+  cursor: pointer !important;
+}
+
+html body .home-creation-options button span {
+  width: 34px !important;
+  height: 34px !important;
+  display: grid !important;
+  place-items: center !important;
+  border-radius: 10px !important;
+  color: var(--ds-accent) !important;
+  background: color-mix(in srgb, var(--ds-accent) 12%, transparent) !important;
+}
+
+html body .home-creation-options button strong {
+  font-size: 14px !important;
+  line-height: 1.15 !important;
+}
+
+html body .home-creation-options button small {
+  color: var(--ds-muted) !important;
+  font-size: 12px !important;
+  line-height: 1.2 !important;
+}
+
+html body .home-creation-options button:is(:hover, .active) {
+  transform: translateY(-2px) !important;
+  border-color: color-mix(in srgb, var(--ds-accent) 46%, var(--ds-border)) !important;
+  box-shadow: 0 22px 54px rgba(27, 23, 17, 0.09) !important;
+}
+
+html body .home-creation-options button.active {
+  background: var(--ds-heading) !important;
+  color: var(--ds-surface) !important;
+}
+
+html body .home-creation-options button.active strong {
+  color: var(--ds-surface) !important;
+}
+
+html body .home-creation-options button.active small,
+html body .home-creation-options button.active span {
+  color: color-mix(in srgb, var(--ds-accent) 70%, var(--ds-surface)) !important;
+}
+
+html body .home-features {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+
+html body .home-features article {
+  min-height: 128px !important;
+  border-radius: 12px !important;
+  padding: 18px !important;
+  background: color-mix(in srgb, var(--ds-surface) 76%, transparent) !important;
+}
+
+html body .case-gallery {
+  border-radius: 12px !important;
+  padding: clamp(22px, 2.2vw, 34px) !important;
+  background: color-mix(in srgb, var(--ds-surface) 78%, transparent) !important;
+}
+
+html body .case-gallery__header {
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 430px) !important;
+  margin-bottom: 22px !important;
+}
+
+html body .case-gallery__header h2 {
+  max-width: 780px !important;
+  font-size: clamp(42px, 4.4vw, 72px) !important;
+  line-height: .98 !important;
+  letter-spacing: -0.035em !important;
+}
+
+html body .case-gallery__filter-stack {
+  gap: 10px !important;
+  margin-bottom: 24px !important;
+}
+
+html body .case-gallery__filter-row {
+  display: grid !important;
+  grid-template-columns: 54px minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 8px !important;
+  border: 1px solid color-mix(in srgb, var(--ds-border) 82%, transparent) !important;
+  border-radius: 12px !important;
+  background: color-mix(in srgb, var(--ds-bg-soft) 68%, transparent) !important;
+}
+
+html body .case-gallery__filter-label {
+  color: var(--ds-muted) !important;
+  font-size: 12px !important;
+  font-weight: 760 !important;
+}
+
+html body .case-gallery__filters,
+html body .case-gallery__ratio-filters,
+html body .case-gallery__subfilters {
+  gap: 6px !important;
+}
+
+html body .case-gallery__filters {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+}
+
+html body .case-gallery__ratio-filters {
+  display: flex !important;
+  flex-wrap: wrap !important;
+}
+
+html body .case-gallery__filters button,
+html body .case-gallery__ratio-filters button,
+html body .case-gallery__subfilters button {
+  min-height: 34px !important;
+  border-radius: 10px !important;
+  padding: 0 11px !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+html body .case-gallery__filters button.active,
+html body .case-gallery__ratio-filters button.active,
+html body .case-gallery__subfilters button.active {
+  background: var(--ds-surface) !important;
+  color: var(--ds-heading) !important;
+  box-shadow: 0 10px 22px rgba(27, 23, 17, 0.07) !important;
+}
+
+/* Multi-line scene chips should not use a sliding segmented indicator. The
+   indicator feels misaligned when chips wrap, so these use a stable active pill. */
+html body .case-gallery__subfilters.ds-segmented-motion::before {
+  display: none !important;
+}
+
+html body .case-gallery__subfilters.ds-segmented-motion.is-ready > button.active {
+  background: var(--ds-surface) !important;
+  color: var(--ds-heading) !important;
+  box-shadow: 0 10px 22px rgba(27, 23, 17, 0.07) !important;
+}
+
+html body .case-gallery__subfilter-toggle.case-gallery__subfilter-toggle {
+  background: color-mix(in srgb, var(--ds-surface) 78%, transparent) !important;
+  color: var(--ds-muted) !important;
+  border: 1px solid var(--ds-border) !important;
+  box-shadow: none !important;
+}
+
+html body .case-gallery__subfilter-toggle.case-gallery__subfilter-toggle:hover {
+  color: var(--ds-heading) !important;
+  border-color: color-mix(in srgb, var(--ds-accent) 38%, var(--ds-border)) !important;
+}
+
+html body .case-gallery__grid,
+html body .case-gallery__grid--landscape {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+}
+
+html body .case-card {
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  background: color-mix(in srgb, var(--ds-surface) 90%, transparent) !important;
+}
+
+html body .case-card:hover {
+  transform: translateY(-3px) !important;
+  box-shadow: 0 24px 62px rgba(27, 23, 17, 0.11) !important;
+}
+
+html body .case-card__media img {
+  transition: transform 320ms var(--mcpx-ease), filter 320ms var(--mcpx-ease) !important;
+}
+
+html body .case-card:hover .case-card__media img {
+  transform: scale(1.035) !important;
+  filter: saturate(1.04) contrast(1.02) !important;
+}
+
+html body .home-footer {
+  border-radius: 12px !important;
+}
+
+@media (min-width: 1700px) {
+  html body .home-nav,
+  html body .home-hero,
+  html body .home-features,
+  html body .case-gallery,
+  html body .home-footer {
+    width: var(--mcpx-rail-wide) !important;
+    max-width: var(--mcpx-rail-wide) !important;
+  }
+
+  html body .home-generator,
+  html body .home-launchpad {
+    width: min(1120px, 100%) !important;
+  }
+}
+
+@media (max-width: 1340px) {
+  html body {
+    --mcpx-rail: min(1180px, calc(100vw - 48px));
+  }
+
+  html body .home-hero__copy h1 {
+    font-size: clamp(46px, 5.5vw, 76px) !important;
+  }
+
+  html body .home-generator__body {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, .72fr) !important;
+  }
+
+  html body .home-creation-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Final rail lock v2: keep this at the end of the file so older exploratory
+   landing passes cannot make the page full-bleed again. */
+html body .pencil-home .home-nav,
+html body .pencil-home .home-hero,
+html body .pencil-home .home-features,
+html body .pencil-home .case-gallery,
+html body .pencil-home .home-footer {
+  width: var(--mcpx-rail) !important;
+  max-width: var(--mcpx-rail) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  justify-self: center !important;
+}
+
+html body .pencil-home .home-generator,
+html body .pencil-home .home-launchpad {
+  width: var(--mcpx-hub-width) !important;
+  max-width: var(--mcpx-hub-width) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  justify-self: center !important;
+}
+

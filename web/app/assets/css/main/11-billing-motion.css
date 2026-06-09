@@ -1,0 +1,654 @@
+/* Billing pages: SaaS account rhythm, less empty hero mass and clearer rows. */
+html body .billing-hero {
+  grid-template-columns: minmax(300px, .74fr) minmax(0, 1.26fr) !important;
+  gap: 16px !important;
+  align-items: stretch !important;
+}
+
+html body .balance-card {
+  min-height: 218px !important;
+  align-content: space-between !important;
+  padding: 22px !important;
+  border-radius: 12px !important;
+  background:
+    radial-gradient(circle at 16% 14%, rgba(166, 112, 43, .14), transparent 34%),
+    linear-gradient(180deg, rgba(255, 255, 255, .86), rgba(247, 242, 232, .74)) !important;
+  color: var(--ds-heading) !important;
+}
+
+html body .balance-card h2 {
+  margin: 8px 0 0 !important;
+  font-size: clamp(42px, 3.8vw, 58px) !important;
+  letter-spacing: -.035em !important;
+}
+
+html body .balance-card p:not(.px-eyebrow) {
+  max-width: 25em !important;
+  color: var(--ds-muted) !important;
+  line-height: 1.6 !important;
+}
+
+html body .balance-meta {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  margin-top: 18px !important;
+}
+
+html body .balance-meta span {
+  min-height: 32px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  border: 1px solid var(--ds-border) !important;
+  border-radius: var(--ds-radius-control) !important;
+  background: var(--ds-surface) !important;
+  color: var(--ds-muted) !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
+  font-weight: 760 !important;
+}
+
+html body .plan-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+
+html body .plan-card {
+  min-height: 118px !important;
+  border-radius: 12px !important;
+  padding: 14px !important;
+  background: color-mix(in srgb, var(--ds-surface-2) 88%, var(--ds-surface)) !important;
+  color: var(--ds-text) !important;
+  box-shadow: none !important;
+}
+
+html body .plan-card.active {
+  outline: 0 !important;
+  border-color: color-mix(in srgb, var(--ds-accent) 50%, var(--ds-border)) !important;
+  background: color-mix(in srgb, var(--ds-accent-soft) 62%, var(--ds-surface)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-accent) 24%, transparent) !important;
+}
+
+html body .plan-card strong {
+  font-size: 22px !important;
+  letter-spacing: -.02em !important;
+}
+
+html body :where(.billing-history, .order-history) {
+  display: grid !important;
+  gap: 8px !important;
+}
+
+html body :where(.txn-row, .order-row) {
+  min-height: 48px !important;
+  border-radius: 10px !important;
+  background: color-mix(in srgb, var(--ds-surface-2) 82%, var(--ds-surface)) !important;
+  padding: 10px 12px !important;
+}
+
+html body :where(.txn-row span, .txn-row p, .order-row span, .order-row p) {
+  color: var(--ds-muted) !important;
+}
+
+html body :where(.history-toggle, .mini-btn) {
+  border-radius: 9px !important;
+}
+
+html body .library-controls {
+  display: grid !important;
+  grid-template-columns: minmax(260px, 420px) minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  gap: 10px !important;
+  border: 1px solid var(--ds-border) !important;
+  border-radius: var(--ds-radius-card) !important;
+  background: color-mix(in srgb, var(--ds-surface) 92%, var(--ds-bg)) !important;
+  padding: 10px !important;
+  box-shadow: var(--ds-shadow) !important;
+}
+
+html body .library-search {
+  min-height: 40px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  border: 1px solid var(--ds-border) !important;
+  border-radius: var(--ds-radius-control) !important;
+  background: var(--ds-surface) !important;
+  color: var(--ds-muted) !important;
+  padding: 0 12px !important;
+}
+
+html body .library-search input {
+  width: 100% !important;
+  min-width: 0 !important;
+  border: 0 !important;
+  outline: none !important;
+  background: transparent !important;
+  color: var(--ds-heading) !important;
+  font: inherit !important;
+  font-size: 13px !important;
+  font-weight: 660 !important;
+}
+
+html body .library-filter-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+}
+
+html body .library-filter-row button {
+  min-height: 34px !important;
+  border: 1px solid var(--ds-border) !important;
+  border-radius: var(--ds-radius-control) !important;
+  background: var(--ds-surface-2) !important;
+  color: var(--ds-muted) !important;
+  padding: 0 11px !important;
+  font-size: 12px !important;
+  font-weight: 760 !important;
+  cursor: pointer !important;
+  transition: background var(--ds-motion), color var(--ds-motion), border-color var(--ds-motion) !important;
+}
+
+html body .library-filter-row button.active {
+  border-color: color-mix(in srgb, var(--ds-accent) 48%, var(--ds-border)) !important;
+  background: color-mix(in srgb, var(--ds-accent-soft) 52%, var(--ds-surface)) !important;
+  color: var(--ds-heading) !important;
+}
+
+html body .library-count {
+  min-height: 34px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  white-space: nowrap !important;
+  border: 1px solid var(--ds-border) !important;
+  border-radius: var(--ds-radius-control) !important;
+  background: var(--ds-surface-2) !important;
+  color: var(--ds-muted) !important;
+  padding: 0 11px !important;
+  font-size: 12px !important;
+  font-weight: 760 !important;
+}
+
+html body .library-more {
+  width: min(520px, 100%) !important;
+  min-height: 40px !important;
+  justify-self: center !important;
+  border: 1px solid var(--ds-border) !important;
+  border-radius: var(--ds-radius-control) !important;
+  background: var(--ds-surface) !important;
+  color: var(--ds-heading) !important;
+  font-weight: 780 !important;
+  cursor: pointer !important;
+}
+
+@media (max-width: 1180px) {
+  html body .library-controls {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Tool pages: keep the tool itself dominant; the copy should guide, not tower
+   over the upload/preview workflow. */
+html body .studio-task-panel {
+  grid-template-columns: minmax(220px, .32fr) minmax(0, 1fr) !important;
+  gap: 18px !important;
+  padding: 20px !important;
+  border-radius: 12px !important;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 92%, transparent), color-mix(in srgb, var(--ds-bg-soft) 78%, var(--ds-surface))) !important;
+}
+
+html body .studio-task-panel .task-copy {
+  align-self: start !important;
+}
+
+html body .studio-task-panel .task-copy h2 {
+  font-size: clamp(26px, 2.15vw, 36px) !important;
+  line-height: 1.08 !important;
+  letter-spacing: -.025em !important;
+}
+
+html body .studio-task-panel .task-copy p:last-child {
+  max-width: 25em !important;
+  font-size: 13px !important;
+  line-height: 1.65 !important;
+}
+
+html body .studio-task-panel .mode-tabs {
+  gap: 6px !important;
+}
+
+html body .studio-task-panel .mode-tabs button {
+  min-height: 36px !important;
+  border-radius: 9px !important;
+  padding: 0 12px !important;
+  font-size: 12px !important;
+}
+
+html body .studio-task-panel .field-grid {
+  grid-template-columns: minmax(0, 1fr) 168px 112px !important;
+  gap: 10px !important;
+}
+
+html body .studio-task-panel .field {
+  min-height: 44px !important;
+  border-radius: 9px !important;
+}
+
+html body .studio-task-panel .prompt-field {
+  min-height: 108px !important;
+  border-radius: 10px !important;
+  line-height: 1.68 !important;
+}
+
+html body .studio-task-panel .upload-drop {
+  min-height: 104px !important;
+  border-radius: 10px !important;
+  background: color-mix(in srgb, var(--ds-accent-soft) 48%, var(--ds-surface-2)) !important;
+}
+
+html body .studio-task-panel .cost-preview {
+  grid-template-columns: auto auto 1fr !important;
+  border-radius: 10px !important;
+  padding: 12px 14px !important;
+}
+
+html body .studio-task-panel .compare-frame {
+  border-radius: 12px !important;
+}
+
+@media (min-width: 1600px) {
+  html body :where(.work-card img, .project-card img) {
+    height: 240px !important;
+  }
+}
+
+@media (max-width: 1320px) {
+  html body :where(.works-grid, .project-grid) {
+    grid-template-columns: repeat(auto-fit, minmax(228px, 1fr)) !important;
+  }
+
+  html body .studio-task-panel {
+    grid-template-columns: minmax(200px, .34fr) minmax(0, 1fr) !important;
+  }
+}
+
+/* MCP-X layout borrowing layer: keep our warm gold brand, but remove old
+   oversized luxury surfaces so every page feels like one quiet AI studio. */
+:root {
+  --ds-radius-sm: 5px;
+  --ds-radius-md: 7px;
+  --ds-radius-lg: 9px;
+  --ds-radius-xl: 10px;
+  --ds-radius-page: 10px;
+  --ds-radius-card: 10px;
+  --ds-radius-control: 8px;
+  --ds-radius-modal: 10px;
+  --ds-radius-image: 9px;
+  --ds-radius-pill: 9px;
+  --ds-shadow: 0 1px 2px rgba(45, 35, 23, 0.045);
+  --ds-shadow-lg: 0 10px 28px rgba(45, 35, 23, 0.075);
+  --ds-shadow-xl: 0 18px 46px rgba(45, 35, 23, 0.09);
+}
+
+:root[data-theme="dark"] {
+  --ds-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --ds-shadow-lg: 0 10px 28px rgba(0, 0, 0, 0.34);
+  --ds-shadow-xl: 0 18px 48px rgba(0, 0, 0, 0.42);
+}
+
+html body :where(
+  .px-page-head,
+  .px-card,
+  .px-dark-card,
+  .px-table,
+  .px-panel,
+  .panel,
+  .overview-card,
+  .metric-card,
+  .status-card,
+  .profile-panel,
+  .wallet-panel,
+  .form-panel,
+  .order-card,
+  .hero-card,
+  .policy-card,
+  .dark-card,
+  .backup-row,
+  .order-row,
+  .customer-row,
+  .row,
+  .pricing-row,
+  .task-item,
+  .message-item,
+  .conversation-item,
+  .upload-card,
+  .cost-preview,
+  .preview-shell,
+  .showcase-card,
+  .visual-card,
+  .info-card,
+  .empty-state,
+  .login-card,
+  .captcha-card,
+  .wechat-box,
+  .composer-card,
+  .parameter-panel .px-card,
+  .points-card,
+  .result-tile,
+  .result-card,
+  .compare-panel,
+  .library-controls,
+  .work-card,
+  .project-card,
+  .admin-home__card,
+  .admin-section,
+  .admin-entry,
+  .service-card,
+  .handoff-card
+) {
+  border-radius: var(--ds-radius-card) !important;
+  box-shadow: var(--ds-shadow) !important;
+}
+
+html body :where(
+  .px-btn,
+  .px-btn-secondary,
+  .px-btn-ghost,
+  .px-chip,
+  .nav-btn,
+  .primary-btn,
+  .mini-btn,
+  .text-btn,
+  .topbar-link,
+  .user-pill,
+  .history-toggle,
+  .library-more,
+  .proto-primary,
+  .proto-link,
+  .filter-row button,
+  .library-filter-row button,
+  .mode-tabs button,
+  .auth-tabs button,
+  .composer-panel__tabs button,
+  .canvas-topbar button,
+  .segmented button,
+  .tag-row span,
+  .soft-chip,
+  .library-count,
+  .search-pill,
+  .library-search,
+  .field,
+  .px-field,
+  .px-select,
+  .px-textarea,
+  .textarea,
+  .select
+) {
+  border-radius: var(--ds-radius-control) !important;
+}
+
+html body :where(
+  .px-btn,
+  .px-btn-secondary,
+  .px-btn-ghost,
+  .nav-btn,
+  .primary-btn,
+  .mini-btn,
+  .text-btn,
+  .proto-primary,
+  .proto-link,
+  .topbar-link,
+  .composer-tools button,
+  .send-btn
+) {
+  min-height: 38px !important;
+  font-weight: 760 !important;
+  box-shadow: none !important;
+}
+
+html body :where(.px-btn, .primary-btn, .proto-primary, .topbar-link) {
+  background: var(--ds-primary) !important;
+  color: var(--ds-primary-text) !important;
+}
+
+html body :where(.px-btn-secondary, .mini-btn) {
+  background: var(--ds-accent) !important;
+  color: #fffdf8 !important;
+}
+
+html body :where(.px-btn-ghost, .nav-btn, .text-btn) {
+  border: 1px solid var(--ds-border) !important;
+  background: var(--ds-surface-2) !important;
+  color: var(--ds-heading) !important;
+}
+
+html body :where(.px-card, .px-panel, .panel, .login-card) {
+  background: color-mix(in srgb, var(--ds-surface) 90%, var(--ds-bg)) !important;
+}
+
+html body :where(.px-page-head, .workbench-topbar, .admin-home__hero) {
+  min-height: auto !important;
+  background: color-mix(in srgb, var(--ds-surface) 88%, var(--ds-bg)) !important;
+  padding: clamp(18px, 2vw, 26px) !important;
+}
+
+html body :where(.px-page-head h1, .workbench-topbar h1, .admin-home__hero h1) {
+  font-size: clamp(26px, 2.25vw, 38px) !important;
+  letter-spacing: -0.025em !important;
+}
+
+html body :where(.px-metric, .metric-card) {
+  min-height: 112px !important;
+  border-radius: var(--ds-radius-card) !important;
+  padding: 16px !important;
+  background: color-mix(in srgb, var(--ds-surface) 86%, var(--ds-bg)) !important;
+}
+
+html body :where(.px-metric strong, .metric-card strong) {
+  font-size: clamp(26px, 2.2vw, 38px) !important;
+  letter-spacing: -0.03em !important;
+}
+
+html body :where(.px-list-item, .data-row, .row, .task-row, .order-row, .customer-row, .txn-row) {
+  border-radius: var(--ds-radius-control) !important;
+  background: color-mix(in srgb, var(--ds-surface-2) 78%, var(--ds-surface)) !important;
+  padding: 12px 14px !important;
+}
+
+html body :where(.auth-tabs, .mode-tabs, .composer-panel__tabs, .segmented, .canvas-topbar div) {
+  border: 1px solid var(--ds-border) !important;
+  border-radius: calc(var(--ds-radius-control) + 2px) !important;
+  background: color-mix(in srgb, var(--ds-surface-2) 88%, var(--ds-bg)) !important;
+  padding: 4px !important;
+}
+
+html body :where(
+  .auth-tabs button.active,
+  .mode-tabs button.active,
+  .composer-panel__tabs button.active,
+  .canvas-topbar button.active,
+  .filter-row button.active,
+  .segmented button.active,
+  .library-filter-row button.active
+) {
+  background: var(--ds-surface) !important;
+  color: var(--ds-heading) !important;
+  box-shadow: none !important;
+  border-color: var(--ds-border) !important;
+}
+
+html body :where(.field, .px-field, .px-select, .px-textarea, .textarea, select, input, textarea) {
+  border-color: var(--ds-border) !important;
+  background: var(--ds-surface) !important;
+}
+
+html body :where(.field:focus, .px-field:focus, .px-select:focus, .px-textarea:focus, .textarea:focus, select:focus, input:focus, textarea:focus) {
+  outline: none !important;
+  border-color: var(--ds-border-focus) !important;
+  box-shadow: 0 0 0 3px var(--ds-focus-ring) !important;
+}
+
+html body :where(a, button) {
+  transition:
+    background var(--ds-motion) var(--ds-ease),
+    border-color var(--ds-motion) var(--ds-ease),
+    color var(--ds-motion) var(--ds-ease),
+    opacity var(--ds-motion) var(--ds-ease),
+    transform var(--ds-motion-fast) var(--ds-ease),
+    box-shadow var(--ds-motion) var(--ds-ease) !important;
+}
+
+html body :where(.capability-card:hover, .image-card:hover, .work-card:hover, .project-card:hover) {
+  transform: translateY(-2px) !important;
+  border-color: color-mix(in srgb, var(--ds-accent) 34%, var(--ds-border)) !important;
+  box-shadow: var(--ds-shadow-lg) !important;
+}
+
+html body :where(a:active, button:active) {
+  transform: scale(0.992) !important;
+}
+
+html body :where(button:disabled, button:disabled:hover, button:disabled:active) {
+  transform: none !important;
+  opacity: .52 !important;
+  cursor: not-allowed !important;
+}
+
+html body :where(a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible) {
+  outline: none !important;
+  box-shadow: 0 0 0 3px var(--ds-focus-ring) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body :where(*, *::before, *::after) {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* ============================================================
+   UI/UX 审查整改（全前端审查后落地）
+   ============================================================ */
+
+/* 触控目标补偿：触屏/无悬停设备上，把全站图标/紧凑按钮统一抬到 ≥44×44px（WCAG 2.5.5），
+   桌面（有精确指针）保留原紧凑视觉。全局文本按钮基线已在上方统一为 min-height:44px。 */
+@media (hover: none) and (pointer: coarse) {
+  html body :where(
+    .ws-icon, .ws-rbtn, .icon-btn, .px-btn.mini, .px-btn-ghost.mini,
+    .app-toast__close, .app-theme-toggle, .proto-theme, .proto-burger,
+    .pixel-sidebar__item, .pixel-sidebar__group-title,
+    .mk-icon-btn, .mk-fav, .mk-use, .mk-filter,
+    .gl-hover button, .filter-btn, .gl-tags button,
+    .ord-pay, .acc-sec__btn, .empty-studio-state__action,
+    .card-icon-action, .ws-chips button, .secondary-action,
+    .ad-ghost, .au-ghost, .ao-ghost, .at-ghost, .al-ghost,
+    .am-edit, .ap-edit, .ap-del, .ar-edit, .ar-del, .ar-cta,
+    .save-btn, .nav-btn, .small-btn, .primary-btn
+  ) {
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+}
+
+/* reduced-motion 逃逸修补：以下 3 处用 transition:!important 重设了 duration 而绕过全局降级，
+   且含 transform/filter（前庭敏感用户敏感项）。在此用同选择器、后置覆盖中和位移与滤镜。 */
+@media (prefers-reduced-motion: reduce) {
+  html body .preview-card img,
+  html body .preview-card:hover img,
+  html body .case-card__media img,
+  html body .case-card:hover .case-card__media img,
+  html body .card-icon-action,
+  html body .card-icon-action:hover {
+    transition-property: opacity !important;
+    transition-duration: 1ms !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
+
+/* 等宽数字：动态数字（金额/余额/点数/点赞/统计）统一 tabular-nums，消除宽度跳动。 */
+html body :where(
+  .credit-badge strong, .ws-foot-row strong, .studio-table__row strong,
+  .gl-likes, .ord-sum__value, .bl-sum__value, .bl-plan__price strong,
+  .ws-balance strong, .ws-cost strong, .px-metric strong, .px-table td
+) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   全站统一动效层 · 落地页质感铺到全部页面
+   （路由切换过渡 / Shell 内容级联入场 / 滚动揭示 / 骨架屏）
+   说明：上方 @media(prefers-reduced-motion) 已把全站 animation/transition
+   duration 降为 1ms，但不会重置 animation-delay；故本节末尾再对带 delay 的
+   入场/揭示元素显式关闭，避免前庭敏感用户看到内容延迟数百毫秒后才闪现。
+   ============================================================ */
+
+/* 1) 路由切换：纯透明度淡入淡出（不位移→不抖动布局）；mode=out-in 旧页先退场 */
+.page-enter-active { transition: opacity 150ms var(--ds-ease); }
+.page-leave-active { transition: opacity 90ms var(--ds-ease); }
+.page-enter-from,
+.page-leave-to { opacity: 0; }
+
+/* 2) Shell 内容级联入场：shell → 页面包裹层 → 各内容区块逐个上浮淡入。
+   选择器命中 .pixel-shell__main > 包裹层 > 区块（后台/代理/工作台/账户页通用结构），
+   无需逐页改动即可让 72 页里走 PixelShell 的内部页统一获得「内容依次浮现」的高级感。 */
+@keyframes ds-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+.pixel-shell__main > * > * {
+  animation: ds-rise 460ms var(--ds-ease) both;
+}
+.pixel-shell__main > * > *:nth-child(1) { animation-delay: 20ms; }
+.pixel-shell__main > * > *:nth-child(2) { animation-delay: 70ms; }
+.pixel-shell__main > * > *:nth-child(3) { animation-delay: 120ms; }
+.pixel-shell__main > * > *:nth-child(4) { animation-delay: 170ms; }
+.pixel-shell__main > * > *:nth-child(5) { animation-delay: 210ms; }
+.pixel-shell__main > * > *:nth-child(6) { animation-delay: 250ms; }
+.pixel-shell__main > * > *:nth-child(n+7) { animation-delay: 290ms; }
+
+/* 3) 滚动揭示：v-reveal 指令（plugins/reveal.client.ts）在元素进入视口时加 .is-revealed。
+   仅当 JS 就绪（<html class="reveal-ready">）才进入隐藏初始态——无 JS / SSR 首屏内容始终可见，避免白屏。 */
+.reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(16px);
+  will-change: opacity, transform;
+}
+.reveal-ready [data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+  transition: opacity 600ms var(--ds-ease), transform 600ms var(--ds-ease);
+  will-change: auto;
+}
+
+/* 4) 骨架屏：加载态占位 + 微光扫过（配合 <AppSkeleton> 组件） */
+.ds-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--ds-surface-2, #efe7da);
+  border-radius: 10px;
+}
+.ds-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  animation: ds-shimmer 1.25s ease-in-out infinite;
+}
+@keyframes ds-shimmer { 100% { transform: translateX(100%); } }
+
+/* reduced-motion：关闭带 delay 的级联/揭示与骨架微光，内容立即以终态可见 */
+@media (prefers-reduced-motion: reduce) {
+  html body .pixel-shell__main > * > *,
+  html body .reveal-ready [data-reveal] {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  html body .ds-skeleton::after { animation: none !important; }
+}
