@@ -304,7 +304,7 @@
   .fx {
     background: var(--background);
     color: var(--foreground);
-    font-family: 'Inter', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    font-family: var(--site-font);
     -webkit-font-smoothing: antialiased;
   }
 
@@ -340,5 +340,136 @@
      渐变文字用子级 <span class="text-transparent"> 不在选择器内，不受影响。 */
   .fx-dark :is(h1, h2, h3, h4, strong) {
     color: #fff !important;
+  }
+
+  html body .ws-controls .ws-textarea {
+    min-height: 156px !important;
+    padding: 14px 15px !important;
+    line-height: 1.7 !important;
+  }
+
+  html body .ws-controls .ws-input,
+  html body .ws-controls .ws-select {
+    min-height: 40px !important;
+    padding: 0 12px !important;
+  }
+}
+
+/* Frontend director pass: unify craft without changing product flows. */
+:root {
+  --ds-font-sans: var(--site-font);
+  --ds-control-height: 42px;
+  --ds-control-height-lg: 48px;
+  --ds-transition: var(--ds-motion) var(--ds-ease);
+}
+
+html {
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  overflow-x: clip;
+}
+
+:where(button, a, input, textarea, select, [role='button']) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(button, a, input, textarea, select, [role='button']):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--ds-accent) 54%, transparent) !important;
+  outline-offset: 2px !important;
+}
+
+:where(input, textarea, select)::placeholder {
+  color: var(--ds-placeholder) !important;
+}
+
+:where(input, textarea, select):disabled,
+:where(button):disabled {
+  cursor: not-allowed !important;
+}
+
+html body :where(
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  textarea,
+  select
+) {
+  min-height: var(--ds-control-height);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-control);
+  background: color-mix(in srgb, var(--ds-surface) 84%, var(--ds-bg-soft));
+  color: var(--ds-text);
+  transition:
+    border-color var(--ds-transition),
+    background var(--ds-transition),
+    box-shadow var(--ds-transition);
+}
+
+html body :where(
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  textarea,
+  select
+):hover:not(:disabled) {
+  border-color: var(--ds-border-strong);
+}
+
+html body :where(
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  textarea,
+  select
+):focus {
+  border-color: color-mix(in srgb, var(--ds-accent) 48%, var(--ds-border)) !important;
+  background: var(--ds-surface) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-accent) 11%, transparent) !important;
+}
+
+html body :where(.px-btn, .primary-btn, .save-btn, .mk-use, .ws-generate, .login-cta, .register-cta, .proto-primary) {
+  letter-spacing: 0 !important;
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--ds-heading) 12%, transparent) !important;
+}
+
+html body :where(.px-btn, .primary-btn, .save-btn, .mk-use, .ws-generate, .login-cta, .register-cta, .proto-primary):hover:not(:disabled) {
+  box-shadow: 0 14px 32px color-mix(in srgb, var(--ds-heading) 16%, transparent) !important;
+}
+
+html body :where(.px-btn-ghost, .secondary-btn, .ghost-btn, .mk-fav, .ws-icon, .icon-btn, .proto-theme, .login-alt) {
+  box-shadow: none !important;
+}
+
+html body :where(.px-btn, .px-btn-secondary, .px-btn-ghost, .primary-btn, .secondary-btn, .ghost-btn, .mini-btn, .mk-use, .mk-fav, .ws-generate, .ws-icon, .icon-btn, .login-cta, .register-cta, .login-alt) {
+  transition:
+    transform var(--ds-transition),
+    border-color var(--ds-transition),
+    background var(--ds-transition),
+    color var(--ds-transition),
+    box-shadow var(--ds-transition),
+    opacity var(--ds-transition) !important;
+}
+
+html body :where(.px-card, .px-panel, .studio-panel, .ws-panel, .mk-card, .login-card, .register-card, .model-card, .prompt-card) {
+  transition:
+    transform var(--ds-transition),
+    border-color var(--ds-transition),
+    background var(--ds-transition),
+    box-shadow var(--ds-transition) !important;
+}
+
+html body :where(.px-empty, .empty-state, .mk-empty, .ws-state) {
+  color: var(--ds-muted);
+}
+
+html body :where(.px-empty, .empty-state, .mk-empty, .ws-state) strong {
+  color: var(--ds-heading) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 1ms !important;
   }
 }

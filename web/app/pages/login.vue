@@ -45,8 +45,8 @@
     </div>
 
     <!-- 右表单区 -->
-    <div class="flex-1 flex items-center justify-center p-8">
-      <div class="w-full max-w-md login-rise">
+    <div class="auth-form-side flex-1 flex items-center justify-center p-8">
+      <div class="auth-card-shell w-full max-w-md login-rise">
         <NuxtLink to="/" class="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-10 group">
           <ArrowLeft class="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
           返回首页
@@ -56,8 +56,11 @@
           <AppBrand :name="loginBrandName" />
         </div>
 
-        <h1 class="text-2xl font-bold text-foreground mb-1.5">欢迎回来</h1>
-        <p class="text-muted-foreground mb-8 text-sm">登录你的像素群岛账号继续创作</p>
+        <div class="auth-title-block">
+          <p>PIXEL ACCOUNT</p>
+          <h1 class="text-2xl font-bold text-foreground mb-1.5">欢迎回来</h1>
+          <span>登录你的像素群岛账号，继续生成、管理和复用作品。</span>
+        </div>
 
         <form class="space-y-3" @submit.prevent="submitAuth">
           <div v-if="loginMethod === 'email'">
@@ -68,7 +71,7 @@
               type="email"
               placeholder="your@email.com"
               autocomplete="email"
-              class="w-full px-3.5 py-2.5 bg-input-background border border-border rounded-xl text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold-400/50 focus:border-gold-400 transition-all"
+              class="auth-input w-full px-3.5 py-2.5 bg-input-background border border-border rounded-xl text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold-400/50 focus:border-gold-400 transition-all"
             />
           </div>
 
@@ -80,7 +83,7 @@
               type="tel"
               placeholder="请输入手机号"
               autocomplete="tel"
-              class="w-full px-3.5 py-2.5 bg-input-background border border-border rounded-xl text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold-400/50 focus:border-gold-400 transition-all"
+              class="auth-input w-full px-3.5 py-2.5 bg-input-background border border-border rounded-xl text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold-400/50 focus:border-gold-400 transition-all"
             />
           </div>
 
@@ -98,7 +101,7 @@
                 :type="showPassword ? 'text' : 'password'"
                 placeholder="••••••••"
                 autocomplete="current-password"
-                class="w-full px-3.5 py-2.5 bg-input-background border border-border rounded-xl text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold-400/50 focus:border-gold-400 transition-all pr-10"
+                class="auth-input w-full px-3.5 py-2.5 bg-input-background border border-border rounded-xl text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold-400/50 focus:border-gold-400 transition-all pr-10"
               />
               <button
                 type="button"
@@ -116,10 +119,14 @@
           <button
             v-if="authSettings.human_verification_enabled"
             type="button"
-            class="w-full flex items-center gap-2.5 border border-border rounded-xl px-4 py-2.5 text-sm text-foreground hover:bg-muted transition-all"
+            :disabled="captchaLoading || Boolean(captchaToken)"
+            class="w-full flex items-center gap-2.5 border border-border rounded-xl px-4 py-2.5 text-sm text-foreground hover:bg-muted disabled:opacity-70 transition-all"
+            @click="verifyCaptcha"
           >
-            <span class="w-4 h-4 rounded border border-gold-400 shrink-0" />
-            安全验证 • 点击完成人机校验
+            <span class="w-4 h-4 rounded border border-gold-400 shrink-0 flex items-center justify-center">
+              <Check v-if="captchaToken" :size="12" aria-hidden="true" />
+            </span>
+            {{ captchaToken ? '安全验证已完成' : (captchaLoading ? '校验中...' : '安全验证 / 点击完成人机校验') }}
           </button>
 
           <Transition name="login-err">
@@ -204,6 +211,8 @@ const loginMethod = ref<'email' | 'phone' | 'wechat'>('email')
 const showPassword = ref(false)
 const submitting = ref(false)
 const statusError = ref('')
+const captchaToken = ref('')
+const captchaLoading = ref(false)
 
 const methodLabel: Record<string, string> = { email: '邮箱登录', phone: '手机号登录', wechat: '微信登录' }
 const otherMethods = computed(() =>
@@ -227,6 +236,7 @@ watch(authSettings, (s) => {
 async function submitAuth() {
   if (loginMethod.value === 'email' && (!form.email || !form.password)) { statusError.value = '请填写邮箱和密码'; return }
   if (loginMethod.value === 'phone' && (!form.mobile || !form.password)) { statusError.value = '请填写手机号和验证码/密码'; return }
+  if (authSettings.value.human_verification_enabled && !captchaToken.value) { statusError.value = '请先完成人机校验'; return }
   statusError.value = ''
   const path = loginMethod.value === 'phone'
     ? '/api/auth/login/phone'
@@ -238,7 +248,7 @@ async function submitAuth() {
     const response = await apiFetch<any>(path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: form
+      body: { ...form, captcha_token: captchaToken.value }
     })
     const loginData = response.data?.login || response.data
     writeToken(loginData.access_token)
@@ -246,30 +256,91 @@ async function submitAuth() {
     await router.push('/workspace')
   } catch (error: any) {
     statusError.value = error?.data?.message || error?.message || '登录失败，请检查账号信息后重试。'
+    captchaToken.value = ''
   } finally {
     submitting.value = false
+  }
+}
+
+async function verifyCaptcha() {
+  captchaLoading.value = true
+  statusError.value = ''
+  try {
+    const config = await apiFetch<any>('/api/auth/captcha/config', { toast: false })
+    const challenge = config.data || {}
+    const answer = process.client ? window.prompt(challenge.prompt || '请输入验证码') : ''
+    if (!answer) return
+    const result = await apiFetch<any>('/api/auth/captcha/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: { challenge_id: challenge.challenge_id, answer },
+      toast: false
+    })
+    captchaToken.value = result.data?.captcha_token || ''
+    if (!captchaToken.value) statusError.value = '人机校验失败，请重试'
+  } catch (error: any) {
+    statusError.value = error?.data?.message || error?.message || '人机校验失败，请重试'
+  } finally {
+    captchaLoading.value = false
   }
 }
 
 async function forgotPassword() {
   if (loginMethod.value === 'email' && !form.email.trim()) { notifyWarning('请先填写邮箱'); return }
   if (loginMethod.value === 'phone' && !form.mobile.trim()) { notifyWarning('请先填写手机号'); return }
+  if (authSettings.value.human_verification_enabled && !captchaToken.value) { notifyWarning('请先完成人机校验'); return }
   try {
     await apiFetch('/api/auth/forgot-password', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: form
+      body: { ...form, account: loginMethod.value === 'email' ? form.email : form.mobile, captcha_token: captchaToken.value }
     })
     notifySuccess('重置验证码已发送')
   } catch {
     // apiFetch 已弹出错误提示，这里吞掉异常避免未捕获 Promise 报错
   }
+  captchaToken.value = ''
 }
 </script>
 
 <style scoped>
 /* 深色品牌区标题：盖过全局浅色主题对 h1-h6 的 !important 强制色 */
 .login-headline { color: #fff !important; }
+.auth-form-side {
+  background:
+    radial-gradient(circle at 82% 18%, color-mix(in srgb, var(--ds-accent) 8%, transparent), transparent 34%),
+    linear-gradient(180deg, color-mix(in srgb, var(--ds-bg) 92%, var(--ds-surface)), var(--ds-bg));
+}
+.auth-card-shell {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-card);
+  background: color-mix(in srgb, var(--ds-surface) 92%, transparent);
+  padding: 28px;
+  box-shadow: 0 18px 48px color-mix(in srgb, var(--ds-heading) 7%, transparent);
+}
+.auth-title-block {
+  margin-bottom: 28px;
+}
+.auth-title-block p {
+  margin: 0 0 8px;
+  color: var(--ds-accent);
+  font-size: 11px;
+  font-weight: 760;
+  letter-spacing: .12em;
+}
+.auth-title-block h1 {
+  margin-bottom: 6px !important;
+  line-height: 1.16;
+}
+.auth-title-block span {
+  display: block;
+  color: var(--ds-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.auth-input {
+  min-height: 44px;
+}
 .login-feat {
   display: inline-flex; align-items: center; justify-content: center;
   width: 20px; height: 20px; flex: 0 0 auto;
@@ -298,10 +369,19 @@ async function forgotPassword() {
 .login-logo:hover { transform: scale(1.1) rotate(8deg); }
 
 .login-cta { min-height: 52px; transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease; }
-.login-cta:hover:not(:disabled) { transform: scale(1.02); box-shadow: 0 6px 24px rgba(176, 122, 30, 0.35); }
+.login-cta:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(176, 122, 30, 0.25); }
 .login-cta:active:not(:disabled) { transform: scale(0.98); }
 .login-alt { transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease; }
-.login-alt:hover { transform: scale(1.02); }
+.login-alt:hover { transform: translateY(-1px); }
+
+@media (max-width: 640px) {
+  .auth-card-shell {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+  }
+}
 
 .login-err-enter-active, .login-err-leave-active { transition: opacity 0.25s ease, transform 0.25s ease; }
 .login-err-enter-from, .login-err-leave-to { opacity: 0; transform: translateY(-8px); }

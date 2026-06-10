@@ -332,6 +332,10 @@
                   <span>结果预览</span>
                   <strong v-if="isImageOutput && lastTaskAssets.length"> / {{ lastTaskAssets.length }} 张</strong>
                 </div>
+                <div class="ws-results__meta">
+                  <span>{{ taskProgressText }}</span>
+                  <span>{{ selectedModel?.name || '默认模型' }}</span>
+                </div>
                 <button class="ws-icon" type="button" :disabled="!lastTask" aria-label="刷新结果" title="刷新" @click="refreshStudioData">
                   <RefreshCcw :size="16" aria-hidden="true" />
                 </button>
@@ -378,7 +382,7 @@
                 <div v-else class="ws-state">
                   <div class="ws-state__icon"><ImageIcon :size="30" aria-hidden="true" /></div>
                   <strong>等待开始创作</strong>
-                  <span>在左侧输入提示词，选择模型和参数，点击「开始生成」。或从下方快速开始。</span>
+                  <span>输入一句需求，确认行业、数量和画幅，就能开始生成。也可以直接套用下方场景。</span>
                   <div class="ws-presets">
                     <button v-for="preset in quickStartPresets" :key="preset.id" type="button" class="ws-preset" @click="applyPreset(preset)">
                       <strong>{{ preset.title }}</strong>
@@ -966,6 +970,7 @@ function capabilityLabel(value: string) {
     image_upscale: '高清放大',
     background_replace: '背景移除',
     video_generate: '视频生成',
+    text_generate: '文字工作台',
     text_assist: '文本辅助',
     web_generate: '网页生成'
   }
@@ -980,8 +985,11 @@ function taskDotClass(value: string) {
 
 function taskStatusLabel(value: string) {
   const labels: Record<string, string> = {
+    pending: '排队中',
     queued: '排队中',
+    processing: '处理中',
     running: '处理中',
+    retrying: '重试中',
     succeeded: '已完成',
     failed: '失败',
     canceled: '已取消'
@@ -1743,8 +1751,8 @@ function taskStatusLabel(value: string) {
 /* ===== 工作台 generate 视图（Figma 2 栏）===== */
 .ws-studio {
   display: grid;
-  grid-template-columns: minmax(300px, 340px) minmax(0, 1fr);
-  gap: 18px;
+  grid-template-columns: minmax(320px, 360px) minmax(0, 1fr);
+  gap: 20px;
   align-items: stretch;
   min-height: clamp(600px, calc(100vh - 220px), 940px);
   min-width: 0;
@@ -1754,11 +1762,11 @@ function taskStatusLabel(value: string) {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  border: 1px solid var(--ds-border);
+  border: 1px solid color-mix(in srgb, var(--ds-border) 88%, var(--ds-surface));
   border-radius: var(--ds-radius-card);
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 98%, transparent), color-mix(in srgb, var(--ds-surface) 92%, transparent));
-  box-shadow: var(--ds-shadow);
+    linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 99%, transparent), color-mix(in srgb, var(--ds-surface) 88%, var(--ds-bg-soft)));
+  box-shadow: 0 18px 42px color-mix(in srgb, var(--ds-heading) 6%, transparent);
   overflow: hidden;
 }
 
@@ -1768,8 +1776,8 @@ function taskStatusLabel(value: string) {
   overflow-y: auto;
   display: grid;
   align-content: start;
-  gap: 16px;
-  padding: 18px;
+  gap: 18px;
+  padding: 20px;
 }
 
 .ws-field { display: grid; gap: 8px; }
@@ -1802,22 +1810,34 @@ function taskStatusLabel(value: string) {
   width: 100%;
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-control);
-  background: var(--ds-bg-soft);
+  background: color-mix(in srgb, var(--ds-surface) 76%, var(--ds-bg-soft));
   color: var(--ds-text);
   outline: 0;
   font: inherit;
   font-weight: 600;
-  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease, transform 160ms ease;
 }
 
 .ws-input,
 .ws-select { min-height: 40px; padding: 0 12px; }
 
 .ws-textarea {
-  min-height: 132px;
-  padding: 12px 13px;
+  min-height: 156px;
+  padding: 14px 15px;
   line-height: 1.7;
   resize: vertical;
+}
+
+:global(html body .ws-controls .ws-textarea) {
+  min-height: 156px !important;
+  padding: 14px 15px !important;
+  line-height: 1.7 !important;
+}
+
+:global(html body .ws-controls .ws-input),
+:global(html body .ws-controls .ws-select) {
+  min-height: 40px !important;
+  padding: 0 12px !important;
 }
 
 .ws-textarea:focus,
@@ -1826,6 +1846,12 @@ function taskStatusLabel(value: string) {
   border-color: color-mix(in srgb, var(--ds-accent) 46%, var(--ds-border));
   background: var(--ds-surface);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-accent) 10%, transparent);
+}
+
+.ws-textarea:hover,
+.ws-input:hover,
+.ws-select:hover {
+  border-color: var(--ds-border-strong);
 }
 
 .ws-field-grid {
@@ -1842,16 +1868,17 @@ function taskStatusLabel(value: string) {
   border: 1px dashed var(--ds-border-strong);
   border-radius: var(--ds-radius-card);
   padding: 16px;
-  background: var(--ds-bg-soft);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 82%, var(--ds-bg-soft)), var(--ds-bg-soft));
   color: var(--ds-muted);
   text-align: center;
   cursor: pointer;
-  transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease, transform 160ms ease;
 }
 .ws-upload input { display: none; }
 .ws-upload strong { color: var(--ds-heading); font-size: 13px; }
 .ws-upload span { font-size: 11px; line-height: 1.4; }
-.ws-upload:hover { border-color: color-mix(in srgb, var(--ds-accent) 40%, var(--ds-border)); color: var(--ds-heading); }
+.ws-upload:hover { border-color: color-mix(in srgb, var(--ds-accent) 40%, var(--ds-border)); color: var(--ds-heading); transform: translateY(-1px); }
 .ws-upload.active { border-style: solid; color: var(--ds-accent); background: var(--ds-accent-soft); }
 
 .ws-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1860,7 +1887,7 @@ function taskStatusLabel(value: string) {
   padding: 0 10px;
   border: 0;
   border-radius: 8px;
-  background: var(--ds-surface-2);
+  background: color-mix(in srgb, var(--ds-surface) 72%, var(--ds-bg-soft));
   color: var(--ds-muted);
   font-size: 12px;
   font-weight: 700;
@@ -1868,7 +1895,11 @@ function taskStatusLabel(value: string) {
   transition: background 160ms ease, color 160ms ease, transform 160ms ease;
 }
 .ws-chips button:hover { color: var(--ds-heading); transform: translateY(-1px); }
-.ws-chips button.active { background: var(--ds-accent); color: #fff; }
+.ws-chips button.active {
+  background: var(--ds-accent);
+  color: #fff;
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--ds-accent) 24%, transparent);
+}
 
 .ws-models { display: grid; gap: 8px; }
 .ws-model {
@@ -1907,7 +1938,7 @@ function taskStatusLabel(value: string) {
   min-height: 38px;
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-control);
-  background: var(--ds-surface);
+  background: color-mix(in srgb, var(--ds-surface) 82%, var(--ds-bg-soft));
   color: var(--ds-muted);
   font-size: 13px;
   font-weight: 720;
@@ -1919,6 +1950,7 @@ function taskStatusLabel(value: string) {
   border-color: color-mix(in srgb, var(--ds-accent) 55%, var(--ds-border));
   background: var(--ds-accent-soft);
   color: var(--ds-accent-strong);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-accent) 12%, transparent);
 }
 
 .ws-adv-toggle {
@@ -1980,11 +2012,13 @@ function taskStatusLabel(value: string) {
 /* 主操作闭环：提示词正下方的行业/数量 + 预计消耗 + 生成按钮 */
 .ws-primary {
   display: grid;
-  gap: 10px;
-  padding: 14px;
-  border: 1px solid color-mix(in srgb, var(--ds-accent) 18%, var(--ds-border));
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--ds-accent) 24%, var(--ds-border));
   border-radius: var(--ds-radius-card);
-  background: color-mix(in srgb, var(--ds-accent) 5%, var(--ds-bg-soft));
+  background:
+    radial-gradient(circle at 90% 0%, color-mix(in srgb, var(--ds-accent) 12%, transparent), transparent 42%),
+    color-mix(in srgb, var(--ds-accent) 5%, var(--ds-bg-soft));
 }
 .ws-primary .ws-foot-row { margin-top: 2px; }
 
@@ -2079,13 +2113,34 @@ function taskStatusLabel(value: string) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  min-height: 50px;
-  padding: 0 16px;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 18px;
   border-bottom: 1px solid var(--ds-border);
+  background: color-mix(in srgb, var(--ds-surface) 88%, var(--ds-bg-soft));
 }
 .ws-results__title { display: flex; align-items: baseline; gap: 6px; color: var(--ds-muted); font-size: 13px; }
 .ws-results__title strong { color: var(--ds-heading); font-weight: 760; }
+.ws-results__meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.ws-results__meta span {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 1px solid var(--ds-border);
+  border-radius: 999px;
+  padding: 4px 9px;
+  background: var(--ds-surface);
+  color: var(--ds-muted);
+  font-size: 11px;
+  font-weight: 680;
+}
 .ws-icon {
   display: inline-flex;
   align-items: center;
@@ -2105,8 +2160,11 @@ function taskStatusLabel(value: string) {
 .ws-results__body {
   flex: 1;
   min-height: 320px;
-  padding: 18px;
+  padding: 20px;
   overflow-y: auto;
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--ds-accent) 5%, transparent), transparent 36%),
+    linear-gradient(180deg, color-mix(in srgb, var(--ds-bg-soft) 74%, transparent), transparent 48%);
 }
 
 .ws-state {
@@ -2117,6 +2175,7 @@ function taskStatusLabel(value: string) {
   justify-items: center;
   gap: 8px;
   text-align: center;
+  padding: 22px;
 }
 .ws-state__icon {
   display: grid;
@@ -2124,8 +2183,9 @@ function taskStatusLabel(value: string) {
   width: 64px;
   height: 64px;
   border-radius: 12px;
-  background: var(--ds-surface-2);
+  background: color-mix(in srgb, var(--ds-surface) 72%, var(--ds-bg-soft));
   color: var(--ds-muted);
+  border: 1px solid var(--ds-border);
 }
 .ws-state__icon.is-active { background: var(--ds-accent-soft); color: var(--ds-accent); }
 .ws-state strong { color: var(--ds-heading); font-size: 15px; }
@@ -2181,8 +2241,8 @@ function taskStatusLabel(value: string) {
 /* 结果密度：单张全宽大图，多张最多 2 列且加大单图尺寸，避免挤成小图 */
 .ws-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(min(100%, 320px), 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(min(100%, 340px), 1fr));
+  gap: 18px;
   justify-content: center;
 }
 .ws-grid.is-single {
@@ -2201,12 +2261,14 @@ function taskStatusLabel(value: string) {
 .ws-result {
   position: relative;
   aspect-ratio: 1 / 1;
-  border: 1px solid var(--ds-border);
+  border: 1px solid color-mix(in srgb, var(--ds-border) 82%, var(--ds-surface));
   border-radius: var(--ds-radius-card);
   overflow: hidden;
-  background: var(--ds-surface-2);
+  background: color-mix(in srgb, var(--ds-surface) 68%, var(--ds-bg-soft));
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--ds-heading) 7%, transparent);
 }
-.ws-result img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ws-result img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 240ms var(--ds-ease); }
+.ws-result:hover img { transform: scale(1.012); }
 .ws-result__video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
 .ws-result__hover {
   position: absolute;
@@ -2250,12 +2312,15 @@ function taskStatusLabel(value: string) {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0 18px 16px;
+  padding: 0 20px 18px;
   flex-wrap: wrap;
 }
 .ws-actions__end { margin-left: auto; }
 
-.ws-recent { border-top: 1px solid var(--ds-border); }
+.ws-recent {
+  border-top: 1px solid var(--ds-border);
+  background: color-mix(in srgb, var(--ds-surface) 84%, transparent);
+}
 .ws-recent__head {
   display: flex;
   align-items: center;

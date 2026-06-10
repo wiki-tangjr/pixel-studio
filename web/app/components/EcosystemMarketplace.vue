@@ -143,7 +143,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
 import {
-  ArrowUpRight, Bot, ChartNoAxesCombined, Clapperboard, CreditCard, Cpu, Database, Eye, FileHeart,
+  ArrowUpRight, BadgeCheck, Bot, ChartNoAxesCombined, Clapperboard, CreditCard, Cpu, Database, Eye, FileHeart,
   FileText, Grid2X2, Heart, House, Layers3, LayoutTemplate, LoaderCircle, Lock, Mail,
   Megaphone, Moon, NotebookTabs, PackageOpen, Palette, PanelTop, Rows3, Search,
   ShoppingBag, Sparkles, Sun, UserRoundCheck, WandSparkles, X
@@ -153,8 +153,9 @@ type ApiResponse<T> = { code: number; message: string; data: T }
 type MarketItem = {
   id: string; name: string; category: string; description: string; icon: string
   tags: string[]; credit_label: string; status: string; enabled: boolean; featured: boolean
+  type?: string; sandbox?: boolean; used_count?: number
 }
-type MarketCollection = { title: string; description: string; eyebrow?: string; actionLabel?: string; categories: string[]; items: MarketItem[] }
+type MarketCollection = { kind?: string; title: string; description: string; eyebrow?: string; actionLabel?: string; categories: string[]; items: MarketItem[] }
 
 const props = withDefaults(defineProps<{
   kind: string; title: string; description: string
@@ -173,14 +174,15 @@ const actingId = ref('')
 const collection = ref<MarketCollection | null>(null)
 const detail = ref<MarketItem | null>(null)
 const loggedIn = ref(false)
+const route = useRoute()
 
 const KIND_TABS = [
-  { kind: 'agents', label: '行业助手', to: { path: '/market', query: { kind: 'agents' } }, icon: Bot },
-  { kind: 'models', label: '模型', to: { path: '/market', query: { kind: 'models' } }, icon: Cpu },
-  { kind: 'prompts', label: '提示词', to: { path: '/market', query: { kind: 'prompts' } }, icon: FileText },
-  { kind: 'skills', label: '技能', to: { path: '/market', query: { kind: 'skills' } }, icon: Sparkles },
-  { kind: 'templates', label: '模板', to: { path: '/market', query: { kind: 'templates' } }, icon: LayoutTemplate },
-  { kind: 'tools', label: '工具', to: { path: '/market', query: { kind: 'tools' } }, icon: Grid2X2 }
+  { kind: 'agents', label: '行业助手', to: '/market/agents', icon: Bot },
+  { kind: 'models', label: '模型', to: '/market/models', icon: Cpu },
+  { kind: 'prompts', label: '提示词', to: '/market/prompts', icon: FileText },
+  { kind: 'skills', label: '技能', to: '/market/skills', icon: Sparkles },
+  { kind: 'templates', label: '模板', to: '/market/templates', icon: LayoutTemplate },
+  { kind: 'tools', label: '工具', to: '/market/tools', icon: Grid2X2 }
 ]
 
 const eyebrow = computed(() => collection.value?.eyebrow || props.eyebrow)
@@ -198,7 +200,7 @@ const filteredItems = computed(() => {
 })
 
 const iconMap: Record<string, Component> = {
-  Bot, ChartNoAxesCombined, Clapperboard, CreditCard, Cpu, Database, FileHeart, FileText, House,
+  BadgeCheck, Bot, ChartNoAxesCombined, Clapperboard, CreditCard, Cpu, Database, FileHeart, FileText, House,
   Layers3, LayoutTemplate, Mail, Megaphone, NotebookTabs, Palette, PanelTop, Rows3,
   ShoppingBag, Sparkles, UserRoundCheck, WandSparkles
 }
@@ -261,20 +263,24 @@ const SEED: Record<string, MarketCollection> = {
   }
 }
 
-function load() {
-  // 公开市场展示「平台精选」内容（面向访客、免登录）；如需接入真实后端，
-  // 把下面替换为 apiFetch(`/api/market/${props.kind}`) 并在失败时回退到 SEED 即可。
+async function load() {
   pending.value = true
-  collection.value = SEED[props.kind] || SEED.agents
-  if (!categories.value.includes(activeCategory.value)) activeCategory.value = '全部'
-  pending.value = false
+  try {
+    const res = await apiFetch<ApiResponse<MarketCollection>>(`/api/market/${props.kind}`, { toast: false })
+    collection.value = res?.data || SEED[props.kind] || SEED.agents
+  } catch {
+    collection.value = SEED[props.kind] || SEED.agents
+  } finally {
+    if (!categories.value.includes(activeCategory.value)) activeCategory.value = '全部'
+    pending.value = false
+  }
 }
 
 function clearFilters() { keyword.value = ''; activeCategory.value = '全部' }
 function openDetail(item: MarketItem) { detail.value = item }
 
 function requireLogin() {
-  navigateTo(`/login?redirect=${encodeURIComponent(`/market?kind=${props.kind}`)}`)
+  navigateTo(`/login?redirect=${encodeURIComponent(route.fullPath || `/market/${props.kind}`)}`)
 }
 
 function act(item: MarketItem) {
