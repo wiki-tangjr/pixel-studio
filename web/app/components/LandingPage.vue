@@ -2,7 +2,7 @@
   <div class="fx min-h-screen bg-background" @mousemove="onPageMove">
     <!-- ══ NAV（原 proto-nav 悬浮导航样式，下滑收起 / 上滑出现）══════════ -->
     <div class="lp-navwrap" :class="{ 'lp-navwrap--hidden': navHidden }">
-      <nav class="proto-nav" aria-label="像素工坊主导航">
+      <nav class="proto-nav" aria-label="像素群岛主导航">
         <div class="proto-brand">
           <NuxtLink class="proto-brand__logo" to="/" aria-label="返回首页">
             <img src="/brand/pixel-workshop-logo.svg" alt="" />
@@ -540,10 +540,13 @@ const { publicApiURL } = usePublicApi()
 
 const { data: publicConfig } = await useFetch<any>(publicApiURL('/api/public/config'), {
   key: 'landing-public-config',
-  default: () => ({ app_name: '像素工坊' }),
+  default: () => ({ app_name: '像素群岛' }),
   transform: (response) => response.data
 })
-const appName = computed(() => publicConfig.value?.app_name || '像素工坊')
+const appName = computed(() => {
+  const name = publicConfig.value?.app_name || '像素群岛'
+  return name === '像素工坊' ? '像素群岛' : name
+})
 const icpNumber = computed(() => (publicConfig.value?.operations_settings?.compliance?.icp_number || '').trim())
 
 // 主题切换（与全局共享状态；初始化由 app.vue 负责）

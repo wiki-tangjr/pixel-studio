@@ -8,7 +8,7 @@
       <div class="absolute inset-0 pointer-events-none opacity-[0.03]" :style="gridStyle" />
 
       <div class="relative">
-        <AppBrand to="/" dark :name="publicConfig?.app_name || '像素工坊'" />
+        <AppBrand to="/" dark :name="loginBrandName" />
       </div>
 
       <div class="relative">
@@ -30,7 +30,7 @@
       <div class="relative">
         <div class="w-8 h-0.5 bg-gold-600 mb-6 rounded-full" />
         <blockquote class="text-white/85 text-xl font-medium leading-[1.6] mb-8">
-          “像素工坊让我们的内容产出效率提升了 8 倍，质量反而更好了。”
+          “像素群岛让我们的内容产出效率提升了 8 倍，质量反而更好了。”
         </blockquote>
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-full bg-gradient-to-br from-gold-600/40 to-gold-800/40 border border-gold-600/30 flex items-center justify-center">
@@ -53,11 +53,11 @@
         </NuxtLink>
 
         <div class="lg:hidden mb-8">
-          <AppBrand :name="publicConfig?.app_name || '像素工坊'" />
+          <AppBrand :name="loginBrandName" />
         </div>
 
         <h1 class="text-2xl font-bold text-foreground mb-1.5">欢迎回来</h1>
-        <p class="text-muted-foreground mb-8 text-sm">登录你的像素工坊账号继续创作</p>
+        <p class="text-muted-foreground mb-8 text-sm">登录你的像素群岛账号继续创作</p>
 
         <form class="space-y-3" @submit.prevent="submitAuth">
           <div v-if="loginMethod === 'email'">
@@ -180,11 +180,16 @@ const { notifySuccess, notifyWarning } = useAppFeedback()
 const { data: publicConfig } = await useFetch<any>(publicApiURL('/api/public/config'), {
   key: 'login-public-config',
   default: () => ({
-    app_name: '像素工坊',
+    app_name: '像素群岛',
     logo_url: '/brand/pixel-workshop-logo.svg',
     operations_settings: { auth: {} }
   }),
   transform: (response) => response.data
+})
+
+const loginBrandName = computed(() => {
+  const name = publicConfig.value?.app_name || '像素群岛'
+  return name === '像素工坊' ? '像素群岛' : name
 })
 
 const authSettings = computed(() => ({
