@@ -123,7 +123,7 @@ async function refresh() { await load() }
 .al-stat__sub { color: var(--ds-subtle); font-size: 12px; margin-top: 3px; }
 .al-toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .al-search { display: flex; align-items: center; gap: 8px; width: 280px; min-height: 40px; padding: 0 12px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); background: var(--ds-bg-soft); color: var(--ds-muted); }
-.al-search:focus-within { border-color: color-mix(in srgb, var(--ds-accent) 46%, var(--ds-border)); background: var(--ds-surface); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-accent) 10%, transparent); }
+.al-search:focus-within { border-color: var(--ds-border-focus); background: var(--ds-surface); box-shadow: 0 0 0 3px var(--ds-focus-ring); }
 .al-search input { flex: 1; min-width: 0; border: 0; background: transparent; outline: 0; color: var(--ds-text); font-size: 13px; font-weight: 600; }
 .al-select { min-height: 40px; padding: 0 12px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); background: var(--ds-surface); color: var(--ds-text); font-size: 13px; font-weight: 600; cursor: pointer; }
 .al-table-wrap { overflow-x: auto; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); }

@@ -115,7 +115,7 @@
   --ds-placeholder: #6E6A62;
   --ds-border: #E8E6E0;
   --ds-border-strong: #D3D0C8;
-  --ds-border-focus: rgba(150, 102, 15, 0.65);
+  --ds-border-focus: rgba(16, 17, 20, 0.34);
   --ds-primary: #1C1A17;
   --ds-primary-hover: #2E2B27;
   --ds-secondary: #F4F3EF;
@@ -129,7 +129,7 @@
   --ds-info-soft: rgba(176, 122, 30, 0.1);
   --ds-warning: #8A6414;
   --ds-warning-soft: rgba(196, 146, 38, 0.12);
-  --ds-focus-ring: rgba(217, 170, 61, 0.4);
+  --ds-focus-ring: rgba(16, 17, 20, 0.07);
   --ds-focus-outline: #8E5F18;
   --ds-shadow: 0 1px 2px rgba(28, 24, 18, 0.04);
   --ds-shadow-lg: 0 10px 28px rgba(28, 24, 18, 0.08);
@@ -169,7 +169,7 @@
   --ds-placeholder: #908D86;
   --ds-border: rgba(255, 255, 255, 0.08);
   --ds-border-strong: rgba(255, 255, 255, 0.16);
-  --ds-border-focus: rgba(217, 170, 61, 0.46);
+  --ds-border-focus: rgba(244, 246, 251, 0.34);
   --ds-primary: #F5F4F0;
   --ds-primary-hover: #FFFFFF;
   --ds-primary-text: #1C1A17;
@@ -180,7 +180,7 @@
   --ds-accent-soft: rgba(217, 170, 61, 0.14);
   --ds-accent-tint: rgba(217, 170, 61, 0.18);
   --ds-info: #D9AA3D;
-  --ds-focus-ring: rgba(217, 170, 61, 0.22);
+  --ds-focus-ring: rgba(244, 246, 251, 0.09);
   --ds-focus-outline: #D9AA3D;
   --ds-sidebar-bg: #161614;
   --ds-sidebar-text: #D4D0C8;

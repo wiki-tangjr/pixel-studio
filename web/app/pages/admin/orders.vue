@@ -132,7 +132,7 @@ async function refresh() { await load() }
 .ao-stat__sub { color: var(--ds-subtle); font-size: 12px; margin-top: 3px; }
 .ao-toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .ao-search { display: flex; align-items: center; gap: 8px; width: 240px; min-height: 40px; padding: 0 12px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); background: var(--ds-bg-soft); color: var(--ds-muted); }
-.ao-search:focus-within { border-color: color-mix(in srgb, var(--ds-accent) 46%, var(--ds-border)); background: var(--ds-surface); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-accent) 10%, transparent); }
+.ao-search:focus-within { border-color: var(--ds-border-focus); background: var(--ds-surface); box-shadow: 0 0 0 3px var(--ds-focus-ring); }
 .ao-search input { flex: 1; min-width: 0; border: 0; background: transparent; outline: 0; color: var(--ds-text); font-size: 13px; font-weight: 600; }
 .ao-select { min-height: 40px; padding: 0 12px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); background: var(--ds-surface); color: var(--ds-text); font-size: 13px; font-weight: 600; cursor: pointer; }
 .ao-table-wrap { overflow-x: auto; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); }

@@ -102,7 +102,7 @@ function openAsset(url: string) {
   border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); background: var(--ds-bg-soft); color: var(--ds-muted);
   transition: border-color var(--ds-motion) var(--ds-ease), box-shadow var(--ds-motion) var(--ds-ease), background var(--ds-motion) var(--ds-ease);
 }
-.gl-search:focus-within { border-color: color-mix(in srgb, var(--ds-accent) 46%, var(--ds-border)); background: var(--ds-surface); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-accent) 10%, transparent); }
+.gl-search:focus-within { border-color: var(--ds-border-focus); background: var(--ds-surface); box-shadow: 0 0 0 3px var(--ds-focus-ring); }
 .gl-search input { flex: 1; min-width: 0; border: 0; background: transparent; outline: 0; color: var(--ds-text); font-size: 13px; font-weight: 600; }
 
 .gl-tags { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }

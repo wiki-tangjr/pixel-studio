@@ -55,7 +55,7 @@
             <input v-model="form.billing.currency" class="field" />
           </label>
           <label class="field-block">
-            <span>点数名称</span>
+            <span>积分名称</span>
             <input v-model="form.billing.credit_unit_name" class="field" />
           </label>
           <label class="field-block">
@@ -63,7 +63,7 @@
             <input v-model.number="form.billing.min_recharge_amount" class="field" type="number" step="0.01" />
           </label>
           <label class="field-block">
-            <span>游客试用点数</span>
+            <span>游客试用积分</span>
             <input v-model.number="form.billing.free_trial_credits" class="field" type="number" step="0.01" />
           </label>
         </div>

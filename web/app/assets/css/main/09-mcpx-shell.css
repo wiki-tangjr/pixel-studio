@@ -727,7 +727,7 @@ html body .home-creation-options button small {
 
 html body .home-creation-options button:is(:hover, .active) {
   transform: translateY(-2px) !important;
-  border-color: color-mix(in srgb, var(--ds-accent) 46%, var(--ds-border)) !important;
+  border-color: var(--ds-border-focus) !important;
   box-shadow: 0 22px 54px rgba(27, 23, 17, 0.09) !important;
 }
 

@@ -134,7 +134,7 @@
               <div v-for="item in visibleLedgerRows" :key="item.id" class="studio-table__row">
                 <span>{{ item.type }}</span><strong>{{ formatNumber(item.amount) }}</strong><span>{{ formatNumber(item.balance) }}</span><span>{{ item.remark }}</span><span>{{ formatDate(item.created_at) }}</span>
               </div>
-              <EmptyStudioState v-if="ledger.length === 0" title="暂无点数明细" text="充值、生成、退款都会在这里留下记录。" />
+              <EmptyStudioState v-if="ledger.length === 0" title="暂无积分明细" text="充值、生成、退款都会在这里留下记录。" />
               <p v-else-if="ledger.length > visibleLedgerRows.length" class="table-footnote">已显示最近 {{ visibleLedgerRows.length }} 条，共 {{ ledger.length }} 条。</p>
             </div>
 
@@ -357,7 +357,7 @@
                   <div class="ws-state__icon is-failed"><AlertCircle :size="30" aria-hidden="true" /></div>
                   <strong>生成失败</strong>
                   <span>{{ activeTaskFailReason || '生成过程中出现异常，请调整提示词或稍后重试。' }}</span>
-                  <span v-if="activeTaskRefunded" class="ws-refund">点数已自动退还</span>
+                  <span v-if="activeTaskRefunded" class="ws-refund">积分已自动退还</span>
                   <div class="ws-state__actions">
                     <button class="px-btn" type="button" @click="submitTool"><RefreshCcw :size="15" aria-hidden="true" />重试</button>
                   </div>
@@ -366,7 +366,7 @@
                   <div class="ws-state__icon"><Ban :size="30" aria-hidden="true" /></div>
                   <strong>已取消</strong>
                   <span>本次任务已取消，未产出结果。</span>
-                  <span v-if="activeTaskRefunded" class="ws-refund">点数已自动退还</span>
+                  <span v-if="activeTaskRefunded" class="ws-refund">积分已自动退还</span>
                 </div>
                 <div v-else-if="activeTaskOutcome === 'timeout'" class="ws-state">
                   <div class="ws-state__icon"><Hourglass :size="30" aria-hidden="true" /></div>
@@ -616,7 +616,7 @@ const fallbackTools: ToolRecord[] = [
   { id: 'prompts', group: '资源中心', label: '灵感库', description: '搜索、复制、收藏和带入。', icon: 'FileText', capability: 'prompt_library', route: '/workspace?tool=prompts', enabled: true },
   { id: 'tasks', group: '我的资产', label: '任务记录', description: '查看状态和重试。', icon: 'ListChecks', capability: 'tasks', route: '/workspace?tool=tasks', enabled: true },
   { id: 'downloads', group: '我的资产', label: '下载记录', description: '找回最近结果。', icon: 'Download', capability: 'downloads', route: '/workspace?tool=downloads', enabled: true },
-  { id: 'ledger', group: '账户与计费', label: '点数明细', description: '核对点数变化。', icon: 'WalletCards', capability: 'ledger', route: '/workspace?tool=ledger', enabled: true }
+  { id: 'ledger', group: '账户与计费', label: '积分明细', description: '核对积分变化。', icon: 'WalletCards', capability: 'ledger', route: '/workspace?tool=ledger', enabled: true }
 ]
 
 const { data: publicConfig } = await useFetch<any>(`${baseURL}/api/public/config`, {
@@ -689,7 +689,7 @@ const tasks = computed(() => tasksData.value || [])
 const ledger = computed(() => ledgerData.value || [])
 const activeTool = computed(() => tools.value.find((item) => item.id === activeToolId.value) || tools.value[0])
 const toolNeedsUpload = computed(() => Boolean(activeTool.value?.requires?.includes('image')))
-const walletBalance = computed(() => `${formatNumber(walletData.value?.balance || 0)} 点数`)
+const walletBalance = computed(() => `${formatNumber(walletData.value?.balance || 0)} 积分`)
 const selectedModel = computed(() => models.value.find((item) => item.id === selectedModelId.value) || quickModels.value[0])
 const quickModels = computed(() => {
   const capability = activeTool.value?.capability
@@ -754,12 +754,12 @@ const waitedLabel = computed(() => {
 })
 const activeProgressLabel = computed(() => activeTaskProgress.value === null ? '' : `${Math.round(activeTaskProgress.value)}%`)
 const estimatedCostLabel = computed(() => {
-  if (outputType.value === 'text') return `${formatNumber(0.5)} 点数`
-  if (outputType.value === 'web') return `${formatNumber(3)} 点数`
-  if (activeTool.value?.capability === 'video_generate') return `${formatNumber(12)} 点数`
+  if (outputType.value === 'text') return `${formatNumber(0.5)} 积分`
+  if (outputType.value === 'web') return `${formatNumber(3)} 积分`
+  if (activeTool.value?.capability === 'video_generate') return `${formatNumber(12)} 积分`
   const count = Number(toolForm.generate_count || 1)
   const base = activeTool.value?.capability === 'video_generate' ? 12 : activeTool.value?.capability === 'image_upscale' ? 2 : activeTool.value?.capability === 'background_replace' ? 1.6 : 1
-  return `${formatNumber(base * count)} 点数`
+  return `${formatNumber(base * count)} 积分`
 })
 const submitLabel = computed(() => {
   if (activeToolId.value === 'video') return '生成视频'
@@ -938,7 +938,7 @@ async function pollTask(id: number, resume = false) {
           activeTaskFailReason.value = metadata.failure_reason || ''
           activeTaskOutcome.value = 'failed'
           await refreshStudioData()
-          notifyWarning('生成失败', activeTaskRefunded.value ? '点数已自动退还' : (metadata.failure_reason || '请稍后重试'))
+          notifyWarning('生成失败', activeTaskRefunded.value ? '积分已自动退还' : (metadata.failure_reason || '请稍后重试'))
           return
         }
         if (status === 'canceled') {
@@ -1326,7 +1326,7 @@ function taskStatusLabel(value: string) {
 .studio-textarea:focus {
   border-color: color-mix(in srgb, var(--ds-accent) 42%, var(--ds-border));
   background: var(--ds-surface);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-accent) 10%, transparent);
+  box-shadow: 0 0 0 3px var(--ds-focus-ring);
 }
 
 .studio-input,
@@ -1958,9 +1958,9 @@ function taskStatusLabel(value: string) {
 .ws-textarea:focus,
 .ws-input:focus,
 .ws-select:focus {
-  border-color: color-mix(in srgb, var(--ds-accent) 46%, var(--ds-border));
+  border-color: var(--ds-border-focus);
   background: var(--ds-surface);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-accent) 10%, transparent);
+  box-shadow: 0 0 0 3px var(--ds-focus-ring);
 }
 
 .ws-textarea:hover,

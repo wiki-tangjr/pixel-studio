@@ -206,8 +206,8 @@ function addLanguage() {
 
 .field:focus,
 .textarea:focus {
-  border-color: color-mix(in srgb, var(--ds-accent) 46%, var(--ds-border));
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-accent) 10%, transparent);
+  border-color: var(--ds-border-focus);
+  box-shadow: 0 0 0 3px var(--ds-focus-ring);
 }
 
 .field {

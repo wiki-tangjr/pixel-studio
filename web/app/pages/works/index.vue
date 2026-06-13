@@ -419,9 +419,9 @@ function formatDate(value: string) {
   transition: border-color var(--ds-motion) var(--ds-ease), box-shadow var(--ds-motion) var(--ds-ease), background var(--ds-motion) var(--ds-ease);
 }
 .mw-search:focus-within {
-  border-color: color-mix(in srgb, var(--ds-accent) 46%, var(--ds-border));
+  border-color: var(--ds-border-focus);
   background: var(--ds-surface);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-accent) 10%, transparent);
+  box-shadow: 0 0 0 3px var(--ds-focus-ring);
 }
 .mw-search input {
   flex: 1;

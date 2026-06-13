@@ -29,7 +29,7 @@
         </div>
         <div class="bl-balance__meta">
           <div><strong>{{ orders.length }}</strong><span>累计订单</span></div>
-          <div><strong>{{ transactions.length }}</strong><span>点数明细</span></div>
+          <div><strong>{{ transactions.length }}</strong><span>积分明细</span></div>
         </div>
         <NuxtLink to="/orders" class="bl-balance__link">
           <Wallet :size="16" aria-hidden="true" />查看订单
@@ -138,7 +138,7 @@
             <div class="bl-pack__price">¥{{ plan.amount }}</div>
             <div class="bl-pack__per">{{ plan.label }}</div>
           </button>
-          <p v-if="!plans.length" class="bl-muted">暂无点数套餐。</p>
+          <p v-if="!plans.length" class="bl-muted">暂无积分套餐。</p>
         </div>
 
         <div class="bl-pay">
@@ -173,7 +173,7 @@
               {{ submitting ? '创建中…' : '立即购买' }}
             </button>
           </div>
-          <p class="bl-note">点数充值后立即到账，永不过期。创建订单后可在「订单」页完成支付。</p>
+          <p class="bl-note">积分充值后立即到账，永不过期。创建订单后可在「订单」页完成支付。</p>
         </div>
       </template>
     </div>
@@ -215,7 +215,7 @@ const isRecommended = (plan: any) => Boolean(plan.popular) || plan.amount === re
 
 const billingTab = ref<'plan' | 'credits'>('credits')
 const billingTabs = [
-  { key: 'credits' as const, label: '购买点数' },
+  { key: 'credits' as const, label: '购买积分' },
   { key: 'plan' as const, label: '订阅套餐' }
 ]
 const selectedTier = ref('pro')
@@ -230,14 +230,14 @@ const form = reactive({ provider_id: 'yipay', amount: 10 })
 
 const enabledProviders = computed(() => (operations.value.payment?.providers || []).filter((p: any) => p.enabled))
 const payMethods = computed(() => enabledProviders.value.length ? enabledProviders.value : [{ id: 'yipay', name: '在线支付' }])
-const planUnit = computed(() => operations.value.billing?.credit_unit_name || '点数')
+const planUnit = computed(() => operations.value.billing?.credit_unit_name || '积分')
 
 // 真实会员档位来自后台 /api/membership/tiers；为空时回退占位，避免页面空白。
 const membershipTiers = ref<any[]>([])
 const myMembership = ref<any>({})
 
 const fallbackTiers = [
-  { id: 'pro', name: '专业会员', price: 99, originalPrice: null as number | null, credits: 1000, recommended: true, features: ['1,000 点数/月', '可去 AI 标识水印', '更高并发与优先队列'], notIncluded: [] }
+  { id: 'pro', name: '专业会员', price: 99, originalPrice: null as number | null, credits: 1000, recommended: true, features: ['1,000 积分/月', '可去 AI 标识水印', '更高并发与优先队列'], notIncluded: [] }
 ]
 
 const subscriptionTiers = computed(() => {
@@ -472,7 +472,7 @@ function selectPlan(plan: any) {
   width: 160px; min-height: 42px; padding: 0 12px; border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-control); background: var(--ds-bg-soft); color: var(--ds-heading); font-weight: 700; outline: 0;
 }
-.bl-amount input:focus { border-color: color-mix(in srgb, var(--ds-accent) 46%, var(--ds-border)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-accent) 10%, transparent); }
+.bl-amount input:focus { border-color: var(--ds-border-focus); box-shadow: 0 0 0 3px var(--ds-focus-ring); }
 .bl-pay__foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 16px; border-top: 1px solid var(--ds-border); }
 .bl-pay__total { color: var(--ds-heading); font-size: 20px; font-weight: 800; margin-top: 2px; }
 .bl-primary {

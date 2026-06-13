@@ -15,8 +15,8 @@
         </div>
         <div class="acc-wallet">
           <span>钱包余额</span>
-          <!-- 余额是点数而非法币，单位不能用后端 currency 字段（CNY）误标 -->
-          <strong>{{ formatPoints(wallet.balance) }} 点数</strong>
+          <!-- 余额是积分而非法币，单位不能用后端 currency 字段（CNY）误标 -->
+          <strong>{{ formatPoints(wallet.balance) }} 积分</strong>
         </div>
       </div>
 
@@ -190,7 +190,7 @@ const notifyGroups = reactive([
     { label: '生图任务失败', desc: 'AI 生图任务失败时通知', enabled: true, core: true }
   ] },
   { group: '账户通知', items: [
-    { label: '点数余额不足', desc: '余额低于 100 点数时提醒', enabled: true, core: true },
+    { label: '积分余额不足', desc: '余额低于 100 积分时提醒', enabled: true, core: true },
     { label: '套餐即将到期', desc: '套餐到期前 7 天提醒', enabled: true, core: false },
     { label: '登录提醒', desc: '新设备登录时通知', enabled: false, core: false }
   ] },
@@ -293,8 +293,8 @@ async function saveProfile() {
 }
 .acc-field textarea { min-height: 84px; padding: 10px 12px; line-height: 1.6; resize: vertical; }
 .acc-field input:focus, .acc-field select:focus, .acc-field textarea:focus {
-  border-color: color-mix(in srgb, var(--ds-accent) 46%, var(--ds-border)); background: var(--ds-surface);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-accent) 10%, transparent);
+  border-color: var(--ds-border-focus); background: var(--ds-surface);
+  box-shadow: 0 0 0 3px var(--ds-focus-ring);
 }
 .acc-field input.readonly { background: var(--ds-surface-2); color: var(--ds-muted); cursor: not-allowed; }
 .acc-inline { display: flex; gap: 8px; }

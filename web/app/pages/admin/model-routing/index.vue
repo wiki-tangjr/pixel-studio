@@ -103,7 +103,7 @@
       <article class="panel status-card">
         <p class="panel-title">路由策略</p>
         <strong>{{ strategyLabel(routing.strategy) }}</strong>
-        <span>当前节点数：{{ routing.backends.length }}</span>
+        <span>当前节积分：{{ routing.backends.length }}</span>
       </article>
     </section>
 

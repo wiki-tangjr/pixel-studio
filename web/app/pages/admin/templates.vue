@@ -79,7 +79,7 @@ async function save() {
 .form-grid { display: grid; grid-template-columns: minmax(0, 1fr) 200px 200px; gap: 10px; }
 .textarea { grid-column: 1 / -1; min-height: 120px; padding-top: 14px; resize: vertical; }
 .field, .textarea { border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); background: var(--ds-surface); min-height: 42px; padding-left: 12px; color: var(--ds-heading); outline: 0; }
-.field:focus, .textarea:focus { border-color: color-mix(in srgb, var(--ds-accent) 46%, var(--ds-border)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-accent) 10%, transparent); }
+.field:focus, .textarea:focus { border-color: var(--ds-border-focus); box-shadow: 0 0 0 3px var(--ds-focus-ring); }
 .template-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .template-empty { display: grid; gap: 6px; justify-items: center; text-align: center; padding: 40px 18px; }
 .template-empty strong { color: var(--ds-heading); font-size: 14px; font-weight: 720; }

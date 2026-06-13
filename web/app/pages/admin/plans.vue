@@ -235,7 +235,7 @@ async function load() {
 .ap-mform span { color: var(--ds-heading); font-size: 13px; font-weight: 600; }
 .ap-mform input, .ap-mform textarea { width: 100%; min-height: 42px; padding: 0 12px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); background: var(--ds-bg-soft); color: var(--ds-heading); font: inherit; font-weight: 600; outline: 0; }
 .ap-mform textarea { min-height: 96px; padding: 10px 12px; line-height: 1.6; resize: vertical; }
-.ap-mform input:focus, .ap-mform textarea:focus { border-color: color-mix(in srgb, var(--ds-accent) 46%, var(--ds-border)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-accent) 10%, transparent); }
+.ap-mform input:focus, .ap-mform textarea:focus { border-color: var(--ds-border-focus); box-shadow: 0 0 0 3px var(--ds-focus-ring); }
 .ap-mfoot { display: flex; justify-content: flex-end; gap: 12px; margin-top: 22px; }
 .ap-mghost { min-height: 40px; padding: 0 16px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); background: var(--ds-surface); color: var(--ds-text); font-size: 13px; font-weight: 700; cursor: pointer; }
 .ap-mcreate { min-height: 40px; padding: 0 18px; border: 0; border-radius: var(--ds-radius-control); background: var(--ds-primary); color: var(--ds-primary-text); font-size: 13px; font-weight: 760; cursor: pointer; transition: background var(--ds-motion-fast) var(--ds-ease); }
