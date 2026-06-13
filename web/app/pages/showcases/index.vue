@@ -3,51 +3,71 @@
     <AppTopbar
       eyebrow="案例广场"
       title="精选案例"
-      subtitle="展示影楼、电商、设计与装修场景下的代表性案例，帮助用户快速理解平台效果。"
+      subtitle="影楼、电商、设计与装修等真实场景下的代表作品，找灵感、可复用。"
     >
       <NuxtLink class="nav-btn" to="/">首页</NuxtLink>
       <NuxtLink class="nav-btn" to="/workspace">工作台</NuxtLink>
     </AppTopbar>
 
-    <section class="filter-strip">
-      <button
-        v-for="scene in sceneFilters"
-        :key="scene.code"
-        type="button"
-        class="filter-btn"
-        :class="{ active: activeScene === scene.code }"
-        :aria-pressed="activeScene === scene.code"
-        @click="activeScene = scene.code"
+    <!-- 苹果风分类切换：一个槽里滑动的指示块，横向可滚动容纳任意多分类 -->
+    <div class="seg-wrap">
+      <div ref="segEl" class="seg" role="tablist" aria-label="案例分类">
+        <span class="seg-thumb" :style="[thumbStyle, { background: thumbBg }]" aria-hidden="true" />
+        <button
+          v-for="(scene, i) in sceneFilters"
+          :key="scene.code"
+          :ref="(el) => setItemRef(el, i)"
+          type="button"
+          role="tab"
+          class="seg-item"
+          :class="{ active: activeScene === scene.code }"
+          :aria-selected="activeScene === scene.code"
+          @click="selectScene(scene.code)"
+        >
+          {{ scene.label }}
+        </button>
+      </div>
+    </div>
+
+    <!-- 首屏骨架：错落高度模拟瀑布流 -->
+    <div v-if="!ready" class="masonry">
+      <AppSkeleton
+        v-for="(h, n) in skeletonHeights"
+        :key="n"
+        :height="`${h}px`"
+        radius="var(--ds-radius-card)"
+      />
+    </div>
+
+    <!-- 瀑布流 -->
+    <div v-else-if="filteredShowcases.length" class="masonry">
+      <NuxtLink
+        v-for="item in filteredShowcases"
+        :key="item.id"
+        class="ms-card"
+        :to="`/showcases/${item.id}`"
       >
-        {{ scene.label }}
-      </button>
-    </section>
-
-    <!-- 首屏加载骨架：案例卡片网格 -->
-    <AppSkeleton v-if="!ready" variant="grid" :count="6" :columns="3" height="562px" radius="var(--ds-radius-card)" gap="18px" />
-
-    <section v-else-if="filteredShowcases.length" class="gallery-rail">
-      <article v-for="item in filteredShowcases" :key="item.id" class="showcase-card">
         <img :alt="item.title" :src="item.image_url" loading="lazy" decoding="async" />
-        <div class="image-shade"></div>
-        <div class="showcase-body">
-          <div class="meta-row">
-            <span>{{ sceneLabel(item.scene_code) }}</span>
-            <span>{{ item.resolution }}</span>
+        <!-- 默认常驻：底部轻渐变 + 标题 -->
+        <div class="ms-caption"><span>{{ item.title }}</span></div>
+        <!-- hover 展开：完整信息 -->
+        <div class="ms-overlay">
+          <div class="ms-info">
+            <div class="ms-meta">
+              <span>{{ sceneLabel(item.scene_code) }}</span>
+              <span v-if="item.resolution">{{ item.resolution }}</span>
+            </div>
+            <h2>{{ item.title }}</h2>
+            <p v-if="item.description">{{ item.description }}</p>
+            <span class="ms-cta">查看详情 →</span>
           </div>
-          <h2>{{ item.title }}</h2>
-          <p>{{ item.description }}</p>
-          <div class="tag-row">
-            <span v-for="tag in item.tags" :key="tag">{{ tag }}</span>
-          </div>
-          <NuxtLink class="detail-link" :to="`/showcases/${item.id}`">查看详情</NuxtLink>
         </div>
-      </article>
-    </section>
+      </NuxtLink>
+    </div>
 
     <section v-else class="empty-state">
-      <p>暂无案例内容，可重新加载试试。</p>
-      <button type="button" class="detail-link" @click="refresh">重新加载</button>
+      <p>该分类暂无案例，换一个分类或重新加载试试。</p>
+      <button type="button" class="empty-reload" @click="refresh">重新加载</button>
     </section>
   </div>
 </template>
@@ -66,6 +86,39 @@ const sceneFilters = [
 ]
 
 const activeScene = ref('all')
+const skeletonHeights = [300, 360, 280, 340, 320, 300, 380, 290]
+
+// ── 苹果风 segmented control：滑动指示块 ──
+// 滑块背景随主题：亮色用白，暗色用比槽亮一档的灰（保留 iOS 凸起感）
+const { theme } = useThemeMode()
+const thumbBg = computed(() =>
+  theme.value === 'dark'
+    ? 'color-mix(in srgb, var(--ds-surface-2) 74%, #fff)'
+    : 'var(--ds-surface)'
+)
+const segEl = ref<HTMLElement | null>(null)
+const itemRefs: HTMLElement[] = []
+function setItemRef(el: any, i: number) { if (el) itemRefs[i] = el }
+const thumbStyle = ref<Record<string, string>>({ width: '0px', transform: 'translateX(0)', opacity: '0' })
+
+function updateThumb() {
+  const idx = sceneFilters.findIndex((s) => s.code === activeScene.value)
+  const el = itemRefs[idx]
+  if (!el) return
+  thumbStyle.value = {
+    width: `${el.offsetWidth}px`,
+    transform: `translateX(${el.offsetLeft}px)`,
+    opacity: '1'
+  }
+}
+function selectScene(code: string) {
+  activeScene.value = code
+  nextTick(() => {
+    updateThumb()
+    const idx = sceneFilters.findIndex((s) => s.code === code)
+    itemRefs[idx]?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })
+  })
+}
 
 const { data, status, refresh } = await useFetch<any[]>(publicApiURL('/api/showcases'), {
   key: 'showcase-list-page',
@@ -73,8 +126,6 @@ const { data, status, refresh } = await useFetch<any[]>(publicApiURL('/api/showc
   transform: (response) => response.data
 })
 
-// 首屏是否就绪：一旦请求结束（成功/失败均算）即置 true 并保持，避免骨架卡死，
-// 也避免 onMounted 再次 refresh 时骨架重新闪现（刷新时保留已加载内容）。
 const ready = ref(status.value === 'success' || status.value === 'error')
 watch(status, (value) => {
   if (value === 'success' || value === 'error') ready.value = true
@@ -91,7 +142,12 @@ function sceneLabel(value: string) {
 }
 
 onMounted(() => {
+  nextTick(updateThumb)
+  if (import.meta.client) window.addEventListener('resize', updateThumb)
   void refresh()
+})
+onBeforeUnmount(() => {
+  if (import.meta.client) window.removeEventListener('resize', updateThumb)
 })
 </script>
 
@@ -101,199 +157,212 @@ onMounted(() => {
   padding: 28px;
   background: var(--ds-bg);
   display: grid;
-  gap: 24px;
+  gap: 22px;
 }
 
-.filter-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+/* ── 苹果风分类滑块 ── */
+.seg-wrap {
   position: sticky;
-  top: 18px;
+  top: 14px;
   z-index: 5;
-  width: fit-content;
-  max-width: 100%;
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-card);
-  padding: 8px;
-  background: var(--ds-floating);
-  box-shadow: var(--ds-shadow-lg);
-  backdrop-filter: blur(18px);
+  width: 100%;
 }
 
-.filter-btn {
-  min-height: 38px;
+.seg {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
   border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-control);
+  border-radius: 999px;
+  background: var(--ds-surface-2);
+  box-shadow: var(--ds-shadow);
+  -webkit-overflow-scrolling: touch;
+}
+.seg::-webkit-scrollbar { display: none; }
+
+.seg-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  z-index: 0;
+  border-radius: 999px;
+  box-shadow: var(--ds-shadow);
+  /* 轻微回弹的滑动，像 iOS segmented control */
+  transition:
+    transform 380ms cubic-bezier(0.34, 1.28, 0.52, 1),
+    width 380ms cubic-bezier(0.34, 1.28, 0.52, 1);
+}
+
+.seg-item {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
   background: transparent;
   color: var(--ds-muted);
-  padding: 0 14px;
-  font-weight: 800;
+  font-size: 13px;
+  font-weight: 760;
+  white-space: nowrap;
   cursor: pointer;
-  transition: background var(--ds-motion) var(--ds-ease), color var(--ds-motion) var(--ds-ease), box-shadow var(--ds-motion) var(--ds-ease);
+  transition: color var(--ds-motion) var(--ds-ease);
+}
+.seg-item:hover { color: var(--ds-heading); }
+.seg-item.active { color: var(--ds-heading); }
+
+/* ── 瀑布流 ── */
+.masonry {
+  column-count: 4;
+  column-gap: 16px;
+}
+@media (max-width: 1180px) { .masonry { column-count: 3; } }
+@media (max-width: 760px) { .masonry { column-count: 2; } }
+@media (max-width: 460px) { .masonry { column-count: 1; } }
+
+.ms-card,
+.masonry > :deep(*) {
+  break-inside: avoid;
+  margin-bottom: 16px;
 }
 
-.filter-btn:hover {
-  background: var(--ds-surface-2);
-  color: var(--ds-heading);
-}
-
-.filter-btn.active {
-  border-color: color-mix(in srgb, var(--ds-accent) 40%, var(--ds-border));
-  background: var(--ds-accent-soft);
-  color: var(--ds-accent-strong);
-}
-
-.gallery-rail {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 18px;
-  align-items: stretch;
-}
-
-.showcase-card {
+.ms-card {
   position: relative;
-  min-height: 562px;
-  min-width: 0;
+  display: block;
+  overflow: hidden;
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-card);
-  overflow: hidden;
-  background: var(--ds-surface-alpha);
-  box-shadow: var(--ds-shadow-lg);
-  transition: transform var(--ds-motion) var(--ds-ease), box-shadow var(--ds-motion) var(--ds-ease), border-color var(--ds-motion) var(--ds-ease);
+  background: var(--ds-surface-2);
+  box-shadow: var(--ds-shadow);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform var(--ds-motion) var(--ds-ease),
+    box-shadow var(--ds-motion) var(--ds-ease),
+    border-color var(--ds-motion) var(--ds-ease);
 }
-
-.showcase-card:hover {
+.ms-card:hover {
   transform: translateY(-2px);
   border-color: var(--ds-border-strong);
   box-shadow: var(--ds-shadow-lg);
 }
 
-.showcase-card img {
+.ms-card img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
   display: block;
-  transform: scale(1);
-  transition: transform var(--ds-motion) var(--ds-ease);
+  transition: transform 560ms var(--ds-ease);
+}
+.ms-card:hover img { transform: scale(1.04); }
+
+/* 默认常驻标题 */
+.ms-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 32px 14px 12px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.62));
+  color: #fff;
+  font-size: 13px;
+  font-weight: 720;
+  transition: opacity var(--ds-motion) var(--ds-ease);
+}
+.ms-caption span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.showcase-card:hover img {
-  transform: scale(1.025);
-}
-
-.image-shade {
+/* hover 展开完整信息 */
+.ms-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 34%, rgba(0, 0, 0, 0.74));
-}
-
-.showcase-body {
-  position: absolute;
-  left: 22px;
-  right: 22px;
-  bottom: 22px;
-  max-width: calc(100% - 44px);
-  color: #fff;
-  overflow: hidden;
-}
-
-.meta-row {
   display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  color: rgba(255, 255, 255, 0.74);
-  font-size: 12px;
+  align-items: flex-end;
+  background: linear-gradient(transparent 28%, rgba(0, 0, 0, 0.74));
+  opacity: 0;
+  transition: opacity var(--ds-motion) var(--ds-ease);
+}
+.ms-card:hover .ms-overlay { opacity: 1; }
+.ms-card:hover .ms-caption { opacity: 0; }
+
+.ms-info { padding: 16px; color: #fff; }
+.ms-meta {
+  display: flex;
+  gap: 10px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-weight: 900;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.76);
 }
-
-h2 {
-  margin: 12px 0 0;
+.ms-info h2 {
+  margin: 8px 0 0;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
   color: #fff;
-  font-size: clamp(21px, 1.7vw, 28px);
-  line-height: 1.12;
-  letter-spacing: 0;
-  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.32);
 }
-
-p {
-  margin: 12px 0 0;
-  color: rgba(255, 255, 255, 0.78);
-  line-height: 1.75;
-  opacity: 1;
+.ms-info p {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.82);
   display: -webkit-box;
-  overflow: hidden;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ms-cta {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
 }
 
-.tag-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
-}
-
-.tag-row span,
-.detail-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 38px;
-  border-radius: var(--ds-radius-control);
-  padding: 0 12px;
-  background: rgba(255, 255, 255, 0.14) !important;
-  color: var(--ds-heading);
-  font-weight: 700;
-  text-decoration: none;
-  color: #fff !important;
-  backdrop-filter: blur(16px);
-}
-
-.detail-link {
-  max-width: 100%;
-  margin-top: 16px;
-  background: var(--ds-surface) !important;
-  color: var(--ds-heading) !important;
-  opacity: 1;
-  transition: background var(--ds-motion) var(--ds-ease);
-}
-
-.detail-link:hover {
-  background: var(--ds-surface-2) !important;
+/* 触屏：信息常显（无 hover），简化描述 */
+@media (hover: none) {
+  .ms-overlay {
+    opacity: 1;
+    background: linear-gradient(transparent 52%, rgba(0, 0, 0, 0.72));
+  }
+  .ms-caption { opacity: 0; }
+  .ms-info p { display: none; }
 }
 
 .empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-card);
-  background: var(--ds-surface-alpha);
-  padding: 28px;
+  background: var(--ds-surface);
+  padding: 48px 28px;
+  color: var(--ds-muted);
 }
+.empty-reload {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-control);
+  background: transparent;
+  color: var(--ds-text);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--ds-motion) var(--ds-ease);
+}
+.empty-reload:hover { background: var(--ds-surface-2); }
 
 @media (max-width: 900px) {
-  .filter-strip {
-    position: relative;
-    top: auto;
-    border-radius: var(--ds-radius-card);
-  }
-
-  .gallery-rail {
-    min-height: 0;
-    overflow: visible;
-  }
-
-  .showcase-card,
-  .showcase-card:hover {
-    min-height: 520px;
-    transform: none;
-  }
-}
-
-@media (min-width: 901px) and (max-width: 1180px) {
-  .gallery-rail {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .showcase-shell { padding: 16px; }
 }
 </style>
