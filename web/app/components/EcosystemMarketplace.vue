@@ -24,7 +24,8 @@
         <p class="mk-eyebrow">{{ eyebrow }}</p>
         <h1>{{ heroTitle }}</h1>
         <p class="mk-hero__sub">{{ heroDesc }}</p>
-        <div class="mk-tabs">
+        <div ref="tabsEl" class="mk-tabs">
+          <span ref="thumbEl" class="mk-tab-thumb" aria-hidden="true"></span>
           <NuxtLink v-for="t in KIND_TABS" :key="t.kind" :to="t.to" class="mk-tab" :class="{ 'mk-tab--on': t.kind === kind }">
             <component :is="t.icon" :size="16" />
             {{ t.label }}
@@ -43,7 +44,8 @@
         </div>
       </section>
 
-      <!-- ══ 卡片栅格 ══════════════════════════════════════════════ -->
+      <!-- ══ 卡片栅格（按 kind 切换方向滑入）══════════════════════ -->
+      <div class="mk-content" :style="{ '--swap-dir': swapDir }">
       <section v-if="pending" class="mk-grid">
         <article v-for="n in 6" :key="n" class="mk-card mk-card--skeleton"><span /><span /><span /></article>
       </section>
@@ -92,6 +94,7 @@
         <strong>暂无匹配资源</strong>
         <span>换一个关键词或分类，再试一次。</span>
         <button class="mk-link" type="button" @click="clearFilters">清空筛选</button>
+      </div>
       </div>
 
       <!-- 免登录浏览说明 -->
@@ -198,6 +201,34 @@ const filteredItems = computed(() => {
     return okCat && (!q || text.includes(q))
   })
 })
+
+// ── Hero 品类 tab：苹果分段控件滑动 thumb + 内容方向切换 ─────────────
+// 切 tab 是路由级跳转、组件会重挂载。用 useState 跨实例记住上一个品类及其
+// thumb 像素位置：新实例挂载时 thumb 直接初始化在「上一个位置」，再滑到当前 tab，
+// 这样跨重挂载也能呈现连续滑动；内容则按方向滑入。
+const tabsEl = ref<HTMLElement | null>(null)
+const thumbEl = ref<HTMLElement | null>(null)
+const lastKind = useState<string>('mk-last-kind', () => props.kind)
+const lastThumb = useState<{ left: number; width: number } | null>('mk-last-thumb', () => null)
+const prevIdx = KIND_TABS.findIndex((t) => t.kind === lastKind.value)
+const curIdx = KIND_TABS.findIndex((t) => t.kind === props.kind)
+const swapDir = ref(prevIdx >= 0 && curIdx < prevIdx ? -1 : 1)
+
+function measure(idx: number) {
+  const el = tabsEl.value?.querySelectorAll<HTMLElement>('.mk-tab')[idx]
+  return el ? { left: el.offsetLeft, width: el.offsetWidth } : null
+}
+// 直接操作 thumb DOM（绕过 Vue :style 异步）：animate=false 瞬间到位，true 走 CSS 过渡
+function placeThumb(pos: { left: number; width: number } | null, animate: boolean) {
+  const thumb = thumbEl.value
+  if (!thumb || !pos) return
+  thumb.style.transition = animate ? '' : 'none'
+  thumb.style.width = `${pos.width}px`
+  thumb.style.transform = `translateX(${pos.left}px)`
+  thumb.style.opacity = '1'
+}
+
+function onResize() { placeThumb(measure(curIdx), false) }
 
 const iconMap: Record<string, Component> = {
   BadgeCheck, Bot, ChartNoAxesCombined, Clapperboard, CreditCard, Cpu, Database, FileHeart, FileText, House,
@@ -321,11 +352,30 @@ function onKeydown(e: KeyboardEvent) {
 onMounted(() => {
   loggedIn.value = hasToken()
   load()
+  nextTick(() => {
+    const target = measure(curIdx)
+    if (lastThumb.value && prevIdx !== curIdx) {
+      // 起点：上一个位置（无过渡）→ 强制 reflow 让起点先 paint → 滑到当前 tab
+      placeThumb(lastThumb.value, false)
+      void thumbEl.value?.offsetWidth
+      requestAnimationFrame(() => placeThumb(target, true))
+    } else {
+      // 首次进入或同一品类：直接到位，无滑动
+      placeThumb(target, false)
+    }
+    lastKind.value = props.kind
+  })
   window.addEventListener('keydown', onKeydown)
+  window.addEventListener('resize', onResize)
 })
 
 onBeforeUnmount(() => {
-  if (process.client) window.removeEventListener('keydown', onKeydown)
+  // 卸载前记下当前 thumb 像素位置，作为下一个实例的滑动起点
+  lastThumb.value = measure(curIdx)
+  if (process.client) {
+    window.removeEventListener('keydown', onKeydown)
+    window.removeEventListener('resize', onResize)
+  }
 })
 </script>
 
@@ -369,11 +419,21 @@ onBeforeUnmount(() => {
 .mk-eyebrow { color: var(--ds-accent); font-size: 12px; font-weight: 760; letter-spacing: .2em; margin: 0 0 10px; }
 .mk-hero h1 { margin: 0 auto 12px; max-width: 720px; color: var(--ds-heading); font-size: clamp(28px, 4vw, 40px); font-weight: 820; line-height: 1.15; letter-spacing: -.01em; }
 .mk-hero__sub { margin: 0 auto; max-width: 580px; color: var(--ds-muted); font-size: 15px; line-height: 1.6; }
-.mk-tabs { display: inline-flex; gap: 6px; margin-top: 22px; padding: 5px; border: 1px solid var(--ds-border); border-radius: 12px; background: var(--ds-surface); max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.mk-tab { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 9px; color: var(--ds-muted); font-size: 14px; font-weight: 720; text-decoration: none; transition: color var(--ds-motion-fast) var(--ds-ease), background var(--ds-motion-fast) var(--ds-ease); }
+.mk-tabs { position: relative; display: inline-flex; gap: 6px; margin-top: 22px; padding: 5px; border: 1px solid var(--ds-border); border-radius: 12px; background: var(--ds-surface); max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+/* 滑动 thumb：浅金块跟随激活 tab 左右滑动（苹果分段控件） */
+.mk-tab-thumb { position: absolute; top: 5px; bottom: 5px; left: 0; width: 0; opacity: 0; border-radius: 9px; background: var(--ds-accent-soft); pointer-events: none; z-index: 0; transition: transform 440ms cubic-bezier(0.34, 1.12, 0.46, 1), width 440ms cubic-bezier(0.34, 1.12, 0.46, 1); }
+.mk-tab { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 9px; color: var(--ds-muted); font-size: 14px; font-weight: 720; text-decoration: none; white-space: nowrap; transition: color var(--ds-motion-fast) var(--ds-ease); }
 .mk-tab:hover { color: var(--ds-heading); }
-.mk-tab--on { background: var(--ds-accent-soft); color: var(--ds-accent-strong); }
+.mk-tab--on { color: var(--ds-accent-strong); }
 .mk-tab--on:hover { color: var(--ds-accent-strong); }
+
+/* 内容区按切换方向滑入（左右切换感） */
+.mk-content { animation: mk-swap-in 460ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes mk-swap-in { from { opacity: 0; transform: translateX(calc(var(--swap-dir, 1) * 16px)); } to { opacity: 1; transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .mk-tab-thumb { transition: none !important; }
+  .mk-content { animation: none; }
+}
 
 .mk-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 22px; }
 .mk-search { display: flex; align-items: center; gap: 8px; flex: 0 0 300px; min-height: 42px; padding: 0 14px; border: 1px solid var(--ds-border); border-radius: 12px; background: var(--ds-surface); color: var(--ds-muted); transition: border-color var(--ds-motion-fast) var(--ds-ease), box-shadow var(--ds-motion-fast) var(--ds-ease); }

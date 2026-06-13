@@ -1,7 +1,6 @@
 <template>
   <div class="mkx">
     <EcosystemMarketplace
-      :key="activeKind"
       :kind="activeKind"
       :title="meta.title"
       :description="meta.description"
