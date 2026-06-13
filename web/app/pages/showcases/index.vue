@@ -9,8 +9,8 @@
       <NuxtLink class="nav-btn" to="/workspace">工作台</NuxtLink>
     </AppTopbar>
 
-    <!-- 苹果风分类切换：一个槽里滑动的指示块，横向可滚动容纳任意多分类 -->
-    <div class="seg-wrap">
+    <!-- 工具条：分类滑块（左）+ 视图切换（右）-->
+    <div class="toolbar">
       <div ref="segEl" class="seg" role="tablist" aria-label="案例分类">
         <span class="seg-thumb" :style="[thumbStyle, { background: thumbBg }]" aria-hidden="true" />
         <button
@@ -27,10 +27,37 @@
           {{ scene.label }}
         </button>
       </div>
+
+      <div class="view-toggle" role="group" aria-label="视图切换">
+        <button
+          type="button"
+          class="vt-btn"
+          :class="{ active: viewMode === 'masonry' }"
+          :style="viewMode === 'masonry' ? { background: thumbBg } : null"
+          :aria-pressed="viewMode === 'masonry'"
+          title="瀑布流（完整展示原图比例）"
+          aria-label="瀑布流视图"
+          @click="viewMode = 'masonry'"
+        >
+          <Columns3 :size="17" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          class="vt-btn"
+          :class="{ active: viewMode === 'grid' }"
+          :style="viewMode === 'grid' ? { background: thumbBg } : null"
+          :aria-pressed="viewMode === 'grid'"
+          title="规整网格（统一预览尺寸）"
+          aria-label="规整网格视图"
+          @click="viewMode = 'grid'"
+        >
+          <LayoutGrid :size="17" aria-hidden="true" />
+        </button>
+      </div>
     </div>
 
-    <!-- 首屏骨架：错落高度模拟瀑布流 -->
-    <div v-if="!ready" class="masonry">
+    <!-- 首屏骨架 -->
+    <div v-if="!ready" class="gallery masonry">
       <AppSkeleton
         v-for="(h, n) in skeletonHeights"
         :key="n"
@@ -39,27 +66,20 @@
       />
     </div>
 
-    <!-- 瀑布流 -->
-    <div v-else-if="filteredShowcases.length" class="masonry">
+    <!-- 案例：瀑布流 / 规整网格 -->
+    <div v-else-if="filteredShowcases.length" class="gallery" :class="viewMode">
       <NuxtLink
         v-for="item in filteredShowcases"
         :key="item.id"
         class="ms-card"
         :to="`/showcases/${item.id}`"
       >
-        <img :alt="item.title" :src="item.image_url" loading="lazy" decoding="async" />
-        <!-- 默认常驻：底部轻渐变 + 标题 -->
-        <div class="ms-caption"><span>{{ item.title }}</span></div>
-        <!-- hover 展开：完整信息 -->
-        <div class="ms-overlay">
-          <div class="ms-info">
-            <div class="ms-meta">
-              <span>{{ sceneLabel(item.scene_code) }}</span>
-              <span v-if="item.resolution">{{ item.resolution }}</span>
-            </div>
-            <h2>{{ item.title }}</h2>
-            <p v-if="item.description">{{ item.description }}</p>
-            <span class="ms-cta">查看详情 →</span>
+        <div class="ms-imgwrap">
+          <img :alt="item.title" :src="item.image_url" loading="lazy" decoding="async" />
+          <div class="ms-shade" />
+          <div class="ms-caption">
+            <span class="ms-cat">{{ sceneLabel(item.scene_code) }}</span>
+            <span class="ms-title">{{ item.title }}</span>
           </div>
         </div>
       </NuxtLink>
@@ -75,6 +95,7 @@
 <script setup lang="ts">
 useHead({ title: '精选案例' })
 
+import { Columns3, LayoutGrid } from 'lucide-vue-next'
 import { usePublicApi } from '../../composables/usePublicApi'
 import { studioScenes } from '../../utils/studioCatalog'
 
@@ -86,10 +107,11 @@ const sceneFilters = [
 ]
 
 const activeScene = ref('all')
+const viewMode = ref<'masonry' | 'grid'>('masonry')
 const skeletonHeights = [300, 360, 280, 340, 320, 300, 380, 290]
 
-// ── 苹果风 segmented control：滑动指示块 ──
-// 滑块背景随主题：亮色用白，暗色用比槽亮一档的灰（保留 iOS 凸起感）
+// ── 分类滑块（保留滑动动画，圆角与站点按钮一致）──
+// 滑块背景随主题：亮色用白，暗色用比槽亮一档的灰（保留凸起感）
 const { theme } = useThemeMode()
 const thumbBg = computed(() =>
   theme.value === 'dark'
@@ -160,25 +182,29 @@ onBeforeUnmount(() => {
   gap: 22px;
 }
 
-/* ── 苹果风分类滑块 ── */
-.seg-wrap {
+/* ── 工具条 ── */
+.toolbar {
   position: sticky;
   top: 14px;
   z-index: 5;
-  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
+/* 分类滑块：圆角与站点按钮一致（方角），滑动动画保留 */
 .seg {
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  max-width: 100%;
+  flex: 1 1 auto;
+  min-width: 0;
   padding: 4px;
   overflow-x: auto;
   scrollbar-width: none;
   border: 1px solid var(--ds-border);
-  border-radius: 999px;
+  border-radius: var(--ds-radius-control);
   background: var(--ds-surface-2);
   box-shadow: var(--ds-shadow);
   -webkit-overflow-scrolling: touch;
@@ -191,12 +217,12 @@ onBeforeUnmount(() => {
   bottom: 4px;
   left: 0;
   z-index: 0;
-  border-radius: 999px;
+  border-radius: calc(var(--ds-radius-control) - 3px);
   box-shadow: var(--ds-shadow);
-  /* 轻微回弹的滑动，像 iOS segmented control */
+  /* 轻微回弹的滑动 */
   transition:
-    transform 380ms cubic-bezier(0.34, 1.28, 0.52, 1),
-    width 380ms cubic-bezier(0.34, 1.28, 0.52, 1);
+    transform 380ms cubic-bezier(0.34, 1.25, 0.5, 1),
+    width 380ms cubic-bezier(0.34, 1.25, 0.5, 1);
 }
 
 .seg-item {
@@ -206,7 +232,7 @@ onBeforeUnmount(() => {
   min-height: 36px;
   padding: 0 18px;
   border: 0;
-  border-radius: 999px;
+  border-radius: calc(var(--ds-radius-control) - 3px);
   background: transparent;
   color: var(--ds-muted);
   font-size: 13px;
@@ -218,21 +244,73 @@ onBeforeUnmount(() => {
 .seg-item:hover { color: var(--ds-heading); }
 .seg-item.active { color: var(--ds-heading); }
 
-/* ── 瀑布流 ── */
-.masonry {
+/* 视图切换：与分类条同款槽风格 */
+.view-toggle {
+  flex: 0 0 auto;
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-surface-2);
+  box-shadow: var(--ds-shadow);
+}
+.vt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: calc(var(--ds-radius-control) - 3px);
+  background: transparent;
+  color: var(--ds-muted);
+  cursor: pointer;
+  transition: color var(--ds-motion) var(--ds-ease), box-shadow var(--ds-motion) var(--ds-ease);
+}
+.vt-btn:hover { color: var(--ds-heading); }
+.vt-btn.active { color: var(--ds-heading); box-shadow: var(--ds-shadow); }
+
+/* ── 瀑布流：完整展示原图比例 ── */
+.gallery.masonry {
   column-count: 4;
   column-gap: 16px;
 }
-@media (max-width: 1180px) { .masonry { column-count: 3; } }
-@media (max-width: 760px) { .masonry { column-count: 2; } }
-@media (max-width: 460px) { .masonry { column-count: 1; } }
+@media (max-width: 1180px) { .gallery.masonry { column-count: 3; } }
+@media (max-width: 760px) { .gallery.masonry { column-count: 2; } }
+@media (max-width: 460px) { .gallery.masonry { column-count: 1; } }
 
-.ms-card,
-.masonry > :deep(*) {
+.gallery.masonry .ms-card {
   break-inside: avoid;
   margin-bottom: 16px;
 }
+.gallery.masonry .ms-imgwrap img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
 
+/* ── 规整网格：统一预览尺寸（cover 裁剪预览，不改原图）── */
+.gallery.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 1180px) { .gallery.grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .gallery.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 460px) { .gallery.grid { grid-template-columns: 1fr; } }
+
+.gallery.grid .ms-imgwrap {
+  aspect-ratio: 3 / 4;
+}
+.gallery.grid .ms-imgwrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ── 卡片 ── */
 .ms-card {
   position: relative;
   display: block;
@@ -254,89 +332,62 @@ onBeforeUnmount(() => {
   box-shadow: var(--ds-shadow-lg);
 }
 
-.ms-card img {
-  width: 100%;
-  display: block;
-  transition: transform 560ms var(--ds-ease);
+.ms-imgwrap {
+  position: relative;
+  overflow: hidden;
 }
+.ms-card img { transition: transform 560ms var(--ds-ease); }
 .ms-card:hover img { transform: scale(1.04); }
 
-/* 默认常驻标题 */
+/* 底部信息：精简到 场景小标 + 标题，不遮挡图片 */
+.ms-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 58%, rgba(0, 0, 0, 0.58));
+  opacity: 0.9;
+  transition: opacity var(--ds-motion) var(--ds-ease);
+}
+.ms-card:hover .ms-shade { opacity: 1; }
+
 .ms-caption {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 32px 14px 12px;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.62));
+  display: grid;
+  gap: 3px;
+  padding: 14px 14px 12px;
   color: #fff;
-  font-size: 13px;
-  font-weight: 720;
-  transition: opacity var(--ds-motion) var(--ds-ease);
 }
-.ms-caption span {
-  display: block;
+.ms-cat {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+  /* hover 才浮现，默认只露标题，进一步减少遮挡 */
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-height var(--ds-motion) var(--ds-ease), opacity var(--ds-motion) var(--ds-ease);
+}
+.ms-card:hover .ms-cat {
+  max-height: 18px;
+  opacity: 1;
+}
+.ms-title {
+  font-size: 13.5px;
+  font-weight: 720;
+  line-height: 1.3;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
 }
 
-/* hover 展开完整信息 */
-.ms-overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: flex-end;
-  background: linear-gradient(transparent 28%, rgba(0, 0, 0, 0.74));
-  opacity: 0;
-  transition: opacity var(--ds-motion) var(--ds-ease);
-}
-.ms-card:hover .ms-overlay { opacity: 1; }
-.ms-card:hover .ms-caption { opacity: 0; }
-
-.ms-info { padding: 16px; color: #fff; }
-.ms-meta {
-  display: flex;
-  gap: 10px;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  font-weight: 800;
-  color: rgba(255, 255, 255, 0.76);
-}
-.ms-info h2 {
-  margin: 8px 0 0;
-  font-size: 17px;
-  font-weight: 800;
-  line-height: 1.2;
-  color: #fff;
-}
-.ms-info p {
-  margin: 6px 0 0;
-  font-size: 12.5px;
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.82);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.ms-cta {
-  display: inline-block;
-  margin-top: 12px;
-  font-size: 12px;
-  font-weight: 800;
-  color: #fff;
-}
-
-/* 触屏：信息常显（无 hover），简化描述 */
+/* 触屏：场景小标常显（无 hover） */
 @media (hover: none) {
-  .ms-overlay {
-    opacity: 1;
-    background: linear-gradient(transparent 52%, rgba(0, 0, 0, 0.72));
-  }
-  .ms-caption { opacity: 0; }
-  .ms-info p { display: none; }
+  .ms-cat { max-height: 18px; opacity: 1; }
 }
 
 .empty-state {
