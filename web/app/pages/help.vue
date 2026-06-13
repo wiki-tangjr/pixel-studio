@@ -59,7 +59,7 @@ const faqs = [
 .info-page {
   min-height: 100vh;
   padding: 24px;
-  background: linear-gradient(180deg, var(--ds-bg-soft), var(--ds-bg));
+  background: var(--ds-bg);
 }
 
 .info-nav,

@@ -1054,7 +1054,7 @@ onBeforeUnmount(() => {
     linear-gradient(180deg, var(--ds-bg-soft), var(--ds-bg));
 }
 .lp-features {
-  background: linear-gradient(180deg, var(--ds-bg), color-mix(in srgb, var(--ds-accent) 4%, var(--ds-bg-soft)));
+  background: var(--ds-bg);
 }
 .lp-cta { background: linear-gradient(180deg, var(--ds-bg-soft), var(--ds-bg)); }
 
