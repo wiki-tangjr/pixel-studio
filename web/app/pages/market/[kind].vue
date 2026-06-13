@@ -14,6 +14,9 @@
 <script setup lang="ts">
 import { Bot, Cpu, FileText, Grid2X2, LayoutTemplate, Sparkles } from 'lucide-vue-next'
 
+// 固定 key 让 /market/* 复用同一页面实例（不重挂载），tab 切换才能做无闪的平滑过渡
+definePageMeta({ key: 'market' })
+
 type KindMeta = {
   kind: string
   label: string

@@ -45,7 +45,7 @@
       </section>
 
       <!-- ══ 卡片栅格（按 kind 切换方向滑入）══════════════════════ -->
-      <div class="mk-content" :style="{ '--swap-dir': swapDir }">
+      <div :key="kind" class="mk-content" :style="{ '--swap-dir': swapDir }">
       <section v-if="pending" class="mk-grid">
         <article v-for="n in 6" :key="n" class="mk-card mk-card--skeleton"><span /><span /><span /></article>
       </section>
@@ -203,32 +203,43 @@ const filteredItems = computed(() => {
 })
 
 // ── Hero 品类 tab：苹果分段控件滑动 thumb + 内容方向切换 ─────────────
-// 切 tab 是路由级跳转、组件会重挂载。用 useState 跨实例记住上一个品类及其
-// thumb 像素位置：新实例挂载时 thumb 直接初始化在「上一个位置」，再滑到当前 tab，
-// 这样跨重挂载也能呈现连续滑动；内容则按方向滑入。
+// market/[kind].vue 用 definePageMeta({ key:'market' }) 让本组件跨品类复用（不重挂载），
+// 故由下方 watch(kind) 驱动：thumb 元素保持、CSS 过渡自然滑动；内容同步切到本地示例
+// （无骨架闪）并按方向轻柔滑入。
 const tabsEl = ref<HTMLElement | null>(null)
 const thumbEl = ref<HTMLElement | null>(null)
-const lastKind = useState<string>('mk-last-kind', () => props.kind)
-const lastThumb = useState<{ left: number; width: number } | null>('mk-last-thumb', () => null)
-const prevIdx = KIND_TABS.findIndex((t) => t.kind === lastKind.value)
-const curIdx = KIND_TABS.findIndex((t) => t.kind === props.kind)
-const swapDir = ref(prevIdx >= 0 && curIdx < prevIdx ? -1 : 1)
+const swapDir = ref(1)
 
+function curIndex() { return KIND_TABS.findIndex((t) => t.kind === props.kind) }
 function measure(idx: number) {
   const el = tabsEl.value?.querySelectorAll<HTMLElement>('.mk-tab')[idx]
   return el ? { left: el.offsetLeft, width: el.offsetWidth } : null
 }
-// 直接操作 thumb DOM（绕过 Vue :style 异步）：animate=false 瞬间到位，true 走 CSS 过渡
-function placeThumb(pos: { left: number; width: number } | null, animate: boolean) {
+// thumb 跟随激活 tab（组件复用、元素保持，CSS 过渡自然滑动）；animate=false 瞬间到位
+function placeThumb(idx: number, animate: boolean) {
   const thumb = thumbEl.value
+  const pos = measure(idx)
   if (!thumb || !pos) return
   thumb.style.transition = animate ? '' : 'none'
   thumb.style.width = `${pos.width}px`
   thumb.style.transform = `translateX(${pos.left}px)`
   thumb.style.opacity = '1'
 }
+function onResize() { placeThumb(curIndex(), false) }
 
-function onResize() { placeThumb(measure(curIdx), false) }
+// 切 tab（组件复用，仅更新而非重建）：同步切到本地示例消除骨架闪 + thumb 平滑滑动
+// + 记录方向，真实数据再由 load() 后台静默覆盖。
+watch(() => props.kind, (nk, ok) => {
+  const ni = KIND_TABS.findIndex((t) => t.kind === nk)
+  const oi = KIND_TABS.findIndex((t) => t.kind === ok)
+  swapDir.value = ni < oi ? -1 : 1
+  collection.value = SEED[nk] || SEED.agents
+  keyword.value = ''
+  activeCategory.value = '全部'
+  pending.value = false
+  nextTick(() => placeThumb(ni, true))
+  load()
+})
 
 const iconMap: Record<string, Component> = {
   BadgeCheck, Bot, ChartNoAxesCombined, Clapperboard, CreditCard, Cpu, Database, FileHeart, FileText, House,
@@ -294,13 +305,16 @@ const SEED: Record<string, MarketCollection> = {
   }
 }
 
+// 首屏同步预填本地示例，避免骨架闪现；真实数据由 load() 静默覆盖
+collection.value = SEED[props.kind] || SEED.agents
+pending.value = false
+
 async function load() {
-  pending.value = true
   try {
     const res = await apiFetch<ApiResponse<MarketCollection>>(`/api/market/${props.kind}`, { toast: false })
-    collection.value = res?.data || SEED[props.kind] || SEED.agents
+    if (res?.data) collection.value = res.data
   } catch {
-    collection.value = SEED[props.kind] || SEED.agents
+    // 保持已预填的本地示例
   } finally {
     if (!categories.value.includes(activeCategory.value)) activeCategory.value = '全部'
     pending.value = false
@@ -352,26 +366,12 @@ function onKeydown(e: KeyboardEvent) {
 onMounted(() => {
   loggedIn.value = hasToken()
   load()
-  nextTick(() => {
-    const target = measure(curIdx)
-    if (lastThumb.value && prevIdx !== curIdx) {
-      // 起点：上一个位置（无过渡）→ 强制 reflow 让起点先 paint → 滑到当前 tab
-      placeThumb(lastThumb.value, false)
-      void thumbEl.value?.offsetWidth
-      requestAnimationFrame(() => placeThumb(target, true))
-    } else {
-      // 首次进入或同一品类：直接到位，无滑动
-      placeThumb(target, false)
-    }
-    lastKind.value = props.kind
-  })
+  nextTick(() => placeThumb(curIndex(), false))
   window.addEventListener('keydown', onKeydown)
   window.addEventListener('resize', onResize)
 })
 
 onBeforeUnmount(() => {
-  // 卸载前记下当前 thumb 像素位置，作为下一个实例的滑动起点
-  lastThumb.value = measure(curIdx)
   if (process.client) {
     window.removeEventListener('keydown', onKeydown)
     window.removeEventListener('resize', onResize)
@@ -427,9 +427,9 @@ onBeforeUnmount(() => {
 .mk-tab--on { color: var(--ds-accent-strong); }
 .mk-tab--on:hover { color: var(--ds-accent-strong); }
 
-/* 内容区按切换方向滑入（左右切换感） */
-.mk-content { animation: mk-swap-in 460ms cubic-bezier(0.22, 1, 0.36, 1); }
-@keyframes mk-swap-in { from { opacity: 0; transform: translateX(calc(var(--swap-dir, 1) * 16px)); } to { opacity: 1; transform: translateX(0); } }
+/* 内容区按切换方向轻柔滑入（小位移 + ease-out，不刺眼） */
+.mk-content { animation: mk-swap-in 360ms cubic-bezier(0.25, 0.8, 0.3, 1); }
+@keyframes mk-swap-in { from { opacity: 0; transform: translateX(calc(var(--swap-dir, 1) * 8px)); } to { opacity: 1; transform: translateX(0); } }
 @media (prefers-reduced-motion: reduce) {
   .mk-tab-thumb { transition: none !important; }
   .mk-content { animation: none; }
