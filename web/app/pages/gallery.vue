@@ -34,9 +34,6 @@
           </div>
           <div class="gl-body">
             <div class="gl-title">{{ work.title }}</div>
-            <div class="gl-foot">
-              <span class="gl-cat">{{ work.industry }}</span>
-            </div>
           </div>
         </article>
       </div>
