@@ -52,7 +52,7 @@
               autocomplete="name"
               placeholder="你的姓名"
               :aria-describedby="errors.name ? 'reg-name-error' : undefined"
-              :class="['auth-input w-full px-3.5 py-2.5 bg-input-background border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold-400/50 focus:border-gold-400 transition-all', errors.name ? 'border-destructive' : 'border-border']"
+              :class="['auth-input w-full px-3.5 py-2.5 bg-input-background border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[var(--ds-focus-ring)] focus:border-[var(--ds-border-focus)] transition-all', errors.name ? 'border-destructive' : 'border-border']"
             />
             <p v-if="errors.name" id="reg-name-error" class="text-xs text-destructive mt-1">{{ errors.name }}</p>
           </div>
@@ -66,7 +66,7 @@
               autocomplete="email"
               placeholder="your@email.com"
               :aria-describedby="errors.email ? 'reg-email-error' : undefined"
-              :class="['auth-input w-full px-3.5 py-2.5 bg-input-background border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold-400/50 focus:border-gold-400 transition-all', errors.email ? 'border-destructive' : 'border-border']"
+              :class="['auth-input w-full px-3.5 py-2.5 bg-input-background border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[var(--ds-focus-ring)] focus:border-[var(--ds-border-focus)] transition-all', errors.email ? 'border-destructive' : 'border-border']"
             />
             <p v-if="errors.email" id="reg-email-error" class="text-xs text-destructive mt-1">{{ errors.email }}</p>
           </div>
@@ -81,7 +81,7 @@
               autocomplete="tel"
               placeholder="13xxxxxxxxx"
               :aria-describedby="errors.phone ? 'reg-phone-error' : undefined"
-              :class="['auth-input w-full px-3.5 py-2.5 bg-input-background border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold-400/50 focus:border-gold-400 transition-all', errors.phone ? 'border-destructive' : 'border-border']"
+              :class="['auth-input w-full px-3.5 py-2.5 bg-input-background border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[var(--ds-focus-ring)] focus:border-[var(--ds-border-focus)] transition-all', errors.phone ? 'border-destructive' : 'border-border']"
             />
             <p v-if="errors.phone" id="reg-phone-error" class="text-xs text-destructive mt-1">{{ errors.phone }}</p>
           </div>
@@ -96,7 +96,7 @@
                 autocomplete="new-password"
                 placeholder="至少 8 位字符"
                 :aria-describedby="errors.password ? 'reg-password-error' : undefined"
-                :class="['auth-input w-full px-3.5 py-2.5 bg-input-background border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold-400/50 focus:border-gold-400 transition-all pr-10', errors.password ? 'border-destructive' : 'border-border']"
+                :class="['auth-input w-full px-3.5 py-2.5 bg-input-background border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[var(--ds-focus-ring)] focus:border-[var(--ds-border-focus)] transition-all pr-10', errors.password ? 'border-destructive' : 'border-border']"
               />
               <button type="button" :aria-label="showPassword ? '隐藏密码' : '显示密码'" :title="showPassword ? '隐藏密码' : '显示密码'" class="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" @click="showPassword = !showPassword">
                 <EyeOff v-if="showPassword" class="w-4 h-4" />
