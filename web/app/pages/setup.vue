@@ -316,10 +316,7 @@ async function complete() {
   padding: clamp(18px, 3.5vw, 44px);
   display: grid;
   place-items: center;
-  background:
-    radial-gradient(circle at 16% 10%, color-mix(in srgb, var(--ds-accent) 9%, transparent), transparent 30%),
-    radial-gradient(circle at 88% 86%, color-mix(in srgb, var(--ds-accent) 7%, transparent), transparent 28%),
-    linear-gradient(180deg, var(--ds-bg-soft), var(--ds-bg));
+  background: var(--ds-bg);
   color: var(--ds-text);
 }
 

@@ -1,5 +1,5 @@
 <template>
-  <aside class="pixel-sidebar" :class="{ 'pixel-sidebar--dense': items.length > 18, 'pixel-sidebar--drawer': drawer }">
+  <aside class="pixel-sidebar" :class="{ 'pixel-sidebar--dense': items.length > 18, 'pixel-sidebar--drawer': drawer, 'pixel-sidebar--rail': rail }">
     <NuxtLink class="pixel-sidebar__brand" :to="brandTo">
       <span class="pixel-sidebar__logo">
         <img :src="logo" alt="" />
@@ -116,13 +116,16 @@ const props = withDefaults(defineProps<{
   note?: { eyebrow: string; title: string; text: string } | null
   /** 抽屉模式：在 PixelShell 移动端抽屉里渲染时保持桌面式纵向列表 */
   drawer?: boolean
+  /** rail 模式：窄图标条（专注模式未展开时），仅显示一级图标 */
+  rail?: boolean
 }>(), {
   title: '像素群岛',
   subtitle: 'AI 视觉工作台',
   logo: '/brand/pixel-islands-logo.svg',
   brandTo: '/',
   note: null,
-  drawer: false
+  drawer: false,
+  rail: false
 })
 
 function isActive(to: string) {
@@ -294,6 +297,50 @@ function navIcon(to: string, icon?: string) {
 
 .pixel-sidebar--dense {
   grid-template-rows: auto minmax(0, 1fr);
+}
+
+/* ── rail 窄图标条：专注模式未展开时只露一级图标 ── */
+.pixel-sidebar--rail {
+  padding: 16px 0;
+  gap: 8px;
+}
+.pixel-sidebar--rail .pixel-sidebar__brand {
+  justify-content: center;
+  padding: 0;
+  gap: 0;
+}
+.pixel-sidebar--rail .pixel-sidebar__brand > span:last-child,
+.pixel-sidebar--rail .pixel-sidebar__group-title,
+.pixel-sidebar--rail .pixel-sidebar__item strong,
+.pixel-sidebar--rail .pixel-sidebar__note {
+  display: none;
+}
+.pixel-sidebar--rail .pixel-sidebar__nav {
+  gap: 4px;
+  padding: 4px 0 10px;
+  justify-items: center;
+  scrollbar-width: none;
+}
+.pixel-sidebar--rail .pixel-sidebar__nav::-webkit-scrollbar {
+  display: none;
+}
+.pixel-sidebar--rail .pixel-sidebar__group {
+  gap: 4px;
+  justify-items: center;
+  width: 100%;
+}
+/* rail 下分组一律展开，露出全部一级图标 */
+.pixel-sidebar--rail .pixel-sidebar__group-wrap {
+  grid-template-rows: 1fr !important;
+}
+.pixel-sidebar--rail .pixel-sidebar__group-list {
+  justify-items: center;
+}
+.pixel-sidebar--rail .pixel-sidebar__item {
+  width: 44px;
+  justify-content: center;
+  padding: 0;
+  gap: 0;
 }
 
 .pixel-sidebar__brand {

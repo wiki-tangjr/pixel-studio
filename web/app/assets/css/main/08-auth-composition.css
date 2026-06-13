@@ -286,9 +286,7 @@ html body .register-shell .hint {
 }
 
 html body {
-  background:
-    radial-gradient(circle at 18% -8%, var(--ds-bg-glow), transparent 30%),
-    linear-gradient(180deg, var(--ds-bg), var(--ds-bg-soft)) !important;
+  background: var(--ds-bg) !important;
 }
 
 html body :where(.pencil-home, .pixel-shell) {
@@ -389,9 +387,7 @@ html body .home-hero__intro {
   gap: clamp(28px, 3vw, 46px) !important;
   padding: clamp(38px, 4vw, 64px) !important;
   border: 0 !important;
-  background:
-    radial-gradient(circle at 14% 10%, color-mix(in srgb, var(--ds-accent) 10%, transparent), transparent 28%),
-    var(--mcpx-panel) !important;
+  background: var(--mcpx-panel) !important;
 }
 
 html body .home-badge {
@@ -496,9 +492,7 @@ html body .home-generator {
   border: 0 !important;
   border-radius: 0 !important;
   padding: clamp(22px, 2.2vw, 36px) !important;
-  background:
-    radial-gradient(circle at 74% 14%, color-mix(in srgb, var(--ds-accent) 9%, transparent), transparent 28%),
-    var(--mcpx-panel) !important;
+  background: var(--mcpx-panel) !important;
   box-shadow: none !important;
 }
 
@@ -753,7 +747,7 @@ html body .pixel-shell {
    必须写在此层——scoped style 是未分层，其 !important 会被 legacy 层 important 压过。 */
 @media (min-width: 981px) {
   html body .pixel-shell.is-focus {
-    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-columns: 64px minmax(0, 1fr) !important;
   }
 }
 

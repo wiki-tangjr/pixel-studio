@@ -306,9 +306,7 @@ async function forgotPassword() {
 /* 深色品牌区标题：盖过全局浅色主题对 h1-h6 的 !important 强制色 */
 .login-headline { color: #fff !important; }
 .auth-form-side {
-  background:
-    radial-gradient(circle at 82% 18%, color-mix(in srgb, var(--ds-accent) 8%, transparent), transparent 34%),
-    linear-gradient(180deg, color-mix(in srgb, var(--ds-bg) 92%, var(--ds-surface)), var(--ds-bg));
+  background: var(--ds-bg);
 }
 .auth-card-shell {
   border: 1px solid var(--ds-border);

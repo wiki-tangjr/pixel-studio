@@ -1,5 +1,5 @@
 <template>
-  <div class="pixel-shell" :class="[`pixel-shell--${variant}`, { 'is-focus': focusCollapsed, 'is-hovering': sidebarHovering }]">
+  <div class="pixel-shell" :class="[`pixel-shell--${variant}`, { 'is-focus': focusCollapsed, 'is-hovering': sidebarHovering, 'is-pinned': focusEligible && focusPinned }]">
     <PixelSidebar
       class="pixel-shell__sidebar-desktop"
       :brand-to="brandTo"
@@ -8,16 +8,9 @@
       :note="note"
       :subtitle="subtitle"
       :title="title"
+      :rail="railMode"
       @mouseenter="sidebarHovering = true"
       @mouseleave="sidebarHovering = false"
-    />
-
-    <!-- 专注模式（桌面 /workspace）：左缘 hover 触发条，让收起的侧栏临时浮出 -->
-    <div
-      v-if="focusCollapsed"
-      class="pixel-shell__edge"
-      aria-hidden="true"
-      @mouseenter="sidebarHovering = true"
     />
 
     <!-- 固定 / 收起侧栏切换（偏好持久化），随侧栏边缘移动 -->
@@ -114,6 +107,8 @@ const focusPinned = useState('shell-focus-pinned', () => false)
 const sidebarHovering = ref(false)
 const focusEligible = computed(() => route.path === '/workspace')
 const focusCollapsed = computed(() => focusEligible.value && !focusPinned.value)
+// rail 窄图标条态：专注且未浮出（hover 时展开为完整侧栏）
+const railMode = computed(() => focusCollapsed.value && !sidebarHovering.value)
 function toggleFocusPin() {
   focusPinned.value = !focusPinned.value
   sidebarHovering.value = false
@@ -200,57 +195,42 @@ onBeforeUnmount(() => {
   background: var(--ds-bg);
 }
 
-/* ---- 桌面专注模式（仅 ≥981px）：侧栏收起→工作区更宽，hover 左缘临时浮出 ---- */
-.pixel-shell__edge {
-  display: none;
-}
-
+/* ---- 桌面专注模式（仅 ≥981px）：rail 窄图标条常驻，hover 浮出完整侧栏 ---- */
 .pixel-shell__pin {
   display: none;
 }
 
 @media (min-width: 981px) {
-  /* 专注模式 grid 列宽在 legacy 层 08-auth-composition.css 处理（scoped !important 会被 legacy layer 压过） */
   .pixel-shell.is-focus .pixel-shell__main {
     border-left: 0;
+    grid-column: 2;
   }
 
-  /* 收起态：侧栏移出布局流、滑到屏外，hover 时整块浮出覆盖在内容左侧 */
+  /* rail 态：侧栏固定 64px 窄条常驻；hover 时展开为 264px 浮层覆盖内容左侧 */
   .pixel-shell.is-focus .pixel-shell__sidebar-desktop {
     position: fixed;
     left: 0;
     top: 0;
     bottom: 0;
-    width: 264px;
+    width: 64px;
     z-index: 70;
-    transform: translateX(-100%);
-    transition: transform 200ms var(--ds-ease), box-shadow 200ms var(--ds-ease);
+    overflow: hidden;
+    border-right: 1px solid var(--ds-sidebar-border);
+    transition: width 240ms var(--ds-ease), box-shadow 240ms var(--ds-ease);
   }
 
   .pixel-shell.is-focus.is-hovering .pixel-shell__sidebar-desktop {
-    transform: translateX(0);
+    width: 264px;
     box-shadow: var(--ds-shadow-xl);
   }
 
-  /* 左缘 hover 热区：把鼠标靠近左边即可唤出侧栏 */
-  .pixel-shell__edge {
-    display: block;
-    position: fixed;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 14px;
-    z-index: 66;
-  }
-
-  /* 固定/收起切换按钮：跟随侧栏边缘移动（收起时贴最左作唤出提示，展开/浮出时移到侧栏右上） */
+  /* 固定/收起切换按钮：仅在浮出或已固定时出现（rail 态不打扰），落在侧栏右上 */
   .pixel-shell__pin {
-    display: inline-flex;
     align-items: center;
     justify-content: center;
     position: fixed;
     top: 16px;
-    left: 218px;
+    left: 222px;
     z-index: 80;
     width: 34px;
     height: 34px;
@@ -259,20 +239,15 @@ onBeforeUnmount(() => {
     background: var(--ds-surface);
     color: var(--ds-muted);
     cursor: pointer;
-    transition: left 200ms var(--ds-ease), color var(--ds-motion) var(--ds-ease), background var(--ds-motion) var(--ds-ease);
+    transition: color var(--ds-motion) var(--ds-ease), background var(--ds-motion) var(--ds-ease);
   }
-
+  .pixel-shell.is-focus.is-hovering .pixel-shell__pin,
+  .pixel-shell.is-pinned .pixel-shell__pin {
+    display: inline-flex;
+  }
   .pixel-shell__pin:hover {
     color: var(--ds-text);
     background: var(--ds-surface-2);
-  }
-
-  .pixel-shell.is-focus .pixel-shell__pin {
-    left: 14px;
-  }
-
-  .pixel-shell.is-focus.is-hovering .pixel-shell__pin {
-    left: 218px;
   }
 }
 

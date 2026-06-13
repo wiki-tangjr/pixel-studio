@@ -311,9 +311,7 @@ html {
 }
 
 body {
-  background:
-    radial-gradient(circle at 12% -16%, var(--ds-bg-glow), transparent 32%),
-    linear-gradient(180deg, var(--ds-bg), var(--ds-bg-soft)) !important;
+  background: var(--ds-bg) !important;
   color: var(--ds-text);
   font-feature-settings: "kern";
 }

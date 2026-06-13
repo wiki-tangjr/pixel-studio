@@ -377,7 +377,7 @@ onBeforeUnmount(() => {
 
 .mk-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 22px; }
 .mk-search { display: flex; align-items: center; gap: 8px; flex: 0 0 300px; min-height: 42px; padding: 0 14px; border: 1px solid var(--ds-border); border-radius: 12px; background: var(--ds-surface); color: var(--ds-muted); transition: border-color var(--ds-motion-fast) var(--ds-ease), box-shadow var(--ds-motion-fast) var(--ds-ease); }
-.mk-search:focus-within { border-color: color-mix(in srgb, var(--ds-accent) 50%, var(--ds-border)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-accent) 10%, transparent); }
+.mk-search:focus-within { border-color: var(--ds-border-focus); box-shadow: 0 0 0 3px var(--ds-focus-ring); }
 .mk-search input { flex: 1; min-width: 0; border: 0; background: none; outline: 0; color: var(--ds-text); font-size: 14px; }
 .mk-filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .mk-filter { min-height: 34px; padding: 0 16px; border: 1px solid var(--ds-border); border-radius: 999px; background: var(--ds-surface); color: var(--ds-muted); font-size: 13px; font-weight: 700; cursor: pointer; transition: color var(--ds-motion-fast) var(--ds-ease), background var(--ds-motion-fast) var(--ds-ease), border-color var(--ds-motion-fast) var(--ds-ease); }

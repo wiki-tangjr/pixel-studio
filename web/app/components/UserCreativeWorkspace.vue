@@ -1122,9 +1122,7 @@ function taskStatusLabel(value: string) {
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-card);
   padding: 24px 26px;
-  background:
-    radial-gradient(circle at 92% 0%, color-mix(in srgb, var(--ds-accent) 5%, transparent), transparent 38%),
-    linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 98%, transparent), color-mix(in srgb, var(--ds-surface) 78%, var(--ds-bg)));
+  background: var(--ds-surface);
   box-shadow: var(--ds-shadow-lg);
 }
 
@@ -1185,8 +1183,7 @@ function taskStatusLabel(value: string) {
 .studio-panel {
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-card);
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 98%, transparent), color-mix(in srgb, var(--ds-surface) 90%, transparent));
+  background: var(--ds-surface);
   box-shadow: var(--ds-shadow);
   backdrop-filter: blur(12px);
   transition:
@@ -1291,9 +1288,7 @@ function taskStatusLabel(value: string) {
   min-height: 700px;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  background:
-    radial-gradient(circle at 50% 10%, color-mix(in srgb, var(--ds-accent) 7%, transparent), transparent 34%),
-    linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 98%, transparent), color-mix(in srgb, var(--ds-bg-soft) 72%, var(--ds-surface)));
+  background: var(--ds-surface);
 }
 
 .studio-label {
@@ -1324,7 +1319,7 @@ function taskStatusLabel(value: string) {
 .studio-input:focus,
 .studio-select:focus,
 .studio-textarea:focus {
-  border-color: color-mix(in srgb, var(--ds-accent) 42%, var(--ds-border));
+  border-color: var(--ds-border-focus);
   background: var(--ds-surface);
   box-shadow: 0 0 0 3px var(--ds-focus-ring);
 }
@@ -1878,8 +1873,7 @@ function taskStatusLabel(value: string) {
   min-width: 0;
   border: 1px solid color-mix(in srgb, var(--ds-border) 88%, var(--ds-surface));
   border-radius: var(--ds-radius-card);
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 99%, transparent), color-mix(in srgb, var(--ds-surface) 88%, var(--ds-bg-soft)));
+  background: var(--ds-surface);
   box-shadow: 0 18px 42px color-mix(in srgb, var(--ds-heading) 6%, transparent);
   overflow: hidden;
 }
@@ -1983,8 +1977,7 @@ function taskStatusLabel(value: string) {
   border: 1px dashed var(--ds-border-strong);
   border-radius: var(--ds-radius-card);
   padding: 16px;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 82%, var(--ds-bg-soft)), var(--ds-bg-soft));
+  background: var(--ds-bg-soft);
   color: var(--ds-muted);
   text-align: center;
   cursor: pointer;
@@ -2282,9 +2275,7 @@ function taskStatusLabel(value: string) {
   min-height: 320px;
   padding: 20px;
   overflow-y: auto;
-  background:
-    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--ds-accent) 5%, transparent), transparent 36%),
-    linear-gradient(180deg, color-mix(in srgb, var(--ds-bg-soft) 74%, transparent), transparent 48%);
+  background: transparent;
 }
 
 .ws-state {

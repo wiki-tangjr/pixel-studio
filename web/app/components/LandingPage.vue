@@ -1048,15 +1048,12 @@ onBeforeUnmount(() => {
 
 /* ── Hero 暖浅基调背景（与导航统一）──────────────────────────────────── */
 .lp-hero {
-  background:
-    radial-gradient(circle at 72% 16%, color-mix(in srgb, var(--ds-accent) 12%, transparent), transparent 44%),
-    radial-gradient(circle at 16% 4%, color-mix(in srgb, var(--ds-surface) 96%, transparent), transparent 42%),
-    linear-gradient(180deg, var(--ds-bg-soft), var(--ds-bg));
+  background: var(--ds-bg);
 }
 .lp-features {
   background: var(--ds-bg);
 }
-.lp-cta { background: linear-gradient(180deg, var(--ds-bg-soft), var(--ds-bg)); }
+.lp-cta { background: var(--ds-bg); }
 
 /* hero 金渐变标题：亮色加深至大字号 ≥3:1（原 #EBD08A 起点仅 1.5:1）；暗色保留亮金 */
 .lp-hero-gold {
@@ -1069,10 +1066,8 @@ onBeforeUnmount(() => {
   border: 1px solid color-mix(in srgb, var(--ds-accent) 32%, var(--ds-border));
   border-radius: 12px;
   padding: clamp(48px, 6vw, 84px) 32px;
-  background:
-    radial-gradient(circle at 50% -8%, color-mix(in srgb, var(--ds-accent) 22%, transparent), transparent 56%),
-    linear-gradient(180deg, color-mix(in srgb, var(--ds-accent) 8%, var(--ds-surface)), var(--ds-surface));
-  box-shadow: 0 32px 80px -28px color-mix(in srgb, var(--ds-accent) 55%, transparent), var(--ds-shadow-lg);
+  background: var(--ds-surface);
+  box-shadow: var(--ds-shadow-lg);
 }
 .lp-footer { border-top: 1px solid var(--ds-border); background: var(--ds-bg-soft); }
 
@@ -1164,9 +1159,7 @@ onBeforeUnmount(() => {
 }
 .lp-bento--gold {
   border-color: color-mix(in srgb, var(--ds-accent) 24%, var(--ds-border));
-  background:
-    radial-gradient(circle at 90% 6%, color-mix(in srgb, var(--ds-accent) 9%, transparent), transparent 58%),
-    linear-gradient(180deg, color-mix(in srgb, var(--ds-accent) 4%, var(--ds-surface)), var(--ds-surface));
+  background: var(--ds-surface);
 }
 .lp-bento-ic {
   display: inline-flex; align-items: center; justify-content: center;

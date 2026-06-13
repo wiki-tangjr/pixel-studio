@@ -109,13 +109,8 @@ body:has(.pixel-shell) {
   box-shadow: none !important;
 }
 
-.px-btn-secondary,
-.primary-btn,
-.secondary-btn {
-  background: linear-gradient(90deg, #e8d7b3, #c9a45c) !important;
-  color: #15120e !important;
-  box-shadow: 0 10px 24px rgba(201, 164, 92, 0.28) !important;
-}
+/* 次级/主按钮最终样式见本文件后段：.primary-btn → var(--ds-primary) 墨色、.secondary-btn → var(--ds-secondary) 中性。
+   原金色渐变填充（土豪金）已移除——金色只做点缀，不做大面积按钮底色。 */
 
 .px-btn-ghost,
 .px-chip,

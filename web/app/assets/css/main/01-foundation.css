@@ -755,9 +755,7 @@ button:focus-visible {
 .dark-card,
 .hero-card,
 .capability-strip article.dark {
-  background:
-    radial-gradient(circle at 12% 0%, rgba(247, 223, 180, 0.14), transparent 34%),
-    linear-gradient(180deg, rgba(16, 37, 68, 0.98), rgba(18, 33, 60, 0.94)) !important;
+  background: #102544 !important;
   color: #fff !important;
 }
 
