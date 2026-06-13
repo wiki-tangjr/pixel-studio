@@ -783,8 +783,8 @@ function defaultConfig() {
 
 function normalizeConfig(input: any) {
   return {
-    app_name: input.app_name || '像素工坊',
-    logo_url: input.logo_url || '/brand/pixel-workshop-logo.svg',
+    app_name: input.app_name || '像素群岛',
+    logo_url: input.logo_url || '/brand/pixel-islands-logo.svg',
     hero_image_url: input.hero_image_url || '/generated-ui/workspace-atmosphere.png',
     tagline: input.tagline || '',
     home_headline: input.home_headline || '',
@@ -1024,8 +1024,8 @@ function normalizeOps(input: any) {
 }
 
 .lifecycle-card.pending {
-  border-color: rgba(154, 106, 47, 0.28);
-  background: rgba(255, 249, 236, 0.82);
+  border-color: color-mix(in srgb, var(--ds-accent) 28%, var(--ds-border));
+  background: var(--ds-surface);
 }
 
 .mini-actions {
@@ -1201,7 +1201,7 @@ function normalizeOps(input: any) {
 
 .danger-link,
 .danger {
-  color: #9d2b2b !important;
+  color: var(--ds-danger) !important;
 }
 
 .danger-link {

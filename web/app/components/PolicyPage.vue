@@ -1,7 +1,7 @@
 <template>
   <div class="policy-page">
     <nav class="policy-nav">
-      <NuxtLink to="/">像素工坊</NuxtLink>
+      <NuxtLink to="/">像素群岛</NuxtLink>
       <div>
         <NuxtLink to="/privacy">隐私政策</NuxtLink>
         <NuxtLink to="/terms">服务条款</NuxtLink>
@@ -11,7 +11,7 @@
       <aside class="px-dark-card">
         <p class="px-eyebrow">{{ eyebrow }}</p>
         <h1>{{ title }}</h1>
-        <p>版本日期：2026-05-14。正式上线前请由运营和法务补充最终文本。</p>
+        <p>版本日期：2026-05-14。条款如有更新，我们会在本页发布最新版本。</p>
       </aside>
       <section class="policy-doc px-card">
         <article v-for="section in sections" :key="section.title">
@@ -35,7 +35,7 @@ defineProps<{
 .policy-page {
   min-height: 100vh;
   padding: 24px;
-  background: linear-gradient(180deg, #f8f1e7, #eef2f4);
+  background: linear-gradient(180deg, var(--ds-bg-soft), var(--ds-bg));
 }
 
 .policy-nav,
@@ -61,6 +61,11 @@ defineProps<{
   color: var(--ds-heading);
   font-weight: 950;
   text-decoration: none;
+  transition: color var(--ds-motion-fast) var(--ds-ease);
+}
+
+.policy-nav a:hover {
+  color: var(--ds-accent-strong);
 }
 
 .policy-nav div {
@@ -88,7 +93,7 @@ defineProps<{
 }
 
 .policy-doc article {
-  border-bottom: 1px solid rgba(16, 29, 51, 0.08);
+  border-bottom: 1px solid var(--ds-border);
   padding-bottom: 20px;
 }
 

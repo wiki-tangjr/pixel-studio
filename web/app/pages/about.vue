@@ -1,7 +1,7 @@
 <template>
   <div class="info-page">
     <nav class="info-nav">
-      <NuxtLink to="/">像素工坊</NuxtLink>
+      <NuxtLink to="/">像素群岛</NuxtLink>
       <div>
         <NuxtLink to="/help">帮助中心</NuxtLink>
         <NuxtLink to="/login">登录</NuxtLink>
@@ -13,7 +13,7 @@
         <div>
           <p class="px-eyebrow">ABOUT PIXEL ATELIER</p>
           <h1>给中国商业团队用的 AI 全能创作平台</h1>
-          <p>像素工坊不是单纯的模型演示站，而是围绕行业、素材、提示词、扣点、代理商和后台运营搭建的商业创作平台，覆盖图像、视频与网站代码生成。</p>
+          <p>像素群岛不是单纯的模型演示站，而是围绕行业、素材、提示词、扣点、代理商和后台运营搭建的商业创作平台，覆盖图像、视频与网站代码生成。</p>
         </div>
         <NuxtLink class="px-btn-secondary" to="/workspace">进入用户中心</NuxtLink>
       </section>
@@ -36,10 +36,12 @@
 </template>
 
 <script setup lang="ts">
+useHead({ title: '关于我们' })
+
 const values = [
   { eyebrow: '行业化', title: '按真实业务场景组织', text: '电商、服饰、影楼、家装、广告、房旅都有独立入口、示例图和侧向提示词。' },
   { eyebrow: '可运营', title: '后台能控制大部分配置', text: '站点、支付、积分、模型路由、代理商、返佣、AI 内容标识都可以后台调整。' },
-  { eyebrow: '可扩展', title: '不绑定单一供应商', text: 'sub2api 可以作为后端之一，同时支持多模型、多接口地址、权重和视频模型预留。' }
+  { eyebrow: '可扩展', title: '不绑定单一供应商', text: '支持多模型、多接口地址和权重配置，并为视频模型预留扩展空间。' }
 ]
 </script>
 
@@ -47,7 +49,7 @@ const values = [
 .info-page {
   min-height: 100vh;
   padding: 24px;
-  background: linear-gradient(180deg, #f8f1e7, #eef2f4);
+  background: linear-gradient(180deg, var(--ds-bg-soft), var(--ds-bg));
 }
 
 .info-nav,
@@ -73,6 +75,11 @@ const values = [
   color: var(--ds-heading);
   font-weight: 950;
   text-decoration: none;
+  transition: color var(--ds-motion-fast) var(--ds-ease);
+}
+
+.info-nav a:hover {
+  color: var(--ds-accent-strong);
 }
 
 .info-nav div {

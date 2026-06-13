@@ -329,7 +329,7 @@ async function submitTask() {
   color: var(--ds-muted);
   font-weight: 760;
   cursor: pointer;
-  transition: background var(--ds-motion), color var(--ds-motion), border-color var(--ds-motion), transform var(--ds-motion);
+  transition: background var(--ds-motion) var(--ds-ease), color var(--ds-motion) var(--ds-ease), border-color var(--ds-motion) var(--ds-ease);
 }
 
 .mode-tabs button.active {
@@ -396,11 +396,18 @@ async function submitTask() {
   display: grid;
   gap: 5px;
   min-height: 112px;
-  border: 1px dashed var(--ds-border-focus);
+  border: 1px dashed var(--ds-border-strong);
   border-radius: var(--ds-radius-lg);
-  background: var(--ds-accent-soft);
+  background: var(--ds-bg-soft);
   padding: 18px;
   cursor: pointer;
+  transition: border-color var(--ds-motion-fast) var(--ds-ease), background var(--ds-motion-fast) var(--ds-ease);
+}
+
+.upload-drop:hover,
+.upload-drop:focus-within {
+  border-color: color-mix(in srgb, var(--ds-accent) 40%, var(--ds-border));
+  background: var(--ds-surface);
 }
 
 .upload-drop input {
@@ -438,6 +445,7 @@ async function submitTask() {
 .cost-preview strong {
   color: var(--ds-heading);
   font-size: 22px;
+  font-variant-numeric: tabular-nums;
 }
 
 .action-row {
@@ -456,12 +464,24 @@ async function submitTask() {
   font-weight: 760;
   text-decoration: none;
   cursor: pointer;
+  transition: background var(--ds-motion-fast) var(--ds-ease), border-color var(--ds-motion-fast) var(--ds-ease), color var(--ds-motion-fast) var(--ds-ease);
 }
 
 .primary-btn {
   background: var(--ds-primary);
   color: var(--ds-primary-text);
   box-shadow: var(--ds-shadow);
+}
+
+.primary-btn:hover:not(:disabled),
+.primary-btn:focus-visible:not(:disabled) {
+  background: var(--ds-primary-hover);
+  outline: 0;
+}
+
+.primary-btn:disabled {
+  opacity: 0.56;
+  cursor: not-allowed;
 }
 
 .ghost-btn,
@@ -472,6 +492,15 @@ async function submitTask() {
   border-color: var(--ds-border);
   background: var(--ds-surface-2);
   color: var(--ds-text);
+}
+
+.ghost-btn:hover,
+.ghost-btn:focus-visible,
+.ghost-link:hover,
+.ghost-link:focus-visible {
+  border-color: var(--ds-border-strong);
+  color: var(--ds-heading);
+  outline: 0;
 }
 
 .hint {

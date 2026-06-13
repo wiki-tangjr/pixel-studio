@@ -72,7 +72,7 @@ export const agentNavItems = [
 export const userShellNote = {
   eyebrow: 'PIXEL WORKFLOW',
   title: '先选行业，再做创作',
-  text: '后台会给每个行业配置隐藏提示词，前台用户只要说清需求，就能稳定输出可交付图片。'
+  text: '说清需求即可，行业模板会自动补全专业参数，稳定输出可交付图片。'
 }
 
 export const adminShellNote = {

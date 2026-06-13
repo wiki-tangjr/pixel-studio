@@ -131,7 +131,7 @@ const rules = [
 }
 
 .rule-card.dark h2 {
-  color: #fff;
+  color: var(--ds-primary-text);
 }
 
 .rule-card p {
@@ -140,7 +140,7 @@ const rules = [
 }
 
 .rule-card.dark p {
-  color: rgba(255, 255, 255, 0.74);
+  color: color-mix(in srgb, var(--ds-primary-text) 74%, transparent);
 }
 
 .nav-btn {
@@ -153,6 +153,11 @@ const rules = [
   font-weight: 850;
   display: inline-flex;
   align-items: center;
+  transition: background var(--ds-motion-fast) var(--ds-ease);
+}
+
+.nav-btn:hover {
+  background: var(--ds-secondary-hover);
 }
 
 @media (max-width: 1180px) {

@@ -4,7 +4,7 @@
     :nav-items="userNavItems"
     :note="userShellNote"
     subtitle="我的作品"
-    title="像素工坊"
+    title="像素群岛"
     variant="user"
   >
     <div class="mw">
@@ -192,6 +192,8 @@
 </template>
 
 <script setup lang="ts">
+useHead({ title: '我的作品' })
+
 import { Search, Grid3x3, LayoutList, Download, Heart, RefreshCw, Check, Sparkles, Image as ImageIcon } from 'lucide-vue-next'
 import { userNavItems, userShellNote } from '../../utils/pixelNav'
 import { studioSceneLabel } from '../../utils/studioCatalog'
@@ -201,7 +203,7 @@ definePageMeta({ middleware: ['auth'] })
 const { apiFetch } = useApiClient()
 const { notifySuccess, notifyWarning } = useAppFeedback()
 const router = useRouter()
-const siteLogo = '/brand/pixel-workshop-logo.svg'
+const siteLogo = '/brand/pixel-islands-logo.svg'
 
 const works = ref<any[]>([])
 const loading = ref(true)
@@ -351,18 +353,16 @@ function formatDate(value: string) {
   padding: 0 16px;
   border: 0;
   border-radius: var(--ds-radius-control);
-  background: var(--ds-accent);
-  color: #fff;
+  background: var(--ds-primary);
+  color: var(--ds-primary-text);
   font-size: 14px;
   font-weight: 760;
   text-decoration: none;
   cursor: pointer;
-  transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+  transition: background var(--ds-motion) var(--ds-ease), box-shadow var(--ds-motion) var(--ds-ease);
 }
 .mw-cta:hover {
-  background: var(--ds-accent-strong);
-  transform: translateY(-1px);
-  box-shadow: 0 12px 26px color-mix(in srgb, var(--ds-accent) 36%, transparent);
+  background: var(--ds-primary-hover);
 }
 
 /* Tabs */
@@ -375,14 +375,14 @@ function formatDate(value: string) {
 }
 .mw-tabs button {
   position: relative;
-  padding: 9px 16px;
+  padding: 8px 16px;
   border: 0;
   background: transparent;
   color: var(--ds-muted);
   font-size: 14px;
   font-weight: 720;
   cursor: pointer;
-  transition: color 160ms ease;
+  transition: color var(--ds-motion) var(--ds-ease);
 }
 .mw-tabs button::after {
   content: '';
@@ -390,7 +390,7 @@ function formatDate(value: string) {
   left: 0; right: 0; bottom: -1px;
   height: 2px;
   background: transparent;
-  transition: background 160ms ease;
+  transition: background var(--ds-motion) var(--ds-ease);
 }
 .mw-tabs button:hover { color: var(--ds-heading); }
 .mw-tabs button.active { color: var(--ds-accent-strong); }
@@ -416,7 +416,7 @@ function formatDate(value: string) {
   border-radius: var(--ds-radius-control);
   background: var(--ds-bg-soft);
   color: var(--ds-muted);
-  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+  transition: border-color var(--ds-motion) var(--ds-ease), box-shadow var(--ds-motion) var(--ds-ease), background var(--ds-motion) var(--ds-ease);
 }
 .mw-search:focus-within {
   border-color: color-mix(in srgb, var(--ds-accent) 46%, var(--ds-border));
@@ -450,10 +450,10 @@ function formatDate(value: string) {
   font-size: 12px;
   font-weight: 720;
   cursor: pointer;
-  transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+  transition: background var(--ds-motion) var(--ds-ease), color var(--ds-motion) var(--ds-ease);
 }
-.mw-scenes button:hover { color: var(--ds-heading); transform: translateY(-1px); }
-.mw-scenes button.active { background: var(--ds-accent); color: #fff; }
+.mw-scenes button:hover { color: var(--ds-heading); }
+.mw-scenes button.active { background: var(--ds-accent-soft); color: var(--ds-accent-strong); }
 .mw-view {
   display: flex;
   align-items: center;
@@ -470,7 +470,7 @@ function formatDate(value: string) {
   background: var(--ds-surface);
   color: var(--ds-muted);
   cursor: pointer;
-  transition: background 160ms ease, color 160ms ease;
+  transition: background var(--ds-motion) var(--ds-ease), color var(--ds-motion) var(--ds-ease);
 }
 .mw-view button:hover { color: var(--ds-heading); }
 .mw-view button.active { background: var(--ds-accent-soft); color: var(--ds-accent-strong); border-color: color-mix(in srgb, var(--ds-accent) 40%, var(--ds-border)); }
@@ -501,12 +501,12 @@ function formatDate(value: string) {
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  transition: background 160ms ease, border-color 160ms ease;
+  transition: background var(--ds-motion) var(--ds-ease), border-color var(--ds-motion) var(--ds-ease);
 }
 .mw-batch__actions button:hover { border-color: var(--ds-border-strong); background: var(--ds-surface-2); }
 .mw-batch__cancel { border: 0 !important; background: transparent !important; color: var(--ds-muted) !important; }
 
-.mw-fade-enter-active, .mw-fade-leave-active { transition: opacity 180ms ease, transform 180ms ease; }
+.mw-fade-enter-active, .mw-fade-leave-active { transition: opacity var(--ds-motion) var(--ds-ease), transform var(--ds-motion) var(--ds-ease); }
 .mw-fade-enter-from, .mw-fade-leave-to { opacity: 0; transform: translateY(-6px); }
 
 /* Grid */
@@ -522,7 +522,7 @@ function formatDate(value: string) {
   border-radius: var(--ds-radius-card);
   background: var(--ds-surface);
   box-shadow: var(--ds-shadow);
-  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  transition: transform var(--ds-motion) var(--ds-ease), box-shadow var(--ds-motion) var(--ds-ease), border-color var(--ds-motion) var(--ds-ease);
 }
 .mw-card:hover {
   transform: translateY(-2px);
@@ -543,7 +543,7 @@ function formatDate(value: string) {
   color: #fff;
   cursor: pointer;
   opacity: 0;
-  transition: opacity 160ms ease, background 160ms ease, border-color 160ms ease;
+  transition: opacity var(--ds-motion) var(--ds-ease), background var(--ds-motion) var(--ds-ease), border-color var(--ds-motion) var(--ds-ease);
 }
 .mw-card:hover .mw-check { opacity: 1; }
 .mw-check.checked { opacity: 1; background: var(--ds-accent); border-color: var(--ds-accent); }
@@ -554,7 +554,7 @@ function formatDate(value: string) {
   cursor: pointer;
   background: var(--ds-surface-2);
 }
-.mw-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 260ms ease; }
+.mw-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform var(--ds-motion) var(--ds-ease); }
 .mw-card:hover .mw-media img { transform: scale(1.03); }
 .mw-media__hover {
   position: absolute;
@@ -565,7 +565,7 @@ function formatDate(value: string) {
   gap: 8px;
   background: rgba(0, 0, 0, .42);
   opacity: 0;
-  transition: opacity 150ms ease;
+  transition: opacity var(--ds-motion-fast) var(--ds-ease);
 }
 .mw-card:hover .mw-media__hover { opacity: 1; }
 .mw-media__hover button {
@@ -578,9 +578,10 @@ function formatDate(value: string) {
   background: rgba(255, 255, 255, .2);
   color: #fff;
   cursor: pointer;
-  transition: background 150ms ease;
+  transition: background var(--ds-motion-fast) var(--ds-ease);
 }
 .mw-media__hover button:hover { background: rgba(255, 255, 255, .32); }
+.mw-media__hover button:active { transform: scale(.92); }
 .mw-info { padding: 12px 13px; }
 .mw-info__row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .mw-info__text { min-width: 0; }
@@ -599,9 +600,10 @@ function formatDate(value: string) {
   flex: 0 0 auto;
   color: var(--ds-subtle);
   cursor: pointer;
-  transition: color 150ms ease, transform 150ms ease;
+  transition: color var(--ds-motion-fast) var(--ds-ease), transform var(--ds-motion-fast) var(--ds-ease);
 }
-.mw-fav-dot:hover { color: var(--ds-accent); transform: scale(1.1); }
+.mw-fav-dot:hover { color: var(--ds-accent); }
+.mw-fav-dot:active { transform: scale(.88); }
 .mw-filled { fill: currentColor; color: var(--ds-accent); }
 
 /* List */
@@ -622,7 +624,7 @@ function formatDate(value: string) {
 }
 .mw-list__ops { text-align: right !important; }
 .mw-list__check { width: 44px; }
-.mw-list tbody tr { border-bottom: 1px solid var(--ds-border); transition: background 140ms ease; }
+.mw-list tbody tr { border-bottom: 1px solid var(--ds-border); transition: background var(--ds-motion-fast) var(--ds-ease); }
 .mw-list tbody tr:last-child { border-bottom: 0; }
 .mw-list tbody tr:hover { background: var(--ds-bg-soft); }
 .mw-list td { padding: 11px 14px; font-size: 13px; color: var(--ds-text); }
@@ -641,9 +643,10 @@ function formatDate(value: string) {
   background: transparent;
   color: var(--ds-muted);
   cursor: pointer;
-  transition: background 150ms ease, color 150ms ease;
+  transition: background var(--ds-motion-fast) var(--ds-ease), color var(--ds-motion-fast) var(--ds-ease);
 }
 .mw-list__actions button:hover { background: var(--ds-surface-2); color: var(--ds-heading); }
+.mw-list__actions button:active { transform: scale(.92); }
 .mw-list input[type='checkbox'] { accent-color: var(--ds-accent); width: 15px; height: 15px; cursor: pointer; }
 
 /* Empty */
@@ -670,7 +673,7 @@ function formatDate(value: string) {
   display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px;
   border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control);
   color: var(--ds-muted); font-size: 14px; font-weight: 720; text-decoration: none;
-  transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+  transition: color var(--ds-motion) var(--ds-ease), border-color var(--ds-motion) var(--ds-ease), background var(--ds-motion) var(--ds-ease);
 }
 .mw-empty__link:hover { color: var(--ds-accent-strong); border-color: color-mix(in srgb, var(--ds-accent) 40%, var(--ds-border)); background: var(--ds-accent-soft); }
 
@@ -685,9 +688,9 @@ function formatDate(value: string) {
   display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 22px;
   border: 1px solid var(--ds-border); border-radius: 12px; background: var(--ds-surface);
   color: var(--ds-heading); font-size: 14px; font-weight: 720; cursor: pointer;
-  transition: border-color .15s ease, transform .15s ease, background .15s ease;
+  transition: border-color var(--ds-motion) var(--ds-ease), background var(--ds-motion) var(--ds-ease);
 }
-.mw-more button:hover { border-color: var(--ds-accent); transform: translateY(-1px); }
+.mw-more button:hover { border-color: var(--ds-border-strong); background: var(--ds-surface-2); }
 .mw-more small { color: var(--ds-muted); font-size: 12px; font-weight: 500; }
 
 /* 触屏设备（无 hover）：常显卡片操作、放大可点区域，避免下载/收藏等关键操作在手机上不可达 */

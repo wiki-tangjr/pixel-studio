@@ -5,7 +5,7 @@
     :note="adminShellNote"
     brand-to="/admin"
     subtitle="连接器管理"
-    title="像素工坊"
+    title="像素群岛"
     variant="admin"
   >
     <section class="px-page-head">
@@ -82,7 +82,7 @@ type Connector = {
   last_result?: string
 }
 
-const siteLogo = '/brand/pixel-workshop-logo.svg'
+const siteLogo = '/brand/pixel-islands-logo.svg'
 const { apiFetch } = useApiClient()
 const { notifySuccess, notifyError } = useAppFeedback()
 const connectors = ref<Connector[]>([])

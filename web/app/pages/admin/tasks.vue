@@ -5,7 +5,7 @@
     :note="adminShellNote"
     brand-to="/admin"
     subtitle="任务记录"
-    title="像素工坊"
+    title="像素群岛"
     variant="admin"
   >
     <div class="at">
@@ -79,7 +79,7 @@ import { adminNavItems, adminShellNote } from '../../utils/pixelNav'
 definePageMeta({ middleware: ['admin'] })
 
 const { apiFetch } = useApiClient()
-const siteLogo = '/brand/pixel-workshop-logo.svg'
+const siteLogo = '/brand/pixel-islands-logo.svg'
 
 const tasks = ref<any[]>([])
 const loading = ref(false)
@@ -135,21 +135,22 @@ async function refresh() { await load() }
 .at-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
 .at-stat { border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); padding: 16px 18px; }
 .at-stat__label { color: var(--ds-muted); font-size: 12px; margin-bottom: 6px; }
-.at-stat__value { color: var(--ds-heading); font-size: 22px; font-weight: 800; }
+.at-stat__value { color: var(--ds-heading); font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .at-stat__sub { color: var(--ds-subtle); font-size: 12px; margin-top: 3px; }
 .at-toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
 .at-search { display: flex; align-items: center; gap: 8px; width: 280px; min-height: 40px; padding: 0 12px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); background: var(--ds-bg-soft); color: var(--ds-muted); }
 .at-search:focus-within { border-color: color-mix(in srgb, var(--ds-accent) 46%, var(--ds-border)); background: var(--ds-surface); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-accent) 10%, transparent); }
 .at-search input { flex: 1; min-width: 0; border: 0; background: transparent; outline: 0; color: var(--ds-text); font-size: 13px; font-weight: 600; }
 .at-select { min-height: 40px; padding: 0 12px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); background: var(--ds-surface); color: var(--ds-text); font-size: 13px; font-weight: 600; cursor: pointer; }
-.at-table-wrap { overflow: hidden; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); }
-.at-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.at-table-wrap { overflow-x: auto; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); }
+.at-table { width: 100%; min-width: 720px; border-collapse: collapse; table-layout: fixed; }
 .at-table thead tr { background: var(--ds-bg-soft); border-bottom: 1px solid var(--ds-border); }
 .at-table th { padding: 11px 16px; text-align: left; color: var(--ds-muted); font-size: 12px; font-weight: 760; }
 .at-table th:first-child { width: 38%; }
 .at-table th.c, .at-table td.c { text-align: center; }
 .at-table td { padding: 12px 16px; font-size: 13px; color: var(--ds-text); border-bottom: 1px solid var(--ds-border); }
 .at-table tbody tr:last-child td { border-bottom: 0; }
+.at-table tbody tr { transition: background var(--ds-motion-fast) var(--ds-ease); }
 .at-table tbody tr:hover { background: var(--ds-bg-soft); }
 .at-task { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .at-id { color: var(--ds-subtle); font-size: 12px; flex: 0 0 auto; }
@@ -157,9 +158,9 @@ async function refresh() { await load() }
 .at-muted { color: var(--ds-muted); }
 .at-nowrap { white-space: nowrap; }
 .at-badge { display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-.at-badge.ok { background: color-mix(in srgb, #16A34A 15%, transparent); color: #16A34A; }
+.at-badge.ok { background: var(--ds-success-soft); color: var(--ds-success); }
 .at-badge.warn { background: var(--ds-accent-soft); color: var(--ds-accent-strong); }
-.at-badge.err { background: color-mix(in srgb, #DC2626 14%, transparent); color: #DC2626; }
+.at-badge.err { background: var(--ds-danger-soft); color: var(--ds-danger); }
 .at-empty { text-align: center; color: var(--ds-muted); padding: 36px; }
 .at-foot { display: flex; align-items: center; justify-content: space-between; padding: 12px 2px; color: var(--ds-muted); font-size: 13px; }
 @media (max-width: 1100px) { .at-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

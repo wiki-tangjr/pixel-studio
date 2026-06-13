@@ -5,7 +5,7 @@
     :note="adminShellNote"
     brand-to="/admin"
     subtitle="总管理后台"
-    title="像素工坊"
+    title="像素群岛"
     variant="admin"
   >
     <section class="px-page-head admin-home-head">
@@ -60,7 +60,7 @@ definePageMeta({
   middleware: ['admin']
 })
 
-const siteLogo = '/brand/pixel-workshop-logo.svg'
+const siteLogo = '/brand/pixel-islands-logo.svg'
 
 const adminCards = [
   {
@@ -304,7 +304,7 @@ const adminSections = sectionConfig.map((section) => ({
   background: var(--ds-surface);
   color: inherit;
   text-decoration: none;
-  transition: border-color var(--ds-motion-fast) ease, background var(--ds-motion-fast) ease, transform var(--ds-motion-fast) ease;
+  transition: border-color var(--ds-motion) var(--ds-ease), background var(--ds-motion) var(--ds-ease), transform var(--ds-motion) var(--ds-ease), box-shadow var(--ds-motion) var(--ds-ease);
 }
 
 .admin-priority-card {
@@ -322,9 +322,10 @@ const adminSections = sectionConfig.map((section) => ({
 
 .admin-priority-card:hover,
 .admin-link-card:hover {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
   border-color: var(--ds-border-strong);
   background: color-mix(in srgb, var(--ds-surface) 72%, var(--ds-bg));
+  box-shadow: var(--ds-shadow-lg);
 }
 
 .admin-priority-card span {

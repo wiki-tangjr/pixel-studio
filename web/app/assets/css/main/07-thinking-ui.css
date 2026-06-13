@@ -556,9 +556,9 @@ html body :where(.ds-segmented-motion)::before {
     width var(--ds-motion-slow) var(--ds-ease),
     top var(--ds-motion-slow) var(--ds-ease),
     bottom var(--ds-motion-slow) var(--ds-ease),
-    opacity var(--ds-motion-fast) ease,
-    background var(--ds-motion) ease,
-    border-color var(--ds-motion) ease;
+    opacity var(--ds-motion-fast) var(--ds-ease),
+    background var(--ds-motion) var(--ds-ease),
+    border-color var(--ds-motion) var(--ds-ease);
 }
 
 html body :where(.ds-segmented-motion--free-y)::before {
@@ -570,9 +570,9 @@ html body :where(.ds-segmented-motion--free-y)::before {
     transform var(--ds-motion-slow) var(--ds-ease),
     width var(--ds-motion-slow) var(--ds-ease),
     height var(--ds-motion-slow) var(--ds-ease),
-    opacity var(--ds-motion-fast) ease,
-    background var(--ds-motion) ease,
-    border-color var(--ds-motion) ease;
+    opacity var(--ds-motion-fast) var(--ds-ease),
+    background var(--ds-motion) var(--ds-ease),
+    border-color var(--ds-motion) var(--ds-ease);
 }
 
 html body .ds-segmented-motion.is-ready > button.active,
@@ -609,13 +609,9 @@ html body :where(.ds-segmented-motion) > :where(button, a, .status-tab) {
   line-height: 1 !important;
   box-shadow: none !important;
   transition:
-    color var(--ds-motion) ease,
+    color var(--ds-motion) var(--ds-ease),
     transform var(--ds-motion-fast) var(--ds-ease),
-    opacity var(--ds-motion) ease !important;
-}
-
-html body :where(.ds-segmented-motion) > :where(button, a, .status-tab):hover {
-  transform: translateY(-1px) !important;
+    opacity var(--ds-motion) var(--ds-ease) !important;
 }
 
 html body :where(.ds-segmented-motion.is-ready) > :where(button.active, a.active, .status-tab.active, [aria-selected="true"]) {
@@ -774,13 +770,7 @@ html body :where(.px-tabbar.ds-segmented-motion, .auth-tabs.ds-segmented-motion,
 }
 
 html body :where(button, a, .status-tab) :where(svg, .home-icon) {
-  transition:
-    color var(--ds-motion) ease,
-    transform var(--ds-motion-fast) var(--ds-ease);
-}
-
-html body :where(button:hover, a:hover, .status-tab:hover) :where(svg, .home-icon) {
-  transform: translateY(-0.5px);
+  transition: color var(--ds-motion) var(--ds-ease);
 }
 
 @media (prefers-reduced-motion: reduce) {

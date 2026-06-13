@@ -11,7 +11,7 @@
       <div>
         <p class="px-eyebrow">DESKTOP HELPER</p>
         <h1>桌面助手与浏览器插件</h1>
-        <p>预留本地素材拖拽、批量上传、任务提醒和网页素材收藏能力。当前不伪造真实安装包。</p>
+        <p>预留本地素材拖拽、批量上传、任务提醒和网页素材收藏能力。正式版客户端上线后将在此提供下载。</p>
       </div>
       <div class="px-actions">
         <button class="px-btn-secondary" type="button" @click="load">
@@ -54,8 +54,8 @@ type Release = {
   notes: string[]
 }
 
-const siteTitle = '像素工坊'
-const siteLogo = '/brand/pixel-workshop-logo.svg'
+const siteTitle = '像素群岛'
+const siteLogo = '/brand/pixel-islands-logo.svg'
 const { apiFetch } = useApiClient()
 const { notifyError } = useAppFeedback()
 const releases = ref<Release[]>([])
@@ -77,6 +77,18 @@ onMounted(load)
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
+}
+
+@media (max-width: 900px) {
+  .client-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .client-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .client-card {

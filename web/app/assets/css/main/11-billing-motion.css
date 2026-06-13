@@ -408,14 +408,42 @@ html body :where(
   box-shadow: none !important;
 }
 
+/* 首页顶栏右侧按钮需要比通用按钮更紧凑，避免登录/开始创作/主题切换显得偏高。 */
+html body .lp-navwrap .proto-nav__actions :where(.proto-link, .proto-primary) {
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  line-height: 1 !important;
+}
+
+html body .lp-navwrap .proto-nav__actions .proto-theme {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  max-width: 34px !important;
+  max-height: 34px !important;
+}
+
 html body :where(.px-btn, .primary-btn, .proto-primary, .topbar-link) {
   background: var(--ds-primary) !important;
   color: var(--ds-primary-text) !important;
 }
 
+/* 次级按钮去金（2026-06 设计打磨）：原实金底是后台/代理端最大的「土豪金」来源，
+   改为边框态；金色留给图标与文字点缀。 */
 html body :where(.px-btn-secondary, .mini-btn) {
-  background: var(--ds-accent) !important;
-  color: #fffdf8 !important;
+  background: transparent !important;
+  color: var(--ds-text) !important;
+  border: 1px solid var(--ds-border) !important;
+  box-shadow: none !important;
+}
+
+html body :where(.px-btn-secondary, .mini-btn):hover {
+  background: var(--ds-surface-2) !important;
+  border-color: var(--ds-border-strong) !important;
 }
 
 html body :where(.px-btn-ghost, .nav-btn, .text-btn) {
@@ -434,9 +462,10 @@ html body :where(.px-page-head, .workbench-topbar, .admin-home__hero) {
   padding: clamp(18px, 2vw, 26px) !important;
 }
 
+/* 页头从「海报字号」收敛为克制的 22-26px（2026-06 设计打磨：简约奢侈，层级让给内容） */
 html body :where(.px-page-head h1, .workbench-topbar h1, .admin-home__hero h1) {
-  font-size: clamp(26px, 2.25vw, 38px) !important;
-  letter-spacing: -0.025em !important;
+  font-size: clamp(22px, 1.6vw, 26px) !important;
+  letter-spacing: -0.02em !important;
 }
 
 html body :where(.px-metric, .metric-card) {
@@ -517,8 +546,9 @@ html body :where(button:disabled, button:disabled:hover, button:disabled:active)
 }
 
 html body :where(a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible) {
-  outline: none !important;
-  box-shadow: 0 0 0 3px var(--ds-focus-ring) !important;
+  outline: 2px solid var(--ds-focus-outline) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -551,6 +581,16 @@ html body :where(a:focus-visible, button:focus-visible, input:focus-visible, tex
   ) {
     min-width: 44px !important;
     min-height: 44px !important;
+  }
+}
+
+/* 输入控件触屏补偿：03-linear-system 把全站 input 压到 36px/13px（桌面紧凑视觉），
+   但 iOS 聚焦 <16px 输入框会触发页面自动放大，且 36px 低于触控目标基线。
+   触屏设备统一抬到 44px/16px（2026-06 审查整改）。 */
+@media (hover: none) and (pointer: coarse) {
+  html body :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+    min-height: 44px !important;
+    font-size: 16px !important;
   }
 }
 
@@ -587,10 +627,11 @@ html body :where(
    入场/揭示元素显式关闭，避免前庭敏感用户看到内容延迟数百毫秒后才闪现。
    ============================================================ */
 
-/* 1) 路由切换：纯透明度淡入淡出（不位移→不抖动布局）；mode=out-in 旧页先退场 */
-.page-enter-active { transition: opacity 150ms var(--ds-ease); }
-.page-leave-active { transition: opacity 90ms var(--ds-ease); }
-.page-enter-from,
+/* 1) 路由切换：新页淡入 + 8px 上浮（out-in 旧页先退场，transform 不影响布局无 CLS）；
+   退场快于入场（≈50%）符合 Material 退出节奏。 */
+.page-enter-active { transition: opacity 220ms var(--ds-ease), transform 260ms var(--ds-ease); }
+.page-leave-active { transition: opacity 110ms var(--ds-ease); }
+.page-enter-from { opacity: 0; transform: translateY(8px); }
 .page-leave-to { opacity: 0; }
 
 /* 2) Shell 内容级联入场：shell → 页面包裹层 → 各内容区块逐个上浮淡入。

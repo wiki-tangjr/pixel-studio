@@ -4,7 +4,7 @@
     :nav-items="userNavItems"
     :note="userShellNote"
     subtitle="行业入口"
-    title="像素工坊"
+    title="像素群岛"
     variant="user"
   >
     <section class="px-page-head">
@@ -46,7 +46,7 @@ import { studioScenes } from '../utils/studioCatalog'
 
 definePageMeta({ middleware: ['auth'] })
 
-const siteLogo = '/brand/pixel-workshop-logo.svg'
+const siteLogo = '/brand/pixel-islands-logo.svg'
 const scenes = studioScenes
 </script>
 
@@ -81,7 +81,7 @@ const scenes = studioScenes
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 640ms ease;
+  transition: transform var(--ds-motion-slow) var(--ds-ease);
 }
 
 .industry-card:hover img {
@@ -103,8 +103,8 @@ const scenes = studioScenes
 .industry-card h2 {
   margin: 10px 0 0;
   color: var(--luxury-navy);
-  font-size: clamp(30px, 3vw, 46px);
-  line-height: 1.04;
+  font-size: clamp(20px, 1.8vw, 24px);
+  line-height: 1.25;
 }
 
 .industry-card p {

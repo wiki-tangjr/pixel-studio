@@ -2,13 +2,12 @@
   <AppAgentShell subtitle="佣金结算">
     <section class="px-page-head">
       <div>
-        <p class="px-eyebrow">SETTLEMENTS</p>
         <h1>佣金结算</h1>
         <p>查看可结算佣金、历史提现和结算状态。</p>
       </div>
       <div class="px-actions">
         <NuxtLink class="px-btn-ghost" to="/agent/earnings">收益订单</NuxtLink>
-        <NuxtLink class="px-btn-secondary" to="/affiliate">发起提现</NuxtLink>
+        <NuxtLink class="px-btn" to="/affiliate">发起提现</NuxtLink>
       </div>
     </section>
 
@@ -17,12 +16,12 @@
         <p class="px-eyebrow">AVAILABLE</p>
         <AppSkeleton v-if="!ready" height="40px" width="160px" radius="10px" />
         <h2 v-else>¥{{ overview.available_commission || overview.commission_month || 0 }}</h2>
-        <p>佣金记录、提现申请与管理员审核状态已走本地接口，生产环境接真实打款通道即可。</p>
+        <p>可结算金额按已确认的返佣记录实时汇总，提现申请提交后会进入人工审核。</p>
       </article>
       <article class="px-card">
         <p class="px-eyebrow">RULE</p>
         <h2>结算规则</h2>
-        <p class="px-muted">默认按一级和二级返佣记录汇总，可在运营设置中调整比例。</p>
+        <p class="px-muted">默认按一级和二级返佣记录汇总，具体比例以平台当前的结算策略为准。</p>
       </article>
     </section>
 
@@ -92,8 +91,35 @@ function statusLabel(value: string) {
 </script>
 
 <style scoped>
+/* 页头与新版代理页统一：22px 标题、无大卡片底（覆盖全局 px-page-head 旧样式） */
+section.px-page-head {
+  min-height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+section.px-page-head h1 {
+  margin: 0 0 4px !important;
+  font-size: 22px !important;
+  font-weight: 760 !important;
+  line-height: 1.1 !important;
+  letter-spacing: 0 !important;
+}
+
+/* 可结算金额是页面最重要的数字：加大加重 + 等宽数字 */
+.px-dark-card h2 {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
 .record-row {
   grid-template-columns: minmax(0, 1fr) 120px 140px 96px;
+  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 900px) {

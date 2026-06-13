@@ -2,7 +2,6 @@
   <AppAgentShell subtitle="代理设置">
     <section class="px-page-head">
       <div>
-        <p class="px-eyebrow">AGENT SETTINGS</p>
         <h1>品牌、域名与定价</h1>
         <p>配置代理品牌、白标域名和零售价策略。敏感权限仍由总后台控制。</p>
       </div>
@@ -147,6 +146,35 @@ async function addDomain() {
 </script>
 
 <style scoped>
+/* 页头与新版代理页统一：22px 标题、无大卡片底（覆盖全局 px-page-head 旧样式） */
+section.px-page-head {
+  min-height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+section.px-page-head h1 {
+  margin: 0 0 4px !important;
+  font-size: 22px !important;
+  font-weight: 760 !important;
+  line-height: 1.1 !important;
+  letter-spacing: 0 !important;
+}
+
+/* 金色实底次级按钮 → 边框态（金色仅作点缀） */
+.px-btn-secondary {
+  border: 1px solid var(--ds-border) !important;
+  background: transparent !important;
+  color: var(--ds-text) !important;
+}
+.px-btn-secondary:hover {
+  border-color: var(--ds-border-strong) !important;
+  background: var(--ds-surface-2) !important;
+}
+
 .domain-list {
   display: grid;
   gap: 10px;

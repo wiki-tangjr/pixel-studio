@@ -56,6 +56,10 @@ func isBlockedSSRFIP(ip net.IP) bool {
 	return false
 }
 
+func ssrfLocalhostAllowedForTests() bool {
+	return AppEnv() == "test" || strings.HasSuffix(os.Args[0], ".test") || (!IsReleaseEnv() && EnvBool("APP_ALLOW_LOCAL_MODEL_GATEWAY", false))
+}
+
 // ssrfSafeHTTPClient 返回带 SSRF 防护的 HTTP 客户端：在连接层(解析后真实 IP)校验目标地址，
 // 拒绝内网/回环/169.254 云元数据等；并限制重定向跳数。Control 在每次拨号(含重定向)都复校，防 DNS rebinding。
 func ssrfSafeHTTPClient(timeout time.Duration) *http.Client {
@@ -66,7 +70,11 @@ func ssrfSafeHTTPClient(timeout time.Duration) *http.Client {
 			if err != nil {
 				return err
 			}
-			if isBlockedSSRFIP(net.ParseIP(host)) {
+			ip := net.ParseIP(host)
+			if ssrfLocalhostAllowedForTests() && ip != nil && ip.IsLoopback() {
+				return nil
+			}
+			if isBlockedSSRFIP(ip) {
 				return fmt.Errorf("禁止访问内网/保留地址: %s", host)
 			}
 			return nil
@@ -209,7 +217,7 @@ func CallImageModel(backend ModelBackendConfig, prompt string, n int, size strin
 	if timeout <= 0 {
 		timeout = 240 // 图像模型（如 gpt-image-2）出图较慢，给足时间；生产建议改异步 worker
 	}
-	client := &http.Client{Timeout: time.Duration(timeout) * time.Second}
+	client := ssrfSafeHTTPClient(time.Duration(timeout) * time.Second)
 	resp, err := client.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("模型网关请求失败: %w", err)
@@ -304,7 +312,7 @@ func CallTextModel(backend ModelBackendConfig, systemPrompt, userPrompt string) 
 	if timeout <= 0 {
 		timeout = 180
 	}
-	client := &http.Client{Timeout: time.Duration(timeout) * time.Second}
+	client := ssrfSafeHTTPClient(time.Duration(timeout) * time.Second)
 	resp, err := client.Do(req)
 	if err != nil {
 		return "", fmt.Errorf("模型网关请求失败: %w", err)
@@ -533,7 +541,7 @@ func CallImageEdit(backend ModelBackendConfig, prompt string, imageData []byte, 
 	if timeout <= 0 {
 		timeout = 300
 	}
-	client := &http.Client{Timeout: time.Duration(timeout) * time.Second}
+	client := ssrfSafeHTTPClient(time.Duration(timeout) * time.Second)
 	resp, err := client.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("模型网关请求失败: %w", err)
@@ -873,7 +881,7 @@ func finalizeVideoURL(backend ModelBackendConfig, base, rawURL, jobID string, ta
 		return "", err
 	}
 	req.Header.Set("Authorization", "Bearer "+strings.TrimSpace(backend.APIKey))
-	client := &http.Client{Timeout: 180 * time.Second}
+	client := ssrfSafeHTTPClient(180 * time.Second)
 	resp, err := client.Do(req)
 	if err != nil {
 		return "", fmt.Errorf("下载视频失败: %w", err)
@@ -926,7 +934,7 @@ func CallVideoModel(backend ModelBackendConfig, task TaskRecord) (string, error)
 		timeout = EnvInt("VIDEO_GENERATE_TIMEOUT_SECONDS", 600)
 	}
 	deadline := time.Now().Add(time.Duration(timeout) * time.Second)
-	client := &http.Client{Timeout: 90 * time.Second}
+	client := ssrfSafeHTTPClient(90 * time.Second)
 
 	submit, err := http.NewRequest(http.MethodPost, base+"/v1/videos", &buf)
 	if err != nil {

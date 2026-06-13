@@ -80,9 +80,7 @@
   transition-duration: var(--ds-motion) !important;
 }
 
-:where(a:hover, button:hover) {
-  transform: translateY(-1px);
-}
+/* 全局链接/按钮 hover 位移已移除（2026-06 设计打磨：跳动显廉价，反馈走颜色过渡） */
 
 :where(a:has(img):hover, button:has(img):hover) {
   transform: translateY(-2px);
@@ -810,26 +808,7 @@ body {
     box-shadow var(--ds-motion) var(--ds-ease) !important;
 }
 
-:where(
-  .px-btn,
-  .px-btn-secondary,
-  .px-btn-ghost,
-  .primary-btn,
-  .secondary-btn,
-  .ghost-btn,
-  .danger-btn,
-  .save-btn,
-  .mini-btn,
-  .nav-btn,
-  .action-btn,
-  .icon-btn,
-  .home-generator__tabs button,
-  .case-gallery__filters button,
-  .case-gallery__ratio-filters button,
-  .case-gallery__subfilters button
-):hover {
-  transform: translateY(-1px);
-}
+/* 按钮 hover 位移已移除（2026-06 设计打磨：契约规定按钮 hover 不位移，反馈走颜色/背景过渡） */
 
 :where(
   .px-btn,

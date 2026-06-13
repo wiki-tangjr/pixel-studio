@@ -20,8 +20,8 @@ withDefaults(defineProps<{
   subtitle?: string
   logo?: string
 }>(), {
-  title: '像素工坊',
+  title: '像素群岛',
   subtitle: '代理商后台',
-  logo: '/brand/pixel-workshop-logo.svg'
+  logo: '/brand/pixel-islands-logo.svg'
 })
 </script>

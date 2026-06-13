@@ -9,7 +9,7 @@ import (
 
 func RegisterImageRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRepository, businessStore *BusinessStateStore) {
 	image := r.Group("/api/image")
-	image.Use(RequireAuth())
+	image.Use(RequireAuthWithStore(businessStore))
 
 	create := func(taskType string) gin.HandlerFunc {
 		return func(c *gin.Context) {

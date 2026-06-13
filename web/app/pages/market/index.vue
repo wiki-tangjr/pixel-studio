@@ -14,6 +14,8 @@
 </template>
 
 <script setup lang="ts">
+useHead({ title: '资源市场' })
+
 import { Bot, Cpu, FileText, Grid2X2, LayoutTemplate, Sparkles } from 'lucide-vue-next'
 
 type KindMeta = {
@@ -51,33 +53,4 @@ function selectKind(kind: string) {
 
 <style scoped>
 .mkx { min-height: 100vh; background: var(--ds-bg); }
-.mkx-seg-wrap {
-  position: sticky; top: 0; z-index: 30;
-  display: flex; justify-content: center;
-  padding: 12px clamp(16px, 5vw, 56px) 0;
-  background: color-mix(in srgb, var(--ds-bg) 86%, transparent);
-  backdrop-filter: blur(14px);
-}
-.mkx-seg {
-  display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px;
-  padding: 5px; border: 1px solid var(--ds-border); border-radius: 14px; background: var(--ds-surface);
-  box-shadow: var(--ds-shadow-sm, 0 8px 22px rgba(28, 24, 18, .08));
-}
-.mkx-seg__btn {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 8px 15px; border: 0; border-radius: 10px; background: none;
-  color: var(--ds-muted); font-size: 13px; font-weight: 740; cursor: pointer;
-  transition: color .15s, background .15s, box-shadow .15s;
-}
-.mkx-seg__btn:hover { color: var(--ds-heading); }
-.mkx-seg__btn--on {
-  background: var(--ds-accent); color: #fff;
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--ds-accent) 32%, transparent);
-}
-.mkx-seg__btn--on:hover { color: #fff; }
-
-@media (max-width: 560px) {
-  .mkx-seg { width: 100%; }
-  .mkx-seg__btn { flex: 1 1 auto; justify-content: center; }
-}
 </style>

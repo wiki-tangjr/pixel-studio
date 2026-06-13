@@ -10,7 +10,7 @@
       <div class="flex flex-col sm:flex-row gap-3 justify-center">
         <button
           type="button"
-          class="err-primary flex items-center justify-center gap-2 bg-gold-600 hover:bg-gold-500 text-white px-6 py-2.5 rounded-lg font-medium text-sm transition-colors"
+          class="err-primary flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg font-medium text-sm"
           @click="cfg.primary.action"
         >
           <component :is="cfg.primary.icon" class="w-4 h-4" />
@@ -63,7 +63,10 @@ useHead({ title: () => `${cfg.value.code} · ${cfg.value.title}` })
 </script>
 
 <style scoped>
-.err-primary { transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease; }
-.err-primary:hover { transform: scale(1.02); box-shadow: 0 6px 24px rgba(176, 122, 30, 0.35); }
-.err-primary:active { transform: scale(0.98); }
+.err-primary {
+  background: var(--ds-primary);
+  color: var(--ds-primary-text);
+  transition: background-color var(--ds-motion) var(--ds-ease);
+}
+.err-primary:hover { background: var(--ds-primary-hover); }
 </style>

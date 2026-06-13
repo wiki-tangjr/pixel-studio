@@ -20,14 +20,28 @@ export default defineNuxtConfig({
     // 全站路由切换过渡（纯透明度淡入淡出，out-in 旧页先退场，避免布局位移）
     pageTransition: { name: 'page', mode: 'out-in' },
     head: {
-      title: 'AI生图平台',
+      title: 'AI 商业创作平台',
+      titleTemplate: '%s · 像素群岛',
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'description', content: '面向摄影、电商、设计、装修与角色创作的行业化 AI 生图平台' }
+        { name: 'description', content: '像素群岛——面向摄影、电商、设计、装修与角色创作的行业化 AI 创作平台，图像、视频、文案、网站一站式生成。' },
+        { property: 'og:site_name', content: '像素群岛' },
+        { property: 'og:type', content: 'website' },
+        { property: 'og:title', content: '像素群岛 · AI 商业创作平台' },
+        { property: 'og:description', content: '从商品主图、品牌视觉到短视频封面，用统一的 AI 工作流完成创意生成、精修放大与资产沉淀。' },
+        { property: 'og:image', content: '/brand/pixel-islands-logo.png' }
       ],
       link: [
-        { rel: 'icon', type: 'image/svg+xml', href: '/brand/pixel-workshop-logo.svg' },
-        { rel: 'apple-touch-icon', href: '/brand/pixel-workshop-logo.png' }
+        { rel: 'icon', type: 'image/svg+xml', href: '/brand/pixel-islands-logo.svg' },
+        { rel: 'apple-touch-icon', href: '/brand/pixel-islands-logo.png' }
+      ],
+      script: [
+        {
+          // 首帧前同步设定主题，消除暗色用户硬刷新闪白（FOUC）；与 useThemeMode 的 localStorage key 保持一致
+          innerHTML:
+            "try{var t=localStorage.getItem('pixel-studio-theme');if(t==='dark'){document.documentElement.setAttribute('data-theme','dark');document.documentElement.style.colorScheme='dark'}}catch(e){}",
+          tagPosition: 'head'
+        }
       ]
     }
   }

@@ -4,14 +4,14 @@
     :nav-items="userNavItems"
     :note="userShellNote"
     subtitle="外部密钥"
-    title="像素工坊"
+    title="像素群岛"
     variant="user"
   >
     <section class="px-page-head">
       <div>
         <p class="px-eyebrow">EXTERNAL API KEYS</p>
         <h1>独立 API 密钥绑定</h1>
-        <p>余额长期分离：用户可以绑定外部接口密钥，本站只负责调用与记录，不与本站余额合并。</p>
+        <p>绑定外部接口密钥后独立计费，本站只负责调用与记录，不与本站余额合并。</p>
       </div>
       <div class="px-actions">
         <NuxtLink class="px-btn-ghost" to="/account">用户中心</NuxtLink>
@@ -22,8 +22,8 @@
     <section class="keys-grid">
       <article class="px-dark-card mode-card">
         <p class="px-eyebrow">SEPARATED BALANCE</p>
-        <h2>密钥模式可由后台开启或关闭</h2>
-        <p>如果外部接口额度不足，前端会提示用户前往对应中转站充值，本站余额不与外部余额合并。</p>
+        <h2>外部密钥独立计费</h2>
+        <p>外部接口额度不足时，会提示前往对应中转站充值；本站余额不与外部余额合并。</p>
       </article>
 
       <article class="px-card">
@@ -94,7 +94,7 @@ definePageMeta({ middleware: ['auth'] })
 
 const { apiFetch } = useApiClient()
 const { confirmAction, notifySuccess, notifyWarning } = useAppFeedback()
-const siteLogo = '/brand/pixel-workshop-logo.svg'
+const siteLogo = '/brand/pixel-islands-logo.svg'
 const keys = ref<any[]>([])
 const statusText = ref('密钥只在保存时提交，页面列表仅显示脱敏结果。')
 const saving = ref(false)
@@ -154,6 +154,22 @@ async function remove(id: number) {
 </script>
 
 <style scoped>
+/* 页头收敛：与 billing/orders 的 22px 级页头一致（全局层是大海报字号，此处用 !important 压制） */
+.px-page-head h1 {
+  font-size: 22px !important;
+  font-weight: 760 !important;
+  line-height: 1.15 !important;
+  letter-spacing: 0 !important;
+}
+
+/* 金色降为点缀：次级按钮从金底改为边框态 */
+.px-btn-secondary {
+  border: 1px solid var(--ds-border) !important;
+  background: transparent !important;
+  color: var(--ds-text) !important;
+}
+.px-btn-secondary:hover:not(:disabled) { background: var(--ds-surface-2) !important; }
+
 .key-field {
   position: relative;
   display: flex;
@@ -177,7 +193,7 @@ async function remove(id: number) {
   color: var(--ds-muted);
   cursor: pointer;
   padding: 0;
-  transition: color 160ms ease;
+  transition: color var(--ds-motion) var(--ds-ease);
 }
 
 .key-field__toggle:hover {
@@ -191,13 +207,13 @@ async function remove(id: number) {
 }
 
 .mode-card {
-  min-height: 360px;
+  min-height: 0;
   display: grid;
   align-content: center;
 }
 
 .mode-card h2 {
-  font-size: clamp(40px, 4.2vw, 72px);
+  font-size: 22px;
 }
 
 .key-list {
@@ -214,6 +230,11 @@ async function remove(id: number) {
   border-radius: var(--ds-radius-card);
   background: var(--ds-surface-alpha);
   padding: 14px;
+  transition: background var(--ds-motion-fast) var(--ds-ease);
+}
+
+.key-row:hover {
+  background: var(--ds-bg-soft);
 }
 
 .key-row strong {
@@ -237,8 +258,8 @@ async function remove(id: number) {
 }
 
 .danger-btn {
-  background: rgba(193, 59, 40, 0.12);
-  color: #9f2f1d;
+  background: var(--ds-danger-soft);
+  color: var(--ds-danger);
 }
 
 @media (max-width: 1000px) {

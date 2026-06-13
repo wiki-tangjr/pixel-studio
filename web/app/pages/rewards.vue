@@ -11,7 +11,7 @@
       <div>
         <p class="px-eyebrow">CREATOR REWARDS</p>
         <h1>模板征集与创作者激励</h1>
-        <p>投稿模板、提示词和案例，审核通过后获得积分奖励。代理商推广奖励由后台规则统一结算。</p>
+        <p>投稿模板、提示词和案例，审核通过后获得积分奖励。推广奖励按平台规则统一结算。</p>
       </div>
       <div class="px-actions">
         <button class="px-btn-secondary" type="button" @click="load">
@@ -44,7 +44,7 @@
       <div>
         <p class="px-eyebrow">SUBMISSION</p>
         <h2>提交审核</h2>
-        <p class="px-muted">当前只保存沙箱投稿记录，不会公开展示。</p>
+        <p class="px-muted">投稿记录仅自己可见，审核通过后才会公开展示。</p>
       </div>
       <label class="px-label">
         征集计划
@@ -66,6 +66,8 @@
 </template>
 
 <script setup lang="ts">
+useHead({ title: '奖励计划' })
+
 import { LoaderCircle, RefreshCw, Send } from 'lucide-vue-next'
 import { userNavItems, userShellNote } from '../utils/pixelNav'
 
@@ -80,8 +82,8 @@ type RewardProgram = {
   deadline: string
 }
 
-const siteTitle = '像素工坊'
-const siteLogo = '/brand/pixel-workshop-logo.svg'
+const siteTitle = '像素群岛'
+const siteLogo = '/brand/pixel-islands-logo.svg'
 const { apiFetch } = useApiClient()
 const { notifySuccess, notifyError } = useAppFeedback()
 const programs = ref<RewardProgram[]>([])
@@ -128,6 +130,22 @@ onMounted(load)
 </script>
 
 <style scoped>
+/* 页头收敛：与 billing/orders 的 22px 级页头一致（全局层是大海报字号，此处用 !important 压制） */
+.px-page-head h1 {
+  font-size: 22px !important;
+  font-weight: 760 !important;
+  line-height: 1.15 !important;
+  letter-spacing: 0 !important;
+}
+
+/* 金色降为点缀：次级按钮从金底改为边框态 */
+.px-btn-secondary {
+  border: 1px solid var(--ds-border) !important;
+  background: transparent !important;
+  color: var(--ds-text) !important;
+}
+.px-btn-secondary:hover { background: var(--ds-surface-2) !important; }
+
 .reward-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

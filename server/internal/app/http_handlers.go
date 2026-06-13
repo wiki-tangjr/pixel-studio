@@ -191,7 +191,7 @@ func RegisterPublicRoutes(r *gin.Engine, store *ConfigStore, repos *AppRepositor
 		}))
 	})
 	membership := r.Group("/api/membership")
-	membership.Use(RequireAuth())
+	membership.Use(RequireAuthWithStore(repos.Business))
 	membership.GET("/me", func(c *gin.Context) {
 		auth, _ := GetAuthContext(c)
 		config, _ := store.LoadPublicSiteConfig()
@@ -227,7 +227,7 @@ func RegisterPublicRoutes(r *gin.Engine, store *ConfigStore, repos *AppRepositor
 
 	// ---- 实名认证（M6）----
 	realname := r.Group("/api/realname")
-	realname.Use(RequireAuth())
+	realname.Use(RequireAuthWithStore(repos.Business))
 	realname.GET("/status", func(c *gin.Context) {
 		auth, _ := GetAuthContext(c)
 		config, _ := store.LoadPublicSiteConfig()
@@ -258,7 +258,7 @@ func RegisterPublicRoutes(r *gin.Engine, store *ConfigStore, repos *AppRepositor
 		c.JSON(http.StatusOK, SuccessResponse("realname-verified", record))
 	})
 
-	payment.Use(RequireAuth())
+	payment.Use(RequireAuthWithStore(repos.Business))
 	payment.POST("/orders", func(c *gin.Context) {
 		auth, _ := GetAuthContext(c)
 		var payload CreateRechargeOrderRequest
@@ -327,7 +327,7 @@ func RegisterPublicRoutes(r *gin.Engine, store *ConfigStore, repos *AppRepositor
 	})
 
 	wallet := r.Group("/api/wallet")
-	wallet.Use(RequireAuth())
+	wallet.Use(RequireAuthWithStore(repos.Business))
 	wallet.GET("", func(c *gin.Context) {
 		auth, _ := GetAuthContext(c)
 		c.JSON(http.StatusOK, SuccessResponse("wallet-detail", repos.Business.GetWallet(auth.UserID)))
@@ -414,7 +414,7 @@ func RegisterPublicRoutes(r *gin.Engine, store *ConfigStore, repos *AppRepositor
 
 		task := repos.Task.CreateTask(payload)
 		task = repos.Task.UpdateTask(CompleteTaskForLocalPreview(task))
-		c.SetCookie("image_site_guest_trial_used", "1", 86400*30, "/", "", false, true)
+		SetGuestTrialCookie(c)
 		c.JSON(http.StatusOK, SuccessResponse("guest-trial-created", gin.H{
 			"task":      sanitizeTaskForUser(task),
 			"remaining": 0,

@@ -31,7 +31,7 @@
   --gold-300: #E8C66C;
   --gold-400: #D9AA3D;
   --gold-500: #C49226;
-  --gold-600: #B07A1E;
+  --gold-600: #96660F; /* 原 #B07A1E：白字按钮仅 3.7:1，加深至 ≥4.5:1 */
   --gold-700: #8E5F18;
   --gold-800: #724C18;
   --gold-900: #5E3F18;
@@ -56,8 +56,9 @@
   --card-foreground: var(--stone-900);
   --popover: #FFFFFF;
   --popover-foreground: var(--stone-900);
-  --primary: var(--gold-600);
-  --primary-foreground: #FFFFFF;
+  /* 主操作色映射到墨色（2026-06 设计打磨：金色只做点缀，bg-primary 不再渲染金底） */
+  --primary: var(--ds-primary);
+  --primary-foreground: var(--ds-primary-text);
   --secondary: var(--stone-100);
   --secondary-foreground: var(--stone-800);
   --muted: var(--stone-100);
@@ -108,42 +109,47 @@
   --ds-floating: rgba(255, 255, 255, 0.92);
   --ds-text: #1C1A17;
   --ds-heading: #1C1A17;
-  --ds-muted: #7B7770;
-  --ds-subtle: #A9A59C;
-  --ds-placeholder: #A9A59C;
+  /* 对比度修正（2026-06 审查）：muted/subtle/placeholder 须在 --ds-surface-2 上 ≥4.5:1 */
+  --ds-muted: #66625A;
+  --ds-subtle: #6E6A62;
+  --ds-placeholder: #6E6A62;
   --ds-border: #E8E6E0;
   --ds-border-strong: #D3D0C8;
-  --ds-border-focus: rgba(176, 122, 30, 0.5);
+  --ds-border-focus: rgba(150, 102, 15, 0.65);
   --ds-primary: #1C1A17;
   --ds-primary-hover: #2E2B27;
   --ds-secondary: #F4F3EF;
   --ds-secondary-hover: #E8E6E0;
-  --ds-accent: #B07A1E;
+  /* accent 同时作小字文字与白字按钮底，须双向 ≥4.5:1 */
+  --ds-accent: #96660F;
   --ds-accent-strong: #8E5F18;
   --ds-accent-soft: rgba(176, 122, 30, 0.1);
   --ds-accent-tint: #FAF0D4;
-  --ds-info: #B07A1E;
+  --ds-info: #96660F;
   --ds-info-soft: rgba(176, 122, 30, 0.1);
-  --ds-warning: #C49226;
+  --ds-warning: #8A6414;
   --ds-warning-soft: rgba(196, 146, 38, 0.12);
   --ds-focus-ring: rgba(217, 170, 61, 0.4);
+  --ds-focus-outline: #8E5F18;
   --ds-shadow: 0 1px 2px rgba(28, 24, 18, 0.04);
   --ds-shadow-lg: 0 10px 28px rgba(28, 24, 18, 0.08);
   --ds-shadow-xl: 0 18px 54px rgba(28, 24, 18, 0.1);
+  /* 历史代码引用过的别名，防止再次出现引用未定义 token 导致样式静默失效 */
+  --ds-shadow-strong: var(--ds-shadow-lg);
   --ds-sidebar-bg: #FFFFFF;
   --ds-sidebar-text: #2E2B27;
-  --ds-sidebar-muted: #7B7770;
+  --ds-sidebar-muted: #66625A;
   --ds-sidebar-border: #E8E6E0;
   --ds-sidebar-logo-bg: #FAFAF8;
-  --ds-sidebar-icon: #7B7770;
+  --ds-sidebar-icon: #66625A;
   --ds-sidebar-active-bg: #FDF8EE;
   --ds-sidebar-active-text: #1C1A17;
-  --ds-sidebar-active-icon: #B07A1E;
+  --ds-sidebar-active-icon: #96660F;
   --ds-sidebar-active-icon-bg: #FAF0D4;
   --ds-sidebar-note-bg: #FAFAF8;
-  --ds-sidebar-accent: #B07A1E;
-  --luxury-gold: #B07A1E;
-  --luxury-champagne: #B07A1E;
+  --ds-sidebar-accent: #96660F;
+  --luxury-gold: #96660F;
+  --luxury-champagne: #96660F;
 }
 
 :root[data-theme='dark'] {
@@ -157,9 +163,10 @@
   --ds-floating: rgba(28, 27, 24, 0.92);
   --ds-text: #F5F4F0;
   --ds-heading: #F5F4F0;
-  --ds-muted: #8A8780;
-  --ds-subtle: #6F6C66;
-  --ds-placeholder: #6F6C66;
+  /* 对比度修正（2026-06 审查）：暗色 muted/subtle 在 --ds-surface-2 上 ≥4.5:1 */
+  --ds-muted: #9B988F;
+  --ds-subtle: #908D86;
+  --ds-placeholder: #908D86;
   --ds-border: rgba(255, 255, 255, 0.08);
   --ds-border-strong: rgba(255, 255, 255, 0.16);
   --ds-border-focus: rgba(217, 170, 61, 0.46);
@@ -174,6 +181,7 @@
   --ds-accent-tint: rgba(217, 170, 61, 0.18);
   --ds-info: #D9AA3D;
   --ds-focus-ring: rgba(217, 170, 61, 0.22);
+  --ds-focus-outline: #D9AA3D;
   --ds-sidebar-bg: #161614;
   --ds-sidebar-text: #D4D0C8;
   --ds-sidebar-muted: rgba(245, 244, 240, 0.6);
@@ -196,8 +204,8 @@
   --card-foreground: #F5F4F0;
   --popover: #1C1B18;
   --popover-foreground: #F5F4F0;
-  --primary: var(--gold-400);
-  --primary-foreground: var(--stone-900);
+  --primary: var(--ds-primary);
+  --primary-foreground: var(--ds-primary-text);
   --secondary: #2A2926;
   --secondary-foreground: #E0DED8;
   --muted: #252422;

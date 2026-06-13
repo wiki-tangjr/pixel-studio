@@ -87,9 +87,10 @@
             />
           </div>
 
-          <div v-else class="flex flex-col items-center justify-center py-6 gap-3">
-            <div class="w-32 h-32 rounded-xl bg-input-background border border-border flex items-center justify-center font-bold text-foreground">微信</div>
-            <p class="text-muted-foreground text-sm">使用微信扫码登录，授权后自动进入工作台</p>
+          <!-- 微信登录后端暂未接入（503），不展示假二维码（2026-06 审查整改） -->
+          <div v-else class="flex flex-col items-center justify-center py-8 gap-2 text-center">
+            <p class="text-foreground text-sm font-semibold">微信扫码登录即将开放</p>
+            <p class="text-muted-foreground text-sm">当前请使用邮箱或手机号登录。</p>
           </div>
 
           <div v-if="loginMethod !== 'wechat'">
@@ -116,18 +117,40 @@
             </div>
           </div>
 
-          <button
-            v-if="authSettings.human_verification_enabled"
-            type="button"
-            :disabled="captchaLoading || Boolean(captchaToken)"
-            class="w-full flex items-center gap-2.5 border border-border rounded-xl px-4 py-2.5 text-sm text-foreground hover:bg-muted disabled:opacity-70 transition-all"
-            @click="verifyCaptcha"
-          >
-            <span class="w-4 h-4 rounded border border-gold-400 shrink-0 flex items-center justify-center">
-              <Check v-if="captchaToken" :size="12" aria-hidden="true" />
-            </span>
-            {{ captchaToken ? '安全验证已完成' : (captchaLoading ? '校验中...' : '安全验证 / 点击完成人机校验') }}
-          </button>
+          <div v-if="authSettings.human_verification_enabled && loginMethod !== 'wechat'" class="space-y-2">
+            <button
+              type="button"
+              :disabled="captchaLoading || Boolean(captchaToken)"
+              class="w-full flex items-center gap-2.5 border border-border rounded-xl px-4 py-2.5 text-sm text-foreground hover:bg-muted disabled:opacity-70 transition-all"
+              @click="loadCaptcha"
+            >
+              <span class="w-4 h-4 rounded border border-gold-400 shrink-0 flex items-center justify-center">
+                <Check v-if="captchaToken" :size="12" aria-hidden="true" />
+              </span>
+              {{ captchaToken ? '安全验证已完成' : (captchaLoading && !captchaChallenge ? '加载校验题...' : '安全验证 / 点击获取校验题') }}
+            </button>
+            <div v-if="captchaChallenge && !captchaToken" class="flex items-center gap-2">
+              <span class="text-sm text-foreground whitespace-nowrap">{{ captchaChallenge.prompt }}</span>
+              <input
+                v-model="captchaAnswer"
+                type="text"
+                inputmode="numeric"
+                :placeholder="captchaChallenge.hint || '答案'"
+                aria-label="人机校验答案"
+                class="auth-input flex-1 min-w-0 px-3 py-2 bg-input-background border border-border rounded-xl text-sm text-foreground placeholder:text-muted-foreground"
+                @keydown.enter.prevent="submitCaptcha"
+              />
+              <button
+                type="button"
+                class="px-4 py-2 border border-border rounded-xl text-sm text-foreground hover:bg-muted disabled:opacity-50 flex-shrink-0"
+                :disabled="captchaLoading || !captchaAnswer.trim()"
+                @click="submitCaptcha"
+              >
+                {{ captchaLoading ? '校验中…' : '确认' }}
+              </button>
+            </div>
+            <p v-if="captchaError" class="text-xs text-destructive" role="alert">{{ captchaError }}</p>
+          </div>
 
           <Transition name="login-err">
             <div v-if="statusError" role="alert" aria-live="polite" class="bg-destructive/10 border border-destructive/20 rounded-xl px-4 py-3 text-sm text-destructive">
@@ -136,9 +159,10 @@
           </Transition>
 
           <button
+            v-if="loginMethod !== 'wechat'"
             type="submit"
             :disabled="submitting"
-            class="login-cta w-full bg-gold-600 hover:bg-gold-500 disabled:opacity-60 disabled:cursor-not-allowed text-white py-3.5 rounded-xl font-semibold transition-colors flex items-center justify-center gap-2"
+            class="login-cta w-full disabled:opacity-60 disabled:cursor-not-allowed py-3.5 rounded-xl font-semibold transition-colors flex items-center justify-center gap-2"
           >
             <Loader2 v-if="submitting" class="w-4 h-4 animate-spin" />
             {{ submitting ? '登录中...' : '登录' }}
@@ -176,6 +200,8 @@
 </template>
 
 <script setup lang="ts">
+useHead({ title: '登录' })
+
 import { Eye, EyeOff, ArrowLeft, Loader2, Check } from 'lucide-vue-next'
 
 const router = useRouter()
@@ -188,16 +214,13 @@ const { data: publicConfig } = await useFetch<any>(publicApiURL('/api/public/con
   key: 'login-public-config',
   default: () => ({
     app_name: '像素群岛',
-    logo_url: '/brand/pixel-workshop-logo.svg',
+    logo_url: '/brand/pixel-islands-logo.svg',
     operations_settings: { auth: {} }
   }),
   transform: (response) => response.data
 })
 
-const loginBrandName = computed(() => {
-  const name = publicConfig.value?.app_name || '像素群岛'
-  return name === '像素工坊' ? '像素群岛' : name
-})
+const loginBrandName = computed(() => normalizeBrandName(publicConfig.value?.app_name))
 
 const authSettings = computed(() => ({
   email_login_enabled: publicConfig.value?.operations_settings?.auth?.email_login_enabled ?? true,
@@ -211,8 +234,7 @@ const loginMethod = ref<'email' | 'phone' | 'wechat'>('email')
 const showPassword = ref(false)
 const submitting = ref(false)
 const statusError = ref('')
-const captchaToken = ref('')
-const captchaLoading = ref(false)
+const { captchaToken, captchaLoading, captchaChallenge, captchaAnswer, captchaError, loadCaptcha, submitCaptcha } = useCaptchaChallenge()
 
 const methodLabel: Record<string, string> = { email: '邮箱登录', phone: '手机号登录', wechat: '微信登录' }
 const otherMethods = computed(() =>
@@ -259,29 +281,6 @@ async function submitAuth() {
     captchaToken.value = ''
   } finally {
     submitting.value = false
-  }
-}
-
-async function verifyCaptcha() {
-  captchaLoading.value = true
-  statusError.value = ''
-  try {
-    const config = await apiFetch<any>('/api/auth/captcha/config', { toast: false })
-    const challenge = config.data || {}
-    const answer = process.client ? window.prompt(challenge.prompt || '请输入验证码') : ''
-    if (!answer) return
-    const result = await apiFetch<any>('/api/auth/captcha/verify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: { challenge_id: challenge.challenge_id, answer },
-      toast: false
-    })
-    captchaToken.value = result.data?.captcha_token || ''
-    if (!captchaToken.value) statusError.value = '人机校验失败，请重试'
-  } catch (error: any) {
-    statusError.value = error?.data?.message || error?.message || '人机校验失败，请重试'
-  } finally {
-    captchaLoading.value = false
   }
 }
 
@@ -345,16 +344,16 @@ async function forgotPassword() {
   display: inline-flex; align-items: center; justify-content: center;
   width: 20px; height: 20px; flex: 0 0 auto;
   border-radius: 999px;
-  background: rgba(205, 166, 78, 0.18);
+  background: rgba(205, 166, 78, 0.1);
   color: #EBD08A;
-  border: 1px solid rgba(205, 166, 78, 0.35);
+  border: 1px solid rgba(205, 166, 78, 0.22);
 }
 .login-glow {
   animation: login-glow 7s ease-in-out infinite;
 }
 @keyframes login-glow {
-  0%, 100% { transform: scale(1); opacity: 0.12; }
-  50% { transform: scale(1.08); opacity: 0.2; }
+  0%, 100% { transform: scale(1); opacity: 0.06; }
+  50% { transform: scale(1.08); opacity: 0.1; }
 }
 
 .login-rise {
@@ -368,11 +367,15 @@ async function forgotPassword() {
 .login-logo { transition: transform 0.2s ease; }
 .login-logo:hover { transform: scale(1.1) rotate(8deg); }
 
-.login-cta { min-height: 52px; transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease; }
-.login-cta:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(176, 122, 30, 0.25); }
+.login-cta {
+  min-height: 52px;
+  background: var(--ds-primary);
+  color: var(--ds-primary-text);
+  transition: background-color var(--ds-motion) var(--ds-ease), color var(--ds-motion) var(--ds-ease);
+}
+.login-cta:hover:not(:disabled) { background: var(--ds-primary-hover); }
 .login-cta:active:not(:disabled) { transform: scale(0.98); }
-.login-alt { transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease; }
-.login-alt:hover { transform: translateY(-1px); }
+.login-alt { transition: background-color var(--ds-motion) var(--ds-ease), border-color var(--ds-motion) var(--ds-ease); }
 
 @media (max-width: 640px) {
   .auth-card-shell {
@@ -383,6 +386,6 @@ async function forgotPassword() {
   }
 }
 
-.login-err-enter-active, .login-err-leave-active { transition: opacity 0.25s ease, transform 0.25s ease; }
+.login-err-enter-active, .login-err-leave-active { transition: opacity var(--ds-motion) var(--ds-ease), transform var(--ds-motion) var(--ds-ease); }
 .login-err-enter-from, .login-err-leave-to { opacity: 0; transform: translateY(-8px); }
 </style>

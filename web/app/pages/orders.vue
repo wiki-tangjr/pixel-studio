@@ -4,7 +4,7 @@
     :nav-items="userNavItems"
     :note="userShellNote"
     subtitle="订单记录"
-    title="像素工坊"
+    title="像素群岛"
     variant="user"
   >
     <div class="ord">
@@ -94,7 +94,7 @@
                       @click.stop="sandboxPay(order)"
                     >
                       <LoaderCircle v-if="payingOrder === order.order_no" :size="13" class="spin" aria-hidden="true" />
-                      {{ payingOrder === order.order_no ? '确认中' : '沙箱支付' }}
+                      {{ payingOrder === order.order_no ? '确认中' : '去支付' }}
                     </button>
                     <ChevronDown :size="16" class="ord-caret" :class="{ open: expandedId === order.id }" aria-hidden="true" />
                   </div>
@@ -147,6 +147,8 @@
 </template>
 
 <script setup lang="ts">
+useHead({ title: '我的订单' })
+
 import { Search, ChevronDown, FileText, CreditCard, RefreshCw, LoaderCircle } from 'lucide-vue-next'
 import { userNavItems, userShellNote } from '../utils/pixelNav'
 
@@ -154,7 +156,7 @@ definePageMeta({ middleware: ['auth'] })
 
 const { apiFetch } = useApiClient()
 const { notifySuccess } = useAppFeedback()
-const siteLogo = '/brand/pixel-workshop-logo.svg'
+const siteLogo = '/brand/pixel-islands-logo.svg'
 
 const wallet = ref<any>({ balance: 0, currency: 'CNY' })
 const operations = ref<any>({ billing: {} })
@@ -214,7 +216,7 @@ async function sandboxPay(order: any) {
   payingOrder.value = order.order_no
   try {
     await apiFetch<any>(`/api/payment/orders/${order.order_no}/sandbox-pay`, { method: 'POST' })
-    notifySuccess('沙箱支付成功', '余额和订单状态已更新。')
+    notifySuccess('支付成功', '余额和订单状态已更新。')
     await load()
   } finally {
     payingOrder.value = ''
@@ -259,10 +261,10 @@ function formatDate(value: string, withTime = false) {
 .ord-head p { margin: 0; color: var(--ds-muted); font-size: 13px; }
 .ord-cta {
   display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 16px;
-  border: 0; border-radius: var(--ds-radius-control); background: var(--ds-accent); color: #fff;
-  font-size: 14px; font-weight: 760; text-decoration: none; transition: background 160ms ease, transform 160ms ease;
+  border: 0; border-radius: var(--ds-radius-control); background: var(--ds-primary); color: var(--ds-primary-text);
+  font-size: 14px; font-weight: 760; text-decoration: none; transition: background var(--ds-motion) var(--ds-ease);
 }
-.ord-cta:hover { background: var(--ds-accent-strong); transform: translateY(-1px); }
+.ord-cta:hover { background: var(--ds-primary-hover); }
 
 .ord-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
 .ord-sum { padding: 16px 18px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); }
@@ -285,36 +287,39 @@ function formatDate(value: string, withTime = false) {
 .ord-ghost {
   display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px;
   border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); background: var(--ds-surface);
-  color: var(--ds-text); font-size: 13px; font-weight: 720; cursor: pointer; transition: background 160ms ease;
+  color: var(--ds-text); font-size: 13px; font-weight: 720; cursor: pointer; transition: background var(--ds-motion) var(--ds-ease);
 }
 .ord-ghost:hover { background: var(--ds-surface-2); }
 
-.ord-table { overflow: hidden; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); }
-.ord-table table { width: 100%; border-collapse: collapse; }
+.ord-table { overflow-x: auto; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); }
+.ord-table table { width: 100%; min-width: 640px; border-collapse: collapse; }
 .ord-table thead tr { background: var(--ds-bg-soft); border-bottom: 1px solid var(--ds-border); }
-.ord-table th { padding: 11px 14px; text-align: left; color: var(--ds-muted); font-size: 12px; font-weight: 760; }
+.ord-table th { padding: 12px 14px; text-align: left; color: var(--ds-muted); font-size: 12px; font-weight: 760; }
 .ord-r { text-align: right !important; }
 .ord-c { text-align: center !important; }
-.ord-row { border-bottom: 1px solid var(--ds-border); cursor: pointer; transition: background 140ms ease; }
+.ord-row { border-bottom: 1px solid var(--ds-border); cursor: pointer; transition: background var(--ds-motion-fast) var(--ds-ease); }
 .ord-row:hover { background: var(--ds-bg-soft); }
 .ord-table td { padding: 12px 14px; font-size: 13px; color: var(--ds-text); }
+.ord-table td strong, .ord-sum__value, .ord-txn__amt, .ord-txn__bal { font-variant-numeric: tabular-nums; }
 .ord-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ds-muted); font-size: 12px; }
 .ord-name { color: var(--ds-heading); font-weight: 700; }
 .ord-sub { color: var(--ds-muted); font-size: 12px; margin-top: 1px; }
 .ord-muted { color: var(--ds-muted); }
 .ord-nowrap { white-space: nowrap; }
 .ord-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-.ord-badge.ok { background: color-mix(in srgb, #16A34A 16%, transparent); color: #16A34A; }
+.ord-badge.ok { background: var(--ds-success-soft); color: var(--ds-success); }
 .ord-badge.warn { background: var(--ds-accent-soft); color: var(--ds-accent-strong); }
-.ord-badge.err { background: color-mix(in srgb, #DC2626 14%, transparent); color: #DC2626; }
+.ord-badge.err { background: var(--ds-danger-soft); color: var(--ds-danger); }
 .ord-badge.off { background: var(--ds-surface-2); color: var(--ds-muted); }
 .ord-rowops { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .ord-pay {
   display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 0 12px; border: 0;
-  border-radius: 8px; background: var(--ds-accent); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
+  border-radius: 8px; background: var(--ds-primary); color: var(--ds-primary-text); font-size: 12px; font-weight: 700; cursor: pointer;
+  transition: background var(--ds-motion-fast) var(--ds-ease);
 }
+.ord-pay:hover:not(:disabled) { background: var(--ds-primary-hover); }
 .ord-pay:disabled { opacity: .6; cursor: not-allowed; }
-.ord-caret { color: var(--ds-muted); transition: transform 200ms ease; }
+.ord-caret { color: var(--ds-muted); transition: transform var(--ds-motion) var(--ds-ease); }
 .ord-caret.open { transform: rotate(180deg); }
 .ord-detail { background: var(--ds-bg-soft); }
 .ord-detail td { padding: 14px; }
@@ -334,8 +339,8 @@ function formatDate(value: string, withTime = false) {
 .ord-txn { display: grid; grid-template-columns: 110px 120px 120px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--ds-border); }
 .ord-txn:last-child { border-bottom: 0; }
 .ord-txn__type { color: var(--ds-heading); font-size: 13px; font-weight: 700; }
-.ord-txn__amt { font-size: 13px; font-weight: 700; color: #16A34A; }
-.ord-txn__amt.neg { color: #DC2626; }
+.ord-txn__amt { font-size: 13px; font-weight: 700; color: var(--ds-success); }
+.ord-txn__amt.neg { color: var(--ds-danger); }
 .ord-txn__bal, .ord-txn__remark { font-size: 13px; }
 .ord-txn__remark { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ord-more { width: 100%; margin-top: 12px; justify-content: center; }

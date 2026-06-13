@@ -34,15 +34,17 @@
   --ds-accent-strong: #6d5125;
   --ds-accent-soft: rgba(143, 107, 52, 0.11);
   --ds-accent-tint: #ece3d3;
-  --ds-danger: #c2413a;
+  /* 语义色作 12px 状态 chip 文字使用，须在 -soft 底上 ≥4.5:1（2026-06 审查加深） */
+  --ds-danger: #a93128;
   --ds-danger-soft: rgba(194, 65, 58, 0.1);
-  --ds-success: #247a55;
+  --ds-success: #1d6b49;
   --ds-success-soft: rgba(36, 122, 85, 0.1);
-  --ds-warning: #9f6e2d;
+  --ds-warning: #7d5419;
   --ds-warning-soft: rgba(159, 110, 45, 0.12);
   --ds-info: #8f6b34;
   --ds-info-soft: rgba(143, 107, 52, 0.1);
   --ds-focus-ring: rgba(143, 107, 52, 0.16);
+  --ds-focus-outline: #6d5125;
   --ds-overlay: rgba(16, 20, 30, 0.42);
   --ds-shadow: 0 1px 2px rgba(28, 24, 18, 0.035);
   --ds-shadow-lg: 0 10px 28px rgba(28, 24, 18, 0.07);
@@ -135,6 +137,7 @@
   --ds-info: #c19c5f;
   --ds-info-soft: rgba(193, 156, 95, 0.12);
   --ds-focus-ring: rgba(193, 156, 95, 0.2);
+  --ds-focus-outline: #c19c5f;
   --ds-overlay: rgba(0, 0, 0, 0.58);
   --ds-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
   --ds-shadow-lg: 0 10px 32px rgba(0, 0, 0, 0.34);
@@ -245,10 +248,13 @@ body,
   box-shadow: 0 18px 44px rgba(16, 29, 51, 0.18);
 }
 
+/* 次级按钮源头去金渐变（2026-06 设计打磨）：与 11-billing-motion 的边框态保持一致，
+   防止覆盖链断裂时金色大底回归 */
 .px-btn-secondary {
-  background: linear-gradient(135deg, #d4af68, #b9863f);
-  color: #fff;
-  box-shadow: 0 18px 44px rgba(154, 106, 47, 0.2);
+  background: var(--ds-surface);
+  color: var(--ds-text);
+  border: 1px solid var(--ds-border);
+  box-shadow: none;
 }
 
 .px-btn-ghost,
@@ -601,11 +607,11 @@ select {
     transform 200ms ease;
 }
 
+/* 原 input:hover 强制白底规则已删除：暗色主题下白底配亮文字 1.12:1 不可读（2026-06 审查） */
 input:hover,
 textarea:hover,
 select:hover {
-  border-color: rgba(154, 106, 47, 0.22) !important;
-  background: rgba(255, 255, 255, 0.9) !important;
+  border-color: var(--ds-border-strong) !important;
 }
 
 a,
@@ -625,19 +631,16 @@ a {
   text-underline-offset: 0.22em;
 }
 
-a:hover,
-button:hover {
+/* 悬停纪律（2026-06 设计打磨）：文字链接/普通按钮不再整体跳动（原全局 -2px 位移
+   让每个导航项、表格链接都在抖，是廉价感来源）。悬浮位移只保留给带图卡片类链接，
+   幅度收敛到 2px；按压反馈统一为轻微缩放。 */
+a:has(img):hover {
   transform: translateY(-2px);
-}
-
-a:has(img):hover,
-button:has(img):hover {
-  transform: translateY(-4px);
 }
 
 a:active,
 button:active {
-  transform: translateY(0) scale(0.99);
+  transform: scale(0.985);
 }
 
 button:disabled,
@@ -652,8 +655,9 @@ a[aria-disabled="true"]:active {
 
 a:focus-visible,
 button:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 5px rgba(154, 106, 47, 0.14) !important;
+  outline: 2px solid var(--ds-focus-outline) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
 }
 
 ::selection {
@@ -1002,19 +1006,21 @@ textarea.field,
 
 @supports selector(::-webkit-scrollbar) {
   *::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 8px;
+    height: 8px;
   }
 
   *::-webkit-scrollbar-track {
-    background: rgba(19, 41, 71, 0.04);
-    border-radius: var(--ds-radius-control);
+    background: transparent;
   }
 
   *::-webkit-scrollbar-thumb {
-    border: 2px solid rgba(255, 255, 255, 0.5);
-    border-radius: var(--ds-radius-control);
-    background: linear-gradient(180deg, rgba(154, 106, 47, 0.55), rgba(19, 41, 71, 0.45));
+    border-radius: 8px;
+    background: var(--ds-border-strong);
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--ds-subtle);
   }
 }
 

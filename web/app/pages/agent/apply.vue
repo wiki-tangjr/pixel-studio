@@ -4,12 +4,11 @@
     :nav-items="userNavItems"
     :note="userShellNote"
     subtitle="代理申请"
-    title="像素工坊"
+    title="像素群岛"
     variant="user"
   >
     <section class="px-page-head">
       <div>
-        <p class="px-eyebrow">AGENT APPLICATION</p>
         <h1>申请成为行业视觉代理商</h1>
         <p>适合影楼、设计公司、营销机构、电商服务商和本地渠道团队。申请后由总后台审核，再开放白标、域名和零售价权限。</p>
       </div>
@@ -88,7 +87,7 @@ definePageMeta({
   middleware: ['auth']
 })
 
-const siteLogo = '/brand/pixel-workshop-logo.svg'
+const siteLogo = '/brand/pixel-islands-logo.svg'
 const { apiFetch } = useApiClient()
 const { notifySuccess, notifyWarning } = useAppFeedback()
 const statusText = ref('提交后进入人工审核，审核通过后会开通代理商控制台。')
@@ -157,6 +156,35 @@ function applicationStatusLabel(value: string) {
 </script>
 
 <style scoped>
+/* 页头与新版代理页统一：22px 标题、无大卡片底（覆盖全局 px-page-head 旧样式） */
+section.px-page-head {
+  min-height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+section.px-page-head h1 {
+  margin: 0 0 4px !important;
+  font-size: 22px !important;
+  font-weight: 760 !important;
+  line-height: 1.1 !important;
+  letter-spacing: 0 !important;
+}
+
+/* 金色实底次级按钮 → 边框态（金色仅作点缀） */
+.px-btn-secondary {
+  border: 1px solid var(--ds-border) !important;
+  background: transparent !important;
+  color: var(--ds-text) !important;
+}
+.px-btn-secondary:hover {
+  border-color: var(--ds-border-strong) !important;
+  background: var(--ds-surface-2) !important;
+}
+
 .apply-grid {
   display: grid;
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
@@ -164,26 +192,24 @@ function applicationStatusLabel(value: string) {
 }
 
 .apply-hero {
-  min-height: 520px;
+  min-height: 420px;
   display: grid;
   align-content: center;
 }
 
 .apply-hero h2 {
-  font-size: clamp(42px, 4.6vw, 76px);
+  font-size: clamp(24px, 2.6vw, 34px);
+  font-weight: 760;
 }
 
 .px-chip.light {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
+  border: 1px solid var(--ds-border);
+  background: var(--ds-surface-2);
+  color: var(--ds-text);
 }
 
 .benefit-card {
-  min-height: 250px;
-}
-
-.benefit-card h2 {
-  font-size: 34px;
+  min-height: 200px;
 }
 
 @media (max-width: 1000px) {

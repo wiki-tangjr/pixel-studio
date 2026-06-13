@@ -5,7 +5,7 @@
     :note="adminShellNote"
     brand-to="/admin"
     subtitle="系统日志"
-    title="像素工坊"
+    title="像素群岛"
     variant="admin"
   >
     <div class="al">
@@ -71,7 +71,7 @@ import { adminNavItems, adminShellNote } from '../../utils/pixelNav'
 definePageMeta({ middleware: ['admin'] })
 
 const { apiFetch } = useApiClient()
-const siteLogo = '/brand/pixel-workshop-logo.svg'
+const siteLogo = '/brand/pixel-islands-logo.svg'
 
 const logs = ref<any[]>([])
 const loading = ref(false)
@@ -119,20 +119,21 @@ async function refresh() { await load() }
 .al-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
 .al-stat { border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); padding: 16px 18px; }
 .al-stat__label { color: var(--ds-muted); font-size: 12px; margin-bottom: 6px; }
-.al-stat__value { color: var(--ds-heading); font-size: 22px; font-weight: 800; }
+.al-stat__value { color: var(--ds-heading); font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .al-stat__sub { color: var(--ds-subtle); font-size: 12px; margin-top: 3px; }
 .al-toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .al-search { display: flex; align-items: center; gap: 8px; width: 280px; min-height: 40px; padding: 0 12px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); background: var(--ds-bg-soft); color: var(--ds-muted); }
 .al-search:focus-within { border-color: color-mix(in srgb, var(--ds-accent) 46%, var(--ds-border)); background: var(--ds-surface); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-accent) 10%, transparent); }
 .al-search input { flex: 1; min-width: 0; border: 0; background: transparent; outline: 0; color: var(--ds-text); font-size: 13px; font-weight: 600; }
 .al-select { min-height: 40px; padding: 0 12px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); background: var(--ds-surface); color: var(--ds-text); font-size: 13px; font-weight: 600; cursor: pointer; }
-.al-table-wrap { overflow: hidden; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); }
-.al-table { width: 100%; border-collapse: collapse; }
+.al-table-wrap { overflow-x: auto; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); }
+.al-table { width: 100%; min-width: 720px; border-collapse: collapse; }
 .al-table thead tr { background: var(--ds-bg-soft); border-bottom: 1px solid var(--ds-border); }
 .al-table th { padding: 11px 16px; text-align: left; color: var(--ds-muted); font-size: 12px; font-weight: 760; }
 .al-time-col { width: 150px; }
 .al-table td { padding: 11px 16px; font-size: 13px; color: var(--ds-text); border-bottom: 1px solid var(--ds-border); }
 .al-table tbody tr:last-child td { border-bottom: 0; }
+.al-table tbody tr { transition: background var(--ds-motion-fast) var(--ds-ease); }
 .al-table tbody tr:hover { background: var(--ds-bg-soft); }
 .al-actor { color: var(--ds-heading); font-weight: 700; }
 .al-module { display: inline-flex; padding: 2px 9px; border-radius: 999px; background: var(--ds-surface-2); color: var(--ds-muted); font-size: 12px; font-weight: 600; }

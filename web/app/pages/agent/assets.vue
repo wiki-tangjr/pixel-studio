@@ -2,7 +2,6 @@
   <AppAgentShell subtitle="推广素材">
     <section class="px-page-head">
       <div>
-        <p class="px-eyebrow">PROMO ASSETS</p>
         <h1>推广素材</h1>
         <p>为代理商准备短文案、行业卡片和落地页入口，方便复制到私域或投放渠道。</p>
       </div>
@@ -33,8 +32,8 @@
 
     <section class="px-dark-card">
       <p class="px-eyebrow">ASSET LIBRARY</p>
-      <h2>素材库已接入</h2>
-      <p>推广文案、海报入口和下载统计会写入本地接口，后续可替换为真实素材中心和 CDN。</p>
+      <h2>素材库持续更新</h2>
+      <p>推广文案与海报素材会持续上新，复制或下载后即可直接用于私域和投放渠道。</p>
     </section>
   </AppAgentShell>
 </template>
@@ -91,6 +90,40 @@ async function track(asset: any, action: string) {
 </script>
 
 <style scoped>
+/* 页头与新版代理页统一：22px 标题、无大卡片底（覆盖全局 px-page-head 旧样式） */
+section.px-page-head {
+  min-height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+section.px-page-head h1 {
+  margin: 0 0 4px !important;
+  font-size: 22px !important;
+  font-weight: 760 !important;
+  line-height: 1.1 !important;
+  letter-spacing: 0 !important;
+}
+
+/* 金色实底次级按钮 → 边框态（金色仅作点缀） */
+.px-btn-secondary {
+  border: 1px solid var(--ds-border) !important;
+  background: transparent !important;
+  color: var(--ds-text) !important;
+}
+.px-btn-secondary:hover {
+  border-color: var(--ds-border-strong) !important;
+  background: var(--ds-surface-2) !important;
+}
+
+.px-dark-card h2 {
+  font-size: 18px;
+  font-weight: 740;
+}
+
 .asset-card {
   min-height: 220px;
   display: grid;
@@ -101,8 +134,9 @@ async function track(asset: any, action: string) {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  color: var(--muted);
+  color: var(--ds-muted);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 </style>

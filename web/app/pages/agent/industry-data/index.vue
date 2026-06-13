@@ -4,12 +4,11 @@
     :nav-items="agentNavItems"
     :note="agentShellNote"
     subtitle="行业数据"
-    title="像素工坊"
+    title="像素群岛"
     variant="agent"
   >
     <section class="px-page-head">
       <div>
-        <p class="px-eyebrow">AGENT INDUSTRY DATA</p>
         <h1>代理商行业场景数据</h1>
         <p>代理商只查看自己权限范围内的行业客户、任务趋势和场景偏好，敏感图片权限由总后台控制。</p>
       </div>
@@ -40,10 +39,9 @@
         <div>
           <p class="px-eyebrow">{{ scene.short }}</p>
           <h2>{{ scene.label }}</h2>
+          <!-- 分行业统计接口尚未提供，不展示推算的假数字（2026-06 审查整改） -->
           <div class="data-row">
-            <span>客户 {{ scene.customers }}</span>
-            <span>任务 {{ scene.tasks }}</span>
-            <span>转化 {{ scene.conversion }}%</span>
+            <span>分行业统计上线后展示客户 / 任务 / 转化数据</span>
           </div>
         </div>
       </article>
@@ -75,16 +73,12 @@ import { studioScenes } from '../../../utils/studioCatalog'
 definePageMeta({ middleware: ['auth'] })
 
 const { apiFetch } = useApiClient()
-const siteLogo = '/brand/pixel-workshop-logo.svg'
+const siteLogo = '/brand/pixel-islands-logo.svg'
 const policy = ref<any>({})
 const customers = ref<any[]>([])
 
-const sceneRows = computed(() => studioScenes.map((scene, index) => ({
-  ...scene,
-  customers: customers.value.length + index + 1,
-  tasks: (index + 1) * 18 + customers.value.reduce((sum, item) => sum + Number(item.task_count || 0), 0),
-  conversion: 14 + index * 2
-})))
+/* 分行业的客户/任务/转化数据后端尚未提供，不再用 index 推算假数字（2026-06 审查整改） */
+const sceneRows = computed(() => studioScenes.map((scene) => ({ ...scene })))
 
 onMounted(load)
 
@@ -101,6 +95,35 @@ function formatTime(value: string) {
 </script>
 
 <style scoped>
+/* 页头与新版代理页统一：22px 标题、无大卡片底（覆盖全局 px-page-head 旧样式） */
+section.px-page-head {
+  min-height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+section.px-page-head h1 {
+  margin: 0 0 4px !important;
+  font-size: 22px !important;
+  font-weight: 760 !important;
+  line-height: 1.1 !important;
+  letter-spacing: 0 !important;
+}
+
+/* 金色实底次级按钮 → 边框态（金色仅作点缀） */
+.px-btn-secondary {
+  border: 1px solid var(--ds-border) !important;
+  background: transparent !important;
+  color: var(--ds-text) !important;
+}
+.px-btn-secondary:hover {
+  border-color: var(--ds-border-strong) !important;
+  background: var(--ds-surface-2) !important;
+}
+
 .policy-banner {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(360px, 0.8fr);
@@ -108,7 +131,8 @@ function formatTime(value: string) {
 }
 
 .policy-banner h2 {
-  font-size: clamp(40px, 5vw, 72px);
+  font-size: 22px;
+  font-weight: 760;
 }
 
 .policy-grid {
@@ -119,10 +143,12 @@ function formatTime(value: string) {
 }
 
 .policy-grid span {
+  border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-control);
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--ds-surface-2);
+  color: var(--ds-text);
   padding: 12px 14px;
-  font-weight: 900;
+  font-weight: 720;
 }
 
 .scene-grid {
@@ -137,12 +163,23 @@ function formatTime(value: string) {
   border-radius: var(--ds-radius-card);
   background: var(--ds-surface);
   box-shadow: var(--ds-shadow);
+  transition: transform var(--ds-motion) var(--ds-ease), box-shadow var(--ds-motion) var(--ds-ease);
+}
+
+.scene-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ds-shadow-lg);
 }
 
 .scene-card img {
   width: 100%;
   height: 220px;
   object-fit: cover;
+  transition: transform var(--ds-motion) var(--ds-ease);
+}
+
+.scene-card:hover img {
+  transform: scale(1.03);
 }
 
 .scene-card div {
@@ -167,6 +204,7 @@ function formatTime(value: string) {
   color: var(--ds-heading);
   padding: 8px 10px;
   font-weight: 760;
+  font-variant-numeric: tabular-nums;
 }
 
 .customer-row {
@@ -188,6 +226,7 @@ function formatTime(value: string) {
 .customer-row span {
   color: var(--ds-muted);
   font-weight: 720;
+  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 1100px) {

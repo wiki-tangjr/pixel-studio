@@ -5,7 +5,7 @@
       <nav class="proto-nav" aria-label="像素群岛主导航">
         <div class="proto-brand">
           <NuxtLink class="proto-brand__logo" to="/" aria-label="返回首页">
-            <img src="/brand/pixel-workshop-logo.svg" alt="" />
+            <img src="/brand/pixel-islands-logo.svg" alt="" />
           </NuxtLink>
           <span class="proto-brand__text">
             <span class="proto-brand__name" style="letter-spacing: 1.4px !important">{{ appName }}</span>
@@ -143,8 +143,11 @@
           <NuxtLink class="proto-mnav__item" to="/showcases" role="menuitem" @click="mobileNav = false">
             <GalleryHorizontalEnd :size="17" aria-hidden="true" /> 案例库
           </NuxtLink>
-          <NuxtLink class="proto-mnav__item" to="/billing" role="menuitem" @click="mobileNav = false">
-            <CreditCard :size="17" aria-hidden="true" /> 充值
+          <NuxtLink class="proto-mnav__item" to="/rewards" role="menuitem" @click="mobileNav = false">
+            <Gift :size="17" aria-hidden="true" /> 奖励
+          </NuxtLink>
+          <NuxtLink class="proto-mnav__item" to="/client" role="menuitem" @click="mobileNav = false">
+            <MonitorDown :size="17" aria-hidden="true" /> 客户端
           </NuxtLink>
           <NuxtLink class="proto-mnav__item" to="/docs" role="menuitem" @click="mobileNav = false">
             <BookOpen :size="17" aria-hidden="true" /> 文档
@@ -170,45 +173,27 @@
       <div class="relative z-10 w-full max-w-7xl mx-auto px-8 grid md:grid-cols-2 gap-12 items-center py-24">
         <!-- left copy -->
         <div>
-          <div class="lp-fade-1 inline-flex items-center gap-2 bg-gold-50 dark:bg-gold-900/15 border border-gold-200/70 dark:border-gold-800/40 rounded-full px-4 py-1.5 mb-8">
+          <div class="lp-fade-1 inline-flex items-center gap-2 bg-card border border-border rounded-full px-4 py-1.5 mb-8">
             <span class="lp-pulse-dot w-1.5 h-1.5 rounded-full bg-gold-500 inline-block" />
             <span class="text-xs text-gold-700 dark:text-gold-300 tracking-wide font-medium">AI 全能创作平台</span>
           </div>
 
           <h1 class="lp-fade-2 font-bold text-foreground leading-[1.08] tracking-tight mb-6" style="font-size: clamp(42px, 6vw, 80px)">
-            一秒生成
+            秒级生成
             <br />
-            <span class="bg-clip-text text-transparent" :style="{ backgroundImage: 'linear-gradient(135deg, #EBD08A 0%, #CDA64E 45%, #B08A3C 100%)' }">
+            <span class="lp-hero-gold bg-clip-text text-transparent">
               商业级作品
             </span>
           </h1>
 
           <p class="lp-fade-3 text-muted-foreground mb-8 leading-relaxed max-w-md" style="font-size: clamp(15px, 1.2vw, 18px)">
-            上传粗糙商品图 → 10 秒输出白底精修主图；输入「中国风茶具，白底」→ 直接生成 4 张可商用成品。电商、服饰、家装、广告全行业开箱即用。
+            从商品主图、品牌视觉到短视频封面，用统一的 AI 工作流完成创意生成、精修放大与资产沉淀。
           </p>
 
-          <!-- 快速体验：3 个预设入口，让新手 5 秒知道能做什么 -->
-          <div class="lp-fade-3 mb-9">
-            <div class="lp-quick-eyebrow">快速体验</div>
-            <div class="lp-quick-row flex flex-wrap gap-2.5">
-              <button
-                v-for="q in QUICK_PRESETS"
-                :key="q.preset"
-                type="button"
-                class="lp-quick-chip group"
-                @click="navigateTo(`/workspace?tool=image-generate&preset=${q.preset}`)"
-              >
-                <component :is="q.icon" class="lp-quick-chip__ic" aria-hidden="true" />
-                {{ q.label }}
-                <ArrowRight class="lp-quick-chip__arrow" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
           <div class="lp-fade-4 flex items-center gap-4 mb-12">
-            <NuxtLink to="/register" class="lp-glow-md group flex items-center gap-2 bg-gold-600 hover:bg-gold-500 text-white px-7 py-3.5 rounded-xl text-sm font-semibold transition-colors">
+            <NuxtLink to="/register" class="lp-cta-main group flex items-center gap-2 px-7 py-3.5 rounded-xl text-sm font-semibold">
               即刻点亮创意
-              <ArrowRight class="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              <ArrowRight class="w-4 h-4 text-gold-400 dark:text-gold-600 group-hover:translate-x-1 transition-transform" />
             </NuxtLink>
             <NuxtLink to="/showcases" class="group flex items-center gap-2.5 text-muted-foreground hover:text-foreground text-sm transition-colors">
               <span class="w-9 h-9 rounded-full border border-border flex items-center justify-center group-hover:border-gold-400 transition-colors">
@@ -218,8 +203,8 @@
             </NuxtLink>
           </div>
 
-          <div class="lp-fade-5 flex items-center gap-6">
-            <div v-for="tag in HERO_TAGS" :key="tag" class="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <div class="lp-fade-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+            <div v-for="tag in HERO_TAGS" :key="tag" class="flex items-center gap-1.5 text-xs text-muted-foreground whitespace-nowrap">
               <Check class="w-3 h-3 text-gold-600 flex-shrink-0" />
               {{ tag }}
             </div>
@@ -355,9 +340,9 @@
             :to="cap.to"
             data-reveal
             :style="{ animationDelay: i * 0.05 + 's' }"
-            class="lp-cap-card group flex flex-col items-center text-center gap-2.5 rounded-2xl border border-border bg-card p-6 transition-all"
+            class="lp-cap-card group flex flex-col items-center text-center gap-2.5 rounded-2xl border border-border bg-card p-6"
           >
-            <span class="w-12 h-12 rounded-xl bg-gold-50 dark:bg-gold-600/15 flex items-center justify-center text-gold-600 dark:text-gold-400 transition-all duration-300 group-hover:bg-gold-600 group-hover:text-white group-hover:scale-110 group-hover:shadow-[0_8px_20px_rgba(176,122,30,0.35)]">
+            <span class="w-12 h-12 rounded-xl bg-gold-50 dark:bg-gold-600/15 flex items-center justify-center text-gold-600 dark:text-gold-400 transition-all duration-300 group-hover:bg-gold-600 group-hover:text-white group-hover:scale-105">
               <component :is="cap.icon" class="w-5 h-5" />
             </span>
             <strong class="text-sm font-semibold text-foreground">{{ cap.title }}</strong>
@@ -377,7 +362,7 @@
         <div class="lp-edge-fade flex overflow-hidden gap-4 py-2 select-none">
           <div class="lp-marquee flex gap-4 flex-shrink-0">
             <div v-for="(item, i) in marqueeA" :key="'a' + i" class="group flex-shrink-0 w-56 h-40 rounded-2xl overflow-hidden relative">
-              <img :src="item.img" :alt="item.label" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+              <img :src="item.img" :alt="item.label" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
               <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               <div class="absolute bottom-0 left-0 right-0 p-3 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
                 <span class="text-white text-xs font-medium">{{ item.label }}</span>
@@ -388,7 +373,7 @@
         <div class="lp-edge-fade flex overflow-hidden gap-4 py-2 select-none">
           <div class="lp-marquee lp-marquee-rev flex gap-4 flex-shrink-0">
             <div v-for="(item, i) in marqueeB" :key="'b' + i" class="group flex-shrink-0 w-56 h-40 rounded-2xl overflow-hidden relative">
-              <img :src="item.img" :alt="item.label" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+              <img :src="item.img" :alt="item.label" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
               <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               <div class="absolute bottom-0 left-0 right-0 p-3 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
                 <span class="text-white text-xs font-medium">{{ item.label }}</span>
@@ -453,7 +438,7 @@
               @mouseleave="tiltLeave"
             >
               <div class="aspect-[4/3]">
-                <img :src="ind.img" :alt="ind.name" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                <img :src="ind.img" :alt="ind.name" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
                 <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
                 <div class="absolute bottom-0 left-0 right-0 p-5">
                   <div class="text-white font-semibold text-lg mb-1">{{ ind.name }}</div>
@@ -532,8 +517,7 @@ import {
   Globe,
   Menu,
   X,
-  GalleryHorizontalEnd,
-  CreditCard
+  GalleryHorizontalEnd
 } from 'lucide-vue-next'
 
 const { publicApiURL } = usePublicApi()
@@ -543,10 +527,7 @@ const { data: publicConfig } = await useFetch<any>(publicApiURL('/api/public/con
   default: () => ({ app_name: '像素群岛' }),
   transform: (response) => response.data
 })
-const appName = computed(() => {
-  const name = publicConfig.value?.app_name || '像素群岛'
-  return name === '像素工坊' ? '像素群岛' : name
-})
+const appName = computed(() => normalizeBrandName(publicConfig.value?.app_name))
 const icpNumber = computed(() => (publicConfig.value?.operations_settings?.compliance?.icp_number || '').trim())
 
 // 主题切换（与全局共享状态；初始化由 app.vue 负责）
@@ -555,13 +536,6 @@ const { theme, toggleTheme } = useThemeMode()
 const showcase = (name: string) => `/generated-showcases/thumb/${name}-hero.jpg`
 
 const HERO_TAGS = ['无需设计基础', '3 秒极速生成', '专业品质保障']
-
-// 快速体验：3 个预设入口，点击带不同 preset query 进入图形工作台
-const QUICK_PRESETS = [
-  { label: '生成电商商品图', preset: 'ecommerce', icon: ImagePlus },
-  { label: '修复老照片', preset: 'photo-repair', icon: Eraser },
-  { label: '生成短视频封面', preset: 'video-cover', icon: Clapperboard }
-]
 
 const HERO_CARDS = [
   { img: showcase('china-fashion-beauty'), tag: '服饰美妆' },
@@ -695,10 +669,10 @@ const FOOTER_COLS: Array<{ title: string; links: Array<{ label: string; to: stri
   {
     title: '关于',
     links: [
-      { label: '帮助中心', to: '/docs' },
-      { label: '服务条款', to: '/docs' },
-      { label: '隐私政策', to: '/docs' },
-      { label: '联系我们', to: '/docs' }
+      { label: '帮助中心', to: '/help' },
+      { label: '服务条款', to: '/terms' },
+      { label: '隐私政策', to: '/privacy' },
+      { label: '联系我们', to: '/about' }
     ]
   }
 ]
@@ -954,7 +928,7 @@ onBeforeUnmount(() => {
 .proto-market-menu__more:hover { color: var(--ds-accent-strong); gap: 9px; }
 :global(:root[data-theme='dark'] .proto-market-menu) { background: color-mix(in srgb, var(--ds-surface) 90%, transparent); border-color: color-mix(in srgb, var(--ds-accent) 20%, var(--ds-border)); box-shadow: 0 28px 64px rgba(0, 0, 0, 0.55), inset 0 1px rgba(255, 255, 255, 0.06); }
 :global(:root[data-theme='dark'] .proto-market-card) { background: var(--ds-surface-2); }
-:global(:root[data-theme='dark'] .proto-market-card:hover), :global(:root[data-theme='dark'] .proto-market-card:focus-visible) { background: #332d1e; border-color: color-mix(in srgb, var(--ds-accent) 50%, var(--ds-border)); }
+:global(:root[data-theme='dark'] .proto-market-card:hover), :global(:root[data-theme='dark'] .proto-market-card:focus-visible) { background: color-mix(in srgb, var(--ds-accent) 14%, var(--ds-surface-2)); border-color: color-mix(in srgb, var(--ds-accent) 50%, var(--ds-border)); }
 /* ── 「工作台」二级菜单：复用市场全部样式，仅改为 2×2 横向卡片 ───────────── */
 .proto-market-menu--tools { width: 440px; }
 .proto-market-menu--tools .proto-market-grid { grid-template-columns: 1fr 1fr; gap: 9px; }
@@ -964,21 +938,43 @@ onBeforeUnmount(() => {
 .proto-nav__actions { display: flex; align-items: center; gap: 10px; }
 .proto-theme {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 38px; height: 38px; flex: 0 0 auto;
-  border: 1px solid var(--ds-border); border-radius: 12px;
+  width: 34px !important; height: 34px !important; min-height: 34px !important; max-height: 34px !important; flex: 0 0 auto;
+  padding: 0 !important; line-height: 1 !important;
+  border: 1px solid var(--ds-border); border-radius: 10px !important;
   background: transparent; color: var(--ds-accent); cursor: pointer;
-  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+  transition: background var(--ds-motion) var(--ds-ease), border-color var(--ds-motion) var(--ds-ease);
 }
-.proto-theme:hover { background: var(--ds-surface-2); border-color: var(--ds-border-strong); transform: translateY(-1px); }
+.proto-theme:hover { background: var(--ds-surface-2); border-color: var(--ds-border-strong); }
 .proto-theme:focus-visible { outline: 2px solid var(--ds-border-focus); outline-offset: 2px; }
-.proto-link { color: var(--ds-muted); font-size: 14px; font-weight: 720; text-decoration: none; min-height: 38px; display: inline-flex; align-items: center; border-radius: 12px; padding: 0 14px; }
+.proto-link { color: var(--ds-muted); font-size: 14px !important; font-weight: 720; line-height: 1 !important; text-decoration: none; height: 34px !important; min-height: 34px !important; max-height: 34px !important; display: inline-flex; align-items: center; border-radius: 10px !important; padding: 0 12px !important; }
 .proto-link:hover { color: var(--ds-text); }
 .proto-primary {
-  min-height: 38px; display: inline-flex; align-items: center; border: 0; border-radius: 12px; padding: 0 14px;
-  background: var(--ds-primary); color: var(--ds-primary-text); text-decoration: none; font-weight: 820;
-  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+  height: 34px !important; min-height: 34px !important; max-height: 34px !important; display: inline-flex; align-items: center; border: 0; border-radius: 10px !important; padding: 0 13px !important;
+  background: var(--ds-primary); color: var(--ds-primary-text); text-decoration: none; font-size: 14px !important; font-weight: 820; line-height: 1 !important;
+  transition: background var(--ds-motion) var(--ds-ease);
 }
-.proto-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(28, 24, 18, 0.16); }
+.proto-primary:hover { background: var(--ds-primary-hover); }
+:global(html body .lp-navwrap .proto-nav__actions .proto-link),
+:global(html body .lp-navwrap .proto-nav__actions .proto-primary) {
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  border-radius: 10px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  line-height: 1 !important;
+  box-shadow: none !important;
+}
+:global(html body .lp-navwrap .proto-nav__actions .proto-theme) {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  max-width: 34px !important;
+  max-height: 34px !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
 /* 移动端汉堡按钮 + 下拉菜单（桌面端隐藏） */
 .proto-burger {
   display: none;
@@ -1009,7 +1005,7 @@ onBeforeUnmount(() => {
   font-size: 15px; font-weight: 600;
 }
 .proto-mnav__login { border: 1px solid var(--ds-border); color: var(--ds-text); }
-.proto-mnav__cta { background: var(--ds-accent); color: #fff; }
+.proto-mnav__cta { background: var(--ds-primary); color: var(--ds-primary-text); }
 .lp-mnav-enter-active, .lp-mnav-leave-active { transition: opacity 180ms ease, transform 180ms ease; }
 .lp-mnav-enter-from, .lp-mnav-leave-to { opacity: 0; transform: translateY(-8px); }
 
@@ -1050,64 +1046,6 @@ onBeforeUnmount(() => {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ── 快速体验预设入口 ───────────────────────────────────────────────── */
-.lp-quick-eyebrow {
-  color: var(--ds-muted);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  margin-bottom: 10px;
-}
-.lp-quick-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 38px;
-  padding: 0 14px;
-  border: 1px solid var(--ds-border);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--ds-surface) 88%, var(--ds-bg) 12%);
-  color: var(--ds-text);
-  font-size: 13.5px;
-  font-weight: 640;
-  cursor: pointer;
-  transition: border-color 160ms ease, background 160ms ease, color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
-}
-.lp-quick-chip:hover,
-.lp-quick-chip:focus-visible {
-  border-color: color-mix(in srgb, var(--ds-accent) 46%, var(--ds-border));
-  background: color-mix(in srgb, var(--ds-accent) 9%, var(--ds-surface));
-  color: var(--ds-heading);
-  outline: none;
-  transform: translateY(-2px);
-  box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--ds-accent) 60%, transparent);
-}
-.lp-quick-chip:active { transform: translateY(0); }
-.lp-quick-chip__ic {
-  width: 16px;
-  height: 16px;
-  flex: 0 0 auto;
-  color: var(--ds-accent);
-}
-.lp-quick-chip__arrow {
-  width: 14px;
-  height: 14px;
-  flex: 0 0 auto;
-  opacity: 0;
-  transform: translateX(-4px);
-  transition: opacity 160ms ease, transform 160ms ease;
-}
-.lp-quick-chip:hover .lp-quick-chip__arrow,
-.lp-quick-chip:focus-visible .lp-quick-chip__arrow {
-  opacity: 1;
-  transform: translateX(0);
-}
-@media (prefers-reduced-motion: reduce) {
-  .lp-quick-chip,
-  .lp-quick-chip__arrow { transition: none; }
-}
-
 /* ── Hero 暖浅基调背景（与导航统一）──────────────────────────────────── */
 .lp-hero {
   background:
@@ -1119,6 +1057,14 @@ onBeforeUnmount(() => {
   background: linear-gradient(180deg, var(--ds-bg), color-mix(in srgb, var(--ds-accent) 4%, var(--ds-bg-soft)));
 }
 .lp-cta { background: linear-gradient(180deg, var(--ds-bg-soft), var(--ds-bg)); }
+
+/* hero 金渐变标题：亮色加深至大字号 ≥3:1（原 #EBD08A 起点仅 1.5:1）；暗色保留亮金 */
+.lp-hero-gold {
+  background-image: linear-gradient(135deg, #B07A1E 0%, #96660F 50%, #7A5310 100%);
+}
+:root[data-theme='dark'] .lp-hero-gold {
+  background-image: linear-gradient(135deg, #EBD08A 0%, #CDA64E 45%, #B08A3C 100%);
+}
 .lp-cta-card {
   border: 1px solid color-mix(in srgb, var(--ds-accent) 32%, var(--ds-border));
   border-radius: 12px;
@@ -1148,7 +1094,7 @@ onBeforeUnmount(() => {
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .lp-hero-card:hover {
-  transform: rotateY(var(--ry)) rotateX(var(--rx)) scale(1.06);
+  transform: rotateY(var(--ry)) rotateX(var(--rx)) scale(1.03);
 }
 .lp-hero-card-enter:hover {
   z-index: 50;
@@ -1158,13 +1104,13 @@ onBeforeUnmount(() => {
 .lp-glow-a, .lp-glow-b, .lp-glow-cta { will-change: transform, opacity; }
 .lp-glow-a { animation: lp-glow-a 8s ease-in-out infinite; }
 @keyframes lp-glow-a {
-  0%, 100% { transform: scale(1); opacity: 0.12; }
-  50% { transform: scale(1.1); opacity: 0.2; }
+  0%, 100% { transform: scale(1); opacity: 0.06; }
+  50% { transform: scale(1.1); opacity: 0.1; }
 }
 .lp-glow-b { animation: lp-glow-b 10s ease-in-out infinite 2s; }
 @keyframes lp-glow-b {
-  0%, 100% { transform: scale(1); opacity: 0.05; }
-  50% { transform: scale(1.15); opacity: 0.1; }
+  0%, 100% { transform: scale(1); opacity: 0.03; }
+  50% { transform: scale(1.15); opacity: 0.05; }
 }
 .lp-glow-cta { animation: lp-glow-cta 7s ease-in-out infinite; }
 @keyframes lp-glow-cta {
@@ -1210,17 +1156,17 @@ onBeforeUnmount(() => {
 
 /* ── Bento 核心优势 ─────────────────────────────────────────────────── */
 .lp-bento {
-  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.32s ease, border-color 0.32s ease;
+  transition: transform var(--ds-motion) var(--ds-ease), box-shadow var(--ds-motion) var(--ds-ease), border-color var(--ds-motion) var(--ds-ease);
 }
 .lp-bento:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 18px 44px rgba(28, 24, 18, 0.1);
+  transform: translateY(-2px);
+  box-shadow: var(--ds-shadow-lg);
 }
 .lp-bento--gold {
   border-color: color-mix(in srgb, var(--ds-accent) 24%, var(--ds-border));
   background:
-    radial-gradient(circle at 90% 6%, color-mix(in srgb, var(--ds-accent) 18%, transparent), transparent 58%),
-    linear-gradient(180deg, color-mix(in srgb, var(--ds-accent) 7%, var(--ds-surface)), var(--ds-surface));
+    radial-gradient(circle at 90% 6%, color-mix(in srgb, var(--ds-accent) 9%, transparent), transparent 58%),
+    linear-gradient(180deg, color-mix(in srgb, var(--ds-accent) 4%, var(--ds-surface)), var(--ds-surface));
 }
 .lp-bento-ic {
   display: inline-flex; align-items: center; justify-content: center;
@@ -1245,11 +1191,11 @@ onBeforeUnmount(() => {
   transition: background 0.5s ease, color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
 }
 .lp-bento-chip.is-active {
-  background: linear-gradient(135deg, #EBD08A 0%, #CDA64E 100%);
+  background: var(--ds-primary);
   border-color: transparent;
-  color: #3b2c0f;
+  color: var(--ds-primary-text);
   font-weight: 700;
-  box-shadow: 0 4px 16px rgba(176, 122, 30, 0.45);
+  box-shadow: var(--ds-shadow-lg);
 }
 @media (prefers-reduced-motion: reduce) {
   .lp-bento-slide { transition: opacity 0.3s ease; }
@@ -1257,10 +1203,13 @@ onBeforeUnmount(() => {
 }
 
 /* ── 卡片 / 按钮 hover ──────────────────────────────────────────────── */
+.lp-cap-card {
+  transition: transform var(--ds-motion) var(--ds-ease), box-shadow var(--ds-motion) var(--ds-ease), border-color var(--ds-motion) var(--ds-ease);
+}
 .lp-cap-card:hover {
-  border-color: color-mix(in srgb, var(--gold-400) 50%, var(--border));
-  transform: translateY(-4px);
-  box-shadow: 0 16px 36px rgba(28, 24, 18, 0.1);
+  border-color: color-mix(in srgb, var(--ds-accent) 38%, var(--ds-border));
+  transform: translateY(-2px);
+  box-shadow: var(--ds-shadow-lg);
 }
 .lp-plan {
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
@@ -1270,17 +1219,14 @@ onBeforeUnmount(() => {
 .fx-dark.lp-plan:hover { box-shadow: 0 20px 60px rgba(176, 122, 30, 0.25); }
 .lp-plan-btn:active { transform: scale(0.98); }
 
-.lp-glow-sm,
-.lp-glow-md,
-.lp-glow-lg {
-  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.2s ease;
+/* hero 主 CTA：墨色主按钮（金色只保留在箭头图标作点缀；暗色随 token 自动翻转）*/
+.lp-cta-main {
+  background: var(--ds-primary);
+  color: var(--ds-primary-text);
+  transition: background var(--ds-motion) var(--ds-ease), transform var(--ds-motion-fast) var(--ds-ease);
 }
-.lp-glow-sm:hover { transform: scale(1.04); box-shadow: 0 0 24px rgba(176, 122, 30, 0.5); }
-.lp-glow-sm:active { transform: scale(0.97); }
-.lp-glow-md:hover { transform: scale(1.04); box-shadow: 0 0 36px rgba(176, 122, 30, 0.55); }
-.lp-glow-md:active { transform: scale(0.97); }
-.lp-glow-lg:hover { transform: scale(1.05); box-shadow: 0 0 50px rgba(176, 122, 30, 0.6); }
-.lp-glow-lg:active { transform: scale(0.97); }
+.lp-cta-main:hover { background: var(--ds-primary-hover); }
+.lp-cta-main:active { transform: scale(0.98); }
 
 /* ── FAQ 折叠（grid 0fr→1fr 平滑展开）─────────────────────────────── */
 .lp-faq-wrap {

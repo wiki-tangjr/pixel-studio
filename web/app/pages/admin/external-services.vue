@@ -939,8 +939,8 @@ function formatTime(value?: string) {
 }
 
 .service-actions .danger {
-  border-color: rgba(157, 43, 43, 0.28);
-  color: #9d2b2b;
+  border-color: color-mix(in srgb, var(--ds-danger) 28%, var(--ds-border));
+  color: var(--ds-danger);
 }
 
 .last-test {

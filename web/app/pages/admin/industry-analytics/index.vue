@@ -187,8 +187,9 @@ async function refresh() {
 
 .nav-btn,
 .ghost-link {
-  background: rgba(24, 49, 83, 0.08);
-  color: var(--luxury-navy);
+  border-color: var(--ds-border);
+  background: var(--ds-surface-2);
+  color: var(--ds-heading);
 }
 
 @media (max-width: 1100px) {

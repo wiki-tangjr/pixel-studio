@@ -5,7 +5,7 @@
     :note="adminShellNote"
     brand-to="/admin"
     subtitle="投稿审核"
-    title="像素工坊"
+    title="像素群岛"
     variant="admin"
   >
     <section class="px-page-head">
@@ -84,7 +84,7 @@ type Submission = {
   reward_label: string
 }
 
-const siteLogo = '/brand/pixel-workshop-logo.svg'
+const siteLogo = '/brand/pixel-islands-logo.svg'
 const { apiFetch } = useApiClient()
 const { notifySuccess, notifyError } = useAppFeedback()
 const submissions = ref<Submission[]>([])

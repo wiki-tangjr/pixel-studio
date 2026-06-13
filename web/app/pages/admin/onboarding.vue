@@ -98,7 +98,7 @@ async function loadWizard() {
   place-items: center;
   background:
     radial-gradient(circle, var(--ds-primary) 58%, transparent 59%),
-    conic-gradient(#d2ad66 var(--progress), rgba(255, 255, 255, 0.14) 0);
+    conic-gradient(var(--ds-accent) var(--progress), rgba(255, 255, 255, 0.14) 0);
 }
 
 .progress-ring strong {
@@ -126,8 +126,8 @@ async function loadWizard() {
 }
 
 .wizard-card.pending {
-  border-color: rgba(154, 106, 47, 0.28);
-  background: rgba(255, 247, 231, 0.86);
+  border-color: color-mix(in srgb, var(--ds-accent) 28%, var(--ds-border));
+  background: var(--ds-surface);
 }
 
 .status-dot {
@@ -158,7 +158,7 @@ async function loadWizard() {
 }
 
 .wizard-card p:not(.px-eyebrow) {
-  color: #657287;
+  color: var(--ds-muted);
   line-height: 1.7;
 }
 

@@ -1,9 +1,9 @@
 <template>
   <span class="app-brand" :class="rootClass">
     <NuxtLink v-if="to" :to="to" class="app-brand__logo" :aria-label="name">
-      <img src="/brand/pixel-workshop-logo.svg" alt="" />
+      <img src="/brand/pixel-islands-logo.svg" alt="" />
     </NuxtLink>
-    <span v-else class="app-brand__logo"><img src="/brand/pixel-workshop-logo.svg" alt="" /></span>
+    <span v-else class="app-brand__logo"><img src="/brand/pixel-islands-logo.svg" alt="" /></span>
     <span class="app-brand__text">
       <span class="app-brand__name" style="letter-spacing: 1.4px !important">{{ name }}</span>
       <small v-if="subtitle">AI Commercial Creative Studio</small>
@@ -23,7 +23,7 @@ const props = withDefaults(
     to?: string
     size?: 'sm' | 'md'
   }>(),
-  { name: '像素工坊', subtitle: true, dark: false, size: 'md' }
+  { name: '像素群岛', subtitle: true, dark: false, size: 'md' }
 )
 
 const rootClass = computed(() => [`app-brand--${props.size}`, { 'app-brand--dark': props.dark }])

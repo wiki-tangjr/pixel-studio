@@ -4,7 +4,7 @@
     :nav-items="userNavItems"
     :note="userShellNote"
     subtitle="行业工作台"
-    title="像素工坊"
+    title="像素群岛"
     variant="user"
   >
     <section class="px-page-head">
@@ -23,7 +23,7 @@
     <section class="hero-scene">
       <div>
         <p class="px-eyebrow">{{ activeScene.badge }}</p>
-        <h2>{{ activeScene.short }}客户只需要说需求，后台侧向提示词负责稳定出图</h2>
+        <h2>{{ activeScene.short }}客户只需要说需求，行业模板负责稳定出图</h2>
         <p>{{ activeScene.prompt }}</p>
         <div class="service-row">
           <span v-for="service in activeScene.services" :key="service">{{ service }}</span>
@@ -37,7 +37,7 @@
       default-task-type="image_generate"
       eyebrow="PROMPT ATELIER"
       title="直接开始生成"
-      description="这里默认只让用户输入正向需求，后台可以配置行业侧向提示词、禁用词、画幅、默认模型和积分价格。"
+      description="只需描述想要的画面，行业模板会自动匹配风格、画幅与默认模型，直接开始生成。"
       submit-label="按行业模板生成"
       compact
     />
@@ -62,7 +62,7 @@ import { getStudioScene } from '../utils/studioCatalog'
 definePageMeta({ middleware: ['auth'] })
 
 const route = useRoute()
-const siteLogo = '/brand/pixel-workshop-logo.svg'
+const siteLogo = '/brand/pixel-islands-logo.svg'
 const activeScene = computed(() => getStudioScene(typeof route.query.scene === 'string' ? route.query.scene : 'ecommerce'))
 </script>
 
@@ -80,11 +80,11 @@ const activeScene = computed(() => getStudioScene(typeof route.query.scene === '
 }
 
 .hero-scene h2 {
-  max-width: 12ch;
+  max-width: 26ch;
   margin: 12px 0 0;
   color: var(--luxury-navy);
-  font-size: clamp(42px, 5vw, 76px);
-  line-height: 0.98;
+  font-size: clamp(20px, 2vw, 24px);
+  line-height: 1.3;
 }
 
 .hero-scene p:not(.px-eyebrow) {
@@ -112,7 +112,7 @@ const activeScene = computed(() => getStudioScene(typeof route.query.scene === '
   border-radius: var(--ds-radius-control);
   background: var(--ds-surface);
   color: var(--ds-heading);
-  padding: 9px 12px;
+  padding: 8px 12px;
   font-weight: 900;
 }
 
@@ -141,7 +141,7 @@ const activeScene = computed(() => getStudioScene(typeof route.query.scene === '
   width: 100%;
   height: 180px;
   object-fit: cover;
-  transition: transform 560ms ease;
+  transition: transform var(--ds-motion-slow) var(--ds-ease);
 }
 
 .sample-card:hover img {

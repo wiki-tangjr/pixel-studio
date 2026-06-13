@@ -53,6 +53,8 @@
 </template>
 
 <script setup lang="ts">
+useHead({ title: '精选案例' })
+
 import { usePublicApi } from '../../composables/usePublicApi'
 import { studioScenes } from '../../utils/studioCatalog'
 
@@ -131,15 +133,15 @@ onMounted(() => {
   transition: background var(--ds-motion) var(--ds-ease), color var(--ds-motion) var(--ds-ease), box-shadow var(--ds-motion) var(--ds-ease);
 }
 
-.filter-btn.active,
 .filter-btn:hover {
-  background: var(--ds-primary);
-  color: var(--ds-primary-text);
-  box-shadow: var(--ds-shadow);
+  background: var(--ds-surface-2);
+  color: var(--ds-heading);
 }
 
 .filter-btn.active {
-  border: 2px solid var(--ds-accent-strong);
+  border-color: color-mix(in srgb, var(--ds-accent) 40%, var(--ds-border));
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent-strong);
 }
 
 .gallery-rail {
@@ -163,8 +165,8 @@ onMounted(() => {
 
 .showcase-card:hover {
   transform: translateY(-2px);
-  border-color: var(--ds-border-focus);
-  box-shadow: var(--ds-shadow-xl);
+  border-color: var(--ds-border-strong);
+  box-shadow: var(--ds-shadow-lg);
 }
 
 .showcase-card img {
@@ -173,18 +175,17 @@ onMounted(() => {
   object-fit: cover;
   display: block;
   transform: scale(1);
-  transition: transform 620ms ease, filter 620ms ease;
+  transition: transform var(--ds-motion) var(--ds-ease);
 }
 
 .showcase-card:hover img {
   transform: scale(1.025);
-  filter: saturate(1.06) contrast(1.04);
 }
 
 .image-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 34%, rgba(8, 18, 34, 0.9));
+  background: linear-gradient(180deg, transparent 34%, rgba(0, 0, 0, 0.74));
 }
 
 .showcase-body {
@@ -257,12 +258,11 @@ p {
   background: var(--ds-surface) !important;
   color: var(--ds-heading) !important;
   opacity: 1;
-  transition: background 180ms ease, transform 180ms ease;
+  transition: background var(--ds-motion) var(--ds-ease);
 }
 
 .detail-link:hover {
-  transform: translateY(-1px);
-  background: #fff !important;
+  background: var(--ds-surface-2) !important;
 }
 
 .empty-state {

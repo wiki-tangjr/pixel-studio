@@ -17,7 +17,8 @@ import (
 
 func RegisterAdminOpsRoutes(r *gin.Engine, configStore *ConfigStore, stateStore *RuntimeStateStore, taskRepo TaskRepository) {
 	admin := r.Group("/api/admin")
-	admin.Use(RequireAuth(), RequireAdmin())
+	businessStore := NewBusinessStateStore(stateStore)
+	admin.Use(RequireAuthWithStore(businessStore), RequireAdmin())
 
 	admin.GET("/dashboard", func(c *gin.Context) {
 		config, err := configStore.LoadPublicSiteConfig()
@@ -432,7 +433,7 @@ func RegisterAdminOpsRoutes(r *gin.Engine, configStore *ConfigStore, stateStore 
 		c.JSON(http.StatusOK, SuccessResponse("admin-agent-applications", state.AgentApplications))
 	})
 
-	admin.PUT("/agent-applications/:id/review", func(c *gin.Context) {
+	reviewAgentApplication := func(c *gin.Context) {
 		id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, APIResponse{Code: 4068, Message: "invalid application id", RequestID: "admin-agent-application-id-invalid"})
@@ -450,7 +451,9 @@ func RegisterAdminOpsRoutes(r *gin.Engine, configStore *ConfigStore, stateStore 
 			return
 		}
 		c.JSON(http.StatusOK, SuccessResponse("admin-agent-application-reviewed", record))
-	})
+	}
+	admin.PUT("/agent-applications/:id/review", reviewAgentApplication)
+	admin.POST("/agent-applications/:id/review", reviewAgentApplication)
 
 	admin.GET("/agents/:id", func(c *gin.Context) {
 		state, err := stateStore.Load()

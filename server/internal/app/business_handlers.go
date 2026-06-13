@@ -10,7 +10,7 @@ import (
 
 func RegisterBusinessRoutes(r *gin.Engine, configStore *ConfigStore, businessStore *BusinessStateStore, taskRepo TaskRepository) {
 	me := r.Group("/api/me")
-	me.Use(RequireAuth())
+	me.Use(RequireAuthWithStore(businessStore))
 
 	me.GET("/profile", func(c *gin.Context) {
 		auth, _ := GetAuthContext(c)
@@ -272,7 +272,7 @@ func RegisterBusinessRoutes(r *gin.Engine, configStore *ConfigStore, businessSto
 	})
 
 	agent := r.Group("/api/agent")
-	agent.Use(RequireAuth())
+	agent.Use(RequireAuthWithStore(businessStore))
 
 	agent.GET("/overview", func(c *gin.Context) {
 		auth, _ := GetAuthContext(c)
@@ -469,7 +469,7 @@ func RegisterBusinessRoutes(r *gin.Engine, configStore *ConfigStore, businessSto
 	})
 
 	affiliate := r.Group("/api/affiliate")
-	affiliate.Use(RequireAuth())
+	affiliate.Use(RequireAuthWithStore(businessStore))
 
 	affiliate.GET("/overview", func(c *gin.Context) {
 		auth, _ := GetAuthContext(c)

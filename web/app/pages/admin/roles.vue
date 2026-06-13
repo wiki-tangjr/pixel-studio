@@ -5,7 +5,7 @@
     :note="adminShellNote"
     brand-to="/admin"
     subtitle="角色权限"
-    title="像素工坊"
+    title="像素群岛"
     variant="admin"
   >
     <div class="ar">
@@ -81,7 +81,7 @@ definePageMeta({ middleware: ['admin'] })
 
 const { apiFetch } = useApiClient()
 const { notifyInfo } = useAppFeedback()
-const siteLogo = '/brand/pixel-workshop-logo.svg'
+const siteLogo = '/brand/pixel-islands-logo.svg'
 
 const roles = ref<any[]>([])
 const selected = ref<any>(null)
@@ -133,8 +133,8 @@ async function load() {
 .ar-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
 .ar-head h1 { margin: 0 0 4px; color: var(--ds-heading); font-size: 22px; font-weight: 760; line-height: 1.1; }
 .ar-head p { margin: 0; color: var(--ds-muted); font-size: 13px; }
-.ar-cta { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 16px; border: 0; border-radius: var(--ds-radius-control); background: var(--ds-accent); color: #fff; font-size: 14px; font-weight: 760; cursor: pointer; transition: background 160ms ease, transform 160ms ease; }
-.ar-cta:hover { background: var(--ds-accent-strong); transform: translateY(-1px); }
+.ar-cta { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 16px; border: 0; border-radius: var(--ds-radius-control); background: var(--ds-primary); color: var(--ds-primary-text); font-size: 14px; font-weight: 760; cursor: pointer; transition: background var(--ds-motion-fast) var(--ds-ease); }
+.ar-cta:hover { background: var(--ds-primary-hover); }
 
 .ar-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 18px; align-items: start; }
 .ar-list { display: grid; gap: 10px; }
@@ -156,7 +156,7 @@ async function load() {
 .ar-detail__ops { display: flex; gap: 8px; flex: 0 0 auto; }
 .ar-edit { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); background: var(--ds-surface); color: var(--ds-text); font-size: 13px; font-weight: 700; cursor: pointer; }
 .ar-edit:hover { background: var(--ds-surface-2); }
-.ar-del { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid color-mix(in srgb, #DC2626 30%, var(--ds-border)); border-radius: var(--ds-radius-control); background: var(--ds-surface); color: #DC2626; font-size: 13px; font-weight: 700; cursor: pointer; }
+.ar-del { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--ds-danger) 30%, var(--ds-border)); border-radius: var(--ds-radius-control); background: var(--ds-surface); color: var(--ds-danger); font-size: 13px; font-weight: 700; cursor: pointer; }
 .ar-detail__body { padding: 18px; }
 .ar-section-title { color: var(--ds-heading); font-size: 14px; font-weight: 700; margin-bottom: 16px; }
 .ar-perm-groups { display: grid; gap: 18px; }
@@ -164,8 +164,8 @@ async function load() {
 .ar-perm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .ar-perm { display: flex; align-items: center; gap: 9px; padding: 9px 12px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); background: var(--ds-surface-2); color: var(--ds-muted); font-size: 13px; }
 .ar-perm svg { flex: 0 0 auto; color: var(--ds-subtle); }
-.ar-perm.on { border-color: color-mix(in srgb, #16A34A 28%, var(--ds-border)); background: color-mix(in srgb, #16A34A 8%, var(--ds-surface)); color: var(--ds-text); }
-.ar-perm.on svg { color: #16A34A; }
+.ar-perm.on { border-color: color-mix(in srgb, var(--ds-success) 28%, var(--ds-border)); background: var(--ds-success-soft); color: var(--ds-text); }
+.ar-perm.on svg { color: var(--ds-success); }
 
 @media (max-width: 1100px) { .ar-grid { grid-template-columns: 1fr; } .ar-perm-grid { grid-template-columns: 1fr; } }
 </style>

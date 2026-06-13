@@ -4,7 +4,7 @@
     :nav-items="userNavItems"
     :note="userShellNote"
     subtitle="AI Studio"
-    title="像素工坊"
+    title="像素群岛"
     variant="user"
   >
     <section class="studio-head">
@@ -191,10 +191,10 @@
                     </div>
                   </div>
                   <div class="ws-foot-row"><span>预计消耗</span><strong>{{ estimatedCostLabel }}</strong></div>
-                  <button class="ws-generate" type="button" :disabled="creatingTask" @click="submitTool">
-                    <Loader2 v-if="creatingTask" class="spin" :size="17" aria-hidden="true" />
+                  <button class="ws-generate" type="button" :disabled="isGenerating" @click="submitTool">
+                    <Loader2 v-if="isGenerating" class="spin" :size="17" aria-hidden="true" />
                     <Sparkles v-else :size="17" aria-hidden="true" />
-                    {{ creatingTask ? '生成中…' : submitLabel }}
+                    {{ isGenerating ? '生成中…' : submitLabel }}
                   </button>
                 </div>
 
@@ -264,7 +264,8 @@
                     更多设置
                     <ChevronRight :size="14" class="ws-adv-caret" :class="{ open: showMoreSettings }" aria-hidden="true" />
                   </button>
-                  <div v-if="showMoreSettings" class="ws-adv">
+                  <div class="ws-adv-reveal" :class="{ 'is-open': showMoreSettings }" :inert="!showMoreSettings">
+                  <div class="ws-adv">
                     <div class="ws-field">
                       <div class="ws-flabel-row">
                         <label class="ws-flabel">模型</label>
@@ -311,16 +312,17 @@
                       <input v-model="toolForm.negative_prompt" class="ws-input" placeholder="不要文字、水印、畸形手指、低清噪点" />
                     </div>
                   </div>
+                  </div>
                 </div>
                 </template>
               </div>
 
               <div v-if="!isImageOutput" class="ws-controls__foot">
                 <div class="ws-foot-row"><span>预计消耗</span><strong>{{ estimatedCostLabel }}</strong></div>
-                <button class="ws-generate" type="button" :disabled="creatingTask" @click="submitTool">
-                  <Loader2 v-if="creatingTask" class="spin" :size="17" aria-hidden="true" />
+                <button class="ws-generate" type="button" :disabled="isGenerating" @click="submitTool">
+                  <Loader2 v-if="isGenerating" class="spin" :size="17" aria-hidden="true" />
                   <Sparkles v-else :size="17" aria-hidden="true" />
-                  {{ creatingTask ? '生成中…' : submitLabel }}
+                  {{ isGenerating ? '生成中…' : submitLabel }}
                 </button>
               </div>
             </div>
@@ -342,11 +344,38 @@
               </div>
 
               <div class="ws-results__body">
-                <div v-if="creatingTask" class="ws-state">
+                <div v-if="isGenerating" class="ws-state">
                   <div class="ws-state__icon is-active"><Loader2 :size="30" class="spin" aria-hidden="true" /></div>
-                  <strong>AI 正在创作中…</strong>
+                  <strong>{{ runningStatusLabel }}</strong>
+                  <span>已等待 {{ waitedLabel }}{{ activeProgressLabel ? ` · 进度 ${activeProgressLabel}` : '' }}</span>
                   <span>{{ outputType === 'web' ? '正在生成网站，约 1-2 分钟' : (outputType === 'text' ? '正在生成内容，约 5-15 秒' : '通常需要 10-30 秒，请稍等') }}</span>
-                  <div class="ws-progress"><span :style="{ width: taskProgressWidth }"></span></div>
+                  <div class="ws-progress" :class="{ 'is-indeterminate': activeTaskProgress === null }">
+                    <span :style="activeTaskProgress === null ? undefined : { width: `${activeTaskProgress}%` }"></span>
+                  </div>
+                </div>
+                <div v-else-if="activeTaskOutcome === 'failed'" class="ws-state">
+                  <div class="ws-state__icon is-failed"><AlertCircle :size="30" aria-hidden="true" /></div>
+                  <strong>生成失败</strong>
+                  <span>{{ activeTaskFailReason || '生成过程中出现异常，请调整提示词或稍后重试。' }}</span>
+                  <span v-if="activeTaskRefunded" class="ws-refund">点数已自动退还</span>
+                  <div class="ws-state__actions">
+                    <button class="px-btn" type="button" @click="submitTool"><RefreshCcw :size="15" aria-hidden="true" />重试</button>
+                  </div>
+                </div>
+                <div v-else-if="activeTaskOutcome === 'canceled'" class="ws-state">
+                  <div class="ws-state__icon"><Ban :size="30" aria-hidden="true" /></div>
+                  <strong>已取消</strong>
+                  <span>本次任务已取消，未产出结果。</span>
+                  <span v-if="activeTaskRefunded" class="ws-refund">点数已自动退还</span>
+                </div>
+                <div v-else-if="activeTaskOutcome === 'timeout'" class="ws-state">
+                  <div class="ws-state__icon"><Hourglass :size="30" aria-hidden="true" /></div>
+                  <strong>生成超时</strong>
+                  <span>任务可能仍在后台执行，可以继续等待，或稍后在任务记录中查看结果。</span>
+                  <div class="ws-state__actions">
+                    <button class="px-btn" type="button" @click="resumePolling"><RefreshCcw :size="15" aria-hidden="true" />继续等待</button>
+                    <button class="px-btn-ghost" type="button" @click="jumpToTool('tasks')"><ListChecks :size="15" aria-hidden="true" />查看任务记录</button>
+                  </div>
                 </div>
                 <div v-else-if="outputType === 'text' && lastTaskText" class="ws-textout">
                   <pre class="ws-textout__body">{{ lastTaskText }}</pre>
@@ -392,7 +421,7 @@
                 </div>
               </div>
 
-              <div v-if="isImageOutput && lastTaskAssets.length && !creatingTask" class="ws-actions">
+              <div v-if="isImageOutput && lastTaskAssets.length && !isGenerating && !activeTaskOutcome" class="ws-actions">
                 <button class="px-btn-ghost" type="button" @click="submitTool"><RefreshCcw :size="15" aria-hidden="true" />重新生成</button>
                 <button class="px-btn" type="button" @click="openAsset(lastTaskAssets[0]?.url)"><Download :size="15" aria-hidden="true" />下载</button>
                 <button class="px-btn-ghost ws-actions__end" type="button" @click="jumpToTool('upscale')"><Maximize2 :size="15" aria-hidden="true" />高清放大</button>
@@ -422,7 +451,9 @@
 
 <script setup lang="ts">
 import {
+  AlertCircle,
   ArrowUpRight,
+  Ban,
   ChevronRight,
   Copy,
   Cpu,
@@ -432,8 +463,10 @@ import {
   Eye,
   Heart,
   HelpCircle,
+  Hourglass,
   ImageIcon,
   Images,
+  ListChecks,
   Loader2,
   Maximize2,
   RefreshCcw,
@@ -504,6 +537,18 @@ const quality = ref('1K')
 const aspect = ref('1:1')
 const uploadStatus = ref('支持 JPG、PNG、WebP，上传后自动用于当前任务。')
 const creatingTask = ref(false)
+// 本次生成任务的真实状态跟踪：全部由轮询接口回填，杜绝假进度与假结果
+const pollingTask = ref(false)
+const activeTaskId = ref<number | null>(null)
+const activeTaskStatus = ref('')
+const activeTaskProgress = ref<number | null>(null)
+const activeTaskFailReason = ref('')
+const activeTaskRefunded = ref(false)
+const activeTaskOutcome = ref<'' | 'failed' | 'canceled' | 'timeout'>('')
+const waitedSeconds = ref(0)
+let waitTimer: ReturnType<typeof setInterval> | null = null
+let waitStartedAt = 0
+let workspaceDisposed = false
 const showAdvanced = ref(false)
 const advStrength = ref(80)
 const advSteps = ref(30)
@@ -577,7 +622,7 @@ const fallbackTools: ToolRecord[] = [
 const { data: publicConfig } = await useFetch<any>(`${baseURL}/api/public/config`, {
   key: 'user-studio-public-config',
   server: false,
-  default: () => ({ logo_url: '/brand/pixel-workshop-logo.svg' }),
+  default: () => ({ logo_url: '/brand/pixel-islands-logo.svg' }),
   transform: (response) => response.data
 })
 
@@ -613,14 +658,6 @@ const { data: tasksData, refresh: refreshTasks } = await useFetch<any[]>(`${base
   transform: (response) => response.data
 })
 
-const { data: worksData, refresh: refreshWorks } = await useFetch<any[]>(`${baseURL}/api/works`, {
-  key: 'user-studio-works',
-  server: false,
-  headers: authHeaders,
-  default: () => [],
-  transform: (response) => response.data
-})
-
 const { data: walletData, refresh: refreshWallet } = await useFetch<any>(`${baseURL}/api/me/wallet`, {
   key: 'user-studio-wallet',
   server: false,
@@ -637,7 +674,7 @@ const { data: ledgerData, refresh: refreshLedger } = await useFetch<any[]>(`${ba
   transform: (response) => response.data
 })
 
-const siteLogo = computed(() => publicConfig.value?.logo_url || '/brand/pixel-workshop-logo.svg')
+const siteLogo = computed(() => publicConfig.value?.logo_url || '/brand/pixel-islands-logo.svg')
 // 文字工作台 / 一句话建站为前端内置能力，无论后端工具接口是否返回都需保证存在
 const studioExtraTools = fallbackTools.filter((item) => item.id === 'text-generate' || item.id === 'site-builder')
 const tools = computed(() => {
@@ -649,7 +686,6 @@ const tools = computed(() => {
 const models = computed(() => modelsData.value || [])
 const prompts = computed(() => promptsData.value || [])
 const tasks = computed(() => tasksData.value || [])
-const works = computed(() => worksData.value || [])
 const ledger = computed(() => ledgerData.value || [])
 const activeTool = computed(() => tools.value.find((item) => item.id === activeToolId.value) || tools.value[0])
 const toolNeedsUpload = computed(() => Boolean(activeTool.value?.requires?.includes('image')))
@@ -689,15 +725,14 @@ const lastTaskCategory = computed<'image' | 'text' | 'web' | 'video'>(() => {
 })
 // 只取与当前工具类别一致的最近任务，避免切换工具时结果区串台（如把网页任务渲染成裂图、视频图片混淆）。
 const lastTask = computed(() => tasks.value.find((item) => taskOutputType(item) === lastTaskCategory.value) || null)
+// 只渲染本次任务真实产出的资源；没有产出就走空态/结局卡片，禁止用历史作品冒充结果。
 const lastTaskAssets = computed(() => {
   const assets = lastTask.value?.metadata?.result_assets
   if (Array.isArray(assets) && assets.length) {
     const usable = assets.filter((item: any) => item?.type !== 'web' && item?.url)
     if (usable.length) return usable
   }
-  // 仅图片类工具在无任务时回退展示历史作品；视频/文本/网页不回退（显示空状态），避免串台历史图片。
-  if (lastTaskCategory.value !== 'image') return []
-  return works.value.slice(0, 4).map((item, index) => ({ url: item.image_url, index: index + 1, resolution: item.resolution }))
+  return []
 })
 const lastTaskText = computed<string>(() => lastTask.value?.metadata?.result_text || '')
 const lastTaskWebUrl = computed<string>(() => lastTask.value?.metadata?.output_asset_url || '')
@@ -705,12 +740,19 @@ const taskProgressText = computed(() => {
   if (!lastTask.value) return '等待创建任务'
   return `最近任务 #${lastTask.value.id} / ${taskStatusLabel(lastTask.value.status)}`
 })
-const taskProgressWidth = computed(() => {
-  if (!lastTask.value) return '12%'
-  if (lastTask.value.status === 'succeeded') return '100%'
-  if (lastTask.value.status === 'failed') return '72%'
-  return '46%'
+// 生成中面板的真实反馈：提交/轮询期间为生成态，状态文案与进度全部来自轮询结果
+const isGenerating = computed(() => creatingTask.value || pollingTask.value)
+const runningStatusLabel = computed(() => {
+  if (activeTaskStatus.value === 'processing') return '生成中'
+  if (activeTaskStatus.value === 'retrying') return '重试中'
+  return '排队中'
 })
+const waitedLabel = computed(() => {
+  const minutes = Math.floor(waitedSeconds.value / 60)
+  const seconds = waitedSeconds.value % 60
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+})
+const activeProgressLabel = computed(() => activeTaskProgress.value === null ? '' : `${Math.round(activeTaskProgress.value)}%`)
 const estimatedCostLabel = computed(() => {
   if (outputType.value === 'text') return `${formatNumber(0.5)} 点数`
   if (outputType.value === 'web') return `${formatNumber(3)} 点数`
@@ -745,9 +787,19 @@ watch(
   }
 )
 
+// 切换工具时清掉上一次任务的结局卡片，避免失败/超时提示串台到其他工具
+watch(activeToolId, () => {
+  if (!isGenerating.value) activeTaskOutcome.value = ''
+})
+
 onMounted(async () => {
   await refreshStudioData()
   if (!selectedModelId.value && models.value[0]) selectedModelId.value = models.value[0].id
+})
+
+onBeforeUnmount(() => {
+  workspaceDisposed = true
+  stopWaitTimer()
 })
 
 function toolFromRoute() {
@@ -766,7 +818,7 @@ async function jumpToTool(id: string) {
 }
 
 async function refreshStudioData() {
-  await Promise.allSettled([refreshTools(), refreshModels(), refreshPrompts(), refreshTasks(), refreshWorks(), refreshWallet(), refreshLedger()])
+  await Promise.allSettled([refreshTools(), refreshModels(), refreshPrompts(), refreshTasks(), refreshWallet(), refreshLedger()])
 }
 
 async function loadPrompts() {
@@ -804,6 +856,7 @@ async function submitTool() {
     return
   }
   creatingTask.value = true
+  beginActiveTask()
   try {
     const response = await apiFetch<any>(tool.endpoint, {
       method: 'POST',
@@ -823,33 +876,94 @@ async function submitTool() {
     if (taskId) await pollTask(taskId)
   } finally {
     creatingTask.value = false
+    stopWaitTimer()
   }
 }
 
-// 异步出图：轮询任务状态直到完成/失败（慢模型可达数分钟）
-async function pollTask(id: number) {
+// 已等待时长计时器：从任务提交时刻起算，每秒更新；reset=false 用于超时后「继续等待」接着计时
+function startWaitTimer(reset = true) {
+  stopWaitTimer()
+  if (reset || !waitStartedAt) waitStartedAt = Date.now()
+  waitedSeconds.value = Math.floor((Date.now() - waitStartedAt) / 1000)
+  if (import.meta.client) {
+    waitTimer = setInterval(() => {
+      waitedSeconds.value = Math.floor((Date.now() - waitStartedAt) / 1000)
+    }, 1000)
+  }
+}
+
+function stopWaitTimer() {
+  if (waitTimer) {
+    clearInterval(waitTimer)
+    waitTimer = null
+  }
+}
+
+// 提交新任务前重置上一次任务的状态、结局与等待计时
+function beginActiveTask() {
+  activeTaskId.value = null
+  activeTaskStatus.value = ''
+  activeTaskProgress.value = null
+  activeTaskFailReason.value = ''
+  activeTaskRefunded.value = false
+  activeTaskOutcome.value = ''
+  startWaitTimer()
+}
+
+// 异步出图：轮询任务状态直到成功/失败/取消（慢模型可达数分钟），状态、进度、失败原因全部来自接口
+async function pollTask(id: number, resume = false) {
+  activeTaskId.value = id
+  activeTaskOutcome.value = ''
+  if (resume) startWaitTimer(false)
+  pollingTask.value = true
   // 视频生成最长（网关默认上限 ~10 分钟），给足轮询时间；其余任务 6 分钟。
   const deadline = Date.now() + (lastTaskCategory.value === 'video' ? 11 : 6) * 60 * 1000
-  while (Date.now() < deadline) {
-    await new Promise((resolve) => setTimeout(resolve, 2500))
-    try {
-      const res = await apiFetch<any>(`/api/tasks/${id}`, { toast: false })
-      const status = res?.data?.status
-      if (status === 'succeeded') {
-        await refreshStudioData()
-        notifySuccess('生成完成')
-        return
+  try {
+    while (Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 2500))
+      if (workspaceDisposed || activeTaskId.value !== id) return
+      try {
+        const res = await apiFetch<any>(`/api/tasks/${id}`, { toast: false })
+        const status = res?.data?.status
+        const metadata = res?.data?.metadata || {}
+        if (status) activeTaskStatus.value = status
+        activeTaskProgress.value = typeof metadata.progress === 'number' ? Math.min(100, Math.max(0, metadata.progress)) : null
+        if (metadata.billing_status === 'refunded') activeTaskRefunded.value = true
+        if (status === 'succeeded') {
+          await refreshStudioData()
+          notifySuccess('生成完成')
+          return
+        }
+        if (status === 'failed') {
+          activeTaskFailReason.value = metadata.failure_reason || ''
+          activeTaskOutcome.value = 'failed'
+          await refreshStudioData()
+          notifyWarning('生成失败', activeTaskRefunded.value ? '点数已自动退还' : (metadata.failure_reason || '请稍后重试'))
+          return
+        }
+        if (status === 'canceled') {
+          activeTaskOutcome.value = 'canceled'
+          await refreshStudioData()
+          notifyWarning('任务已取消')
+          return
+        }
+      } catch (err) {
+        // 单次轮询失败忽略，继续重试
       }
-      if (status === 'failed' || status === 'canceled') {
-        await refreshStudioData()
-        notifyWarning('生成失败，点数已退回')
-        return
-      }
-    } catch (err) {
-      // 单次轮询失败忽略，继续重试
     }
+    // 超时：停止轮询，由结果区给出「继续等待 / 查看任务记录」操作
+    activeTaskOutcome.value = 'timeout'
+    await refreshStudioData()
+  } finally {
+    pollingTask.value = false
+    stopWaitTimer()
   }
-  await refreshStudioData()
+}
+
+// 超时卡片「继续等待」：沿用原任务 id 重新开始轮询，等待时长接着计
+async function resumePolling() {
+  if (!activeTaskId.value || pollingTask.value) return
+  await pollTask(activeTaskId.value, true)
 }
 
 function buildPrompt() {
@@ -1009,7 +1123,7 @@ function taskStatusLabel(value: string) {
   border-radius: var(--ds-radius-card);
   padding: 24px 26px;
   background:
-    radial-gradient(circle at 92% 0%, color-mix(in srgb, var(--ds-accent) 10%, transparent), transparent 38%),
+    radial-gradient(circle at 92% 0%, color-mix(in srgb, var(--ds-accent) 5%, transparent), transparent 38%),
     linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 98%, transparent), color-mix(in srgb, var(--ds-surface) 78%, var(--ds-bg)));
   box-shadow: var(--ds-shadow-lg);
 }
@@ -1059,6 +1173,7 @@ function taskStatusLabel(value: string) {
 
 .credit-badge strong {
   color: var(--ds-heading);
+  font-variant-numeric: tabular-nums;
 }
 
 .studio-grid {
@@ -1330,7 +1445,6 @@ function taskStatusLabel(value: string) {
 .model-picker button:focus-visible {
   color: var(--ds-heading);
   outline: 0;
-  transform: translateY(-1px);
 }
 
 .segmented-control.compact {
@@ -1598,9 +1712,10 @@ function taskStatusLabel(value: string) {
   align-items: center;
   min-height: 52px;
   border-bottom: 1px solid var(--ds-border);
-  padding: 11px 14px;
+  padding: 12px 14px;
   color: var(--ds-muted);
   font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
 .studio-table__row:last-child {
@@ -1654,7 +1769,6 @@ function taskStatusLabel(value: string) {
   background: color-mix(in srgb, var(--ds-accent) 8%, var(--ds-surface));
   color: var(--ds-heading);
   outline: 0;
-  transform: translateY(-1px);
 }
 
 .studio-context {
@@ -1801,6 +1915,7 @@ function taskStatusLabel(value: string) {
   justify-self: end;
   color: var(--ds-subtle);
   font-size: 11px;
+  font-variant-numeric: tabular-nums;
 }
 .ws-charcount.is-warn { color: var(--ds-accent); font-weight: 600; }
 
@@ -1815,7 +1930,7 @@ function taskStatusLabel(value: string) {
   outline: 0;
   font: inherit;
   font-weight: 600;
-  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease, transform 160ms ease;
+  transition: border-color var(--ds-motion-fast) var(--ds-ease), box-shadow var(--ds-motion-fast) var(--ds-ease), background var(--ds-motion-fast) var(--ds-ease);
 }
 
 .ws-input,
@@ -1873,12 +1988,12 @@ function taskStatusLabel(value: string) {
   color: var(--ds-muted);
   text-align: center;
   cursor: pointer;
-  transition: border-color 160ms ease, background 160ms ease, color 160ms ease, transform 160ms ease;
+  transition: border-color var(--ds-motion-fast) var(--ds-ease), background var(--ds-motion-fast) var(--ds-ease), color var(--ds-motion-fast) var(--ds-ease);
 }
 .ws-upload input { display: none; }
 .ws-upload strong { color: var(--ds-heading); font-size: 13px; }
 .ws-upload span { font-size: 11px; line-height: 1.4; }
-.ws-upload:hover { border-color: color-mix(in srgb, var(--ds-accent) 40%, var(--ds-border)); color: var(--ds-heading); transform: translateY(-1px); }
+.ws-upload:hover { border-color: color-mix(in srgb, var(--ds-accent) 40%, var(--ds-border)); color: var(--ds-heading); }
 .ws-upload.active { border-style: solid; color: var(--ds-accent); background: var(--ds-accent-soft); }
 
 .ws-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1892,13 +2007,13 @@ function taskStatusLabel(value: string) {
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+  transition: background var(--ds-motion-fast) var(--ds-ease), color var(--ds-motion-fast) var(--ds-ease), box-shadow var(--ds-motion-fast) var(--ds-ease);
 }
-.ws-chips button:hover { color: var(--ds-heading); transform: translateY(-1px); }
+.ws-chips button:hover { color: var(--ds-heading); background: var(--ds-surface-2); }
 .ws-chips button.active {
-  background: var(--ds-accent);
-  color: #fff;
-  box-shadow: 0 8px 18px color-mix(in srgb, var(--ds-accent) 24%, transparent);
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent-strong);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-accent) 22%, transparent);
 }
 
 .ws-models { display: grid; gap: 8px; }
@@ -1913,9 +2028,9 @@ function taskStatusLabel(value: string) {
   border-radius: var(--ds-radius-control);
   background: var(--ds-surface);
   cursor: pointer;
-  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+  transition: border-color var(--ds-motion-fast) var(--ds-ease), background var(--ds-motion-fast) var(--ds-ease);
 }
-.ws-model:hover { transform: translateY(-1px); border-color: var(--ds-border-strong); }
+.ws-model:hover { border-color: var(--ds-border-strong); }
 .ws-model.active { border-color: color-mix(in srgb, var(--ds-accent) 55%, var(--ds-border)); background: var(--ds-accent-soft); }
 .ws-model__info { display: grid; gap: 2px; min-width: 0; }
 .ws-model__info strong { color: var(--ds-heading); font-size: 13px; }
@@ -1943,9 +2058,9 @@ function taskStatusLabel(value: string) {
   font-size: 13px;
   font-weight: 720;
   cursor: pointer;
-  transition: border-color 160ms ease, background 160ms ease, color 160ms ease, transform 160ms ease;
+  transition: border-color var(--ds-motion-fast) var(--ds-ease), background var(--ds-motion-fast) var(--ds-ease), color var(--ds-motion-fast) var(--ds-ease);
 }
-.ws-segrow button:hover { color: var(--ds-heading); transform: translateY(-1px); }
+.ws-segrow button:hover { color: var(--ds-heading); border-color: var(--ds-border-strong); }
 .ws-segrow button.active {
   border-color: color-mix(in srgb, var(--ds-accent) 55%, var(--ds-border));
   background: var(--ds-accent-soft);
@@ -1966,9 +2081,16 @@ function taskStatusLabel(value: string) {
   padding: 2px 0;
 }
 .ws-adv-toggle:hover { color: var(--ds-heading); }
-.ws-adv-caret { transition: transform 200ms ease; }
+.ws-adv-caret { transition: transform var(--ds-motion-slow) var(--ds-ease); }
 .ws-adv-caret.open { transform: rotate(90deg); }
-.ws-adv { display: grid; gap: 12px; margin-top: 10px; }
+/* 「更多设置」折叠：grid-template-rows 0fr↔1fr 过渡，替代瞬时显隐 */
+.ws-adv-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 200ms var(--ds-ease);
+}
+.ws-adv-reveal.is-open { grid-template-rows: 1fr; }
+.ws-adv { display: grid; gap: 12px; overflow: hidden; min-height: 0; }
 .ws-slider { display: grid; gap: 6px; }
 .ws-slider__top { display: flex; justify-content: space-between; font-size: 12px; color: var(--ds-muted); }
 .ws-slider__top strong { color: var(--ds-heading); }
@@ -1985,7 +2107,7 @@ function taskStatusLabel(value: string) {
 }
 .ws-foot-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
 .ws-foot-row span { color: var(--ds-muted); }
-.ws-foot-row strong { color: var(--ds-accent-strong); font-size: 15px; }
+.ws-foot-row strong { color: var(--ds-accent-strong); font-size: 15px; font-variant-numeric: tabular-nums; }
 .ws-generate {
   display: inline-flex;
   align-items: center;
@@ -1994,19 +2116,19 @@ function taskStatusLabel(value: string) {
   min-height: 46px;
   border: 0;
   border-radius: var(--ds-radius-control);
-  background: var(--ds-accent);
-  color: #fff;
+  background: var(--ds-primary);
+  color: var(--ds-primary-text);
   font-size: 14px;
   font-weight: 820;
   cursor: pointer;
-  transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+  transition: background var(--ds-motion-fast) var(--ds-ease), box-shadow var(--ds-motion-fast) var(--ds-ease), opacity var(--ds-motion-fast) var(--ds-ease);
 }
-.ws-generate:hover:not(:disabled) {
-  background: var(--ds-accent-strong);
-  transform: translateY(-1px);
-  box-shadow: 0 12px 28px color-mix(in srgb, var(--ds-accent) 40%, transparent);
+.ws-generate:hover:not(:disabled),
+.ws-generate:focus-visible:not(:disabled) {
+  background: var(--ds-primary-hover);
+  box-shadow: var(--ds-shadow-lg);
+  outline: 0;
 }
-.ws-generate:active:not(:disabled) { transform: translateY(0); }
 .ws-generate:disabled { opacity: .55; cursor: not-allowed; }
 
 /* 主操作闭环：提示词正下方的行业/数量 + 预计消耗 + 生成按钮 */
@@ -2014,11 +2136,9 @@ function taskStatusLabel(value: string) {
   display: grid;
   gap: 12px;
   padding: 16px;
-  border: 1px solid color-mix(in srgb, var(--ds-accent) 24%, var(--ds-border));
+  border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-card);
-  background:
-    radial-gradient(circle at 90% 0%, color-mix(in srgb, var(--ds-accent) 12%, transparent), transparent 42%),
-    color-mix(in srgb, var(--ds-accent) 5%, var(--ds-bg-soft));
+  background: var(--ds-bg-soft);
 }
 .ws-primary .ws-foot-row { margin-top: 2px; }
 
@@ -2047,11 +2167,11 @@ function taskStatusLabel(value: string) {
   font-size: 12px;
   font-weight: 780;
   cursor: pointer;
-  transition: background 160ms ease, color 160ms ease;
+  transition: background var(--ds-motion-fast) var(--ds-ease), color var(--ds-motion-fast) var(--ds-ease);
 }
 .ws-mode__seg button.active {
-  background: var(--ds-accent);
-  color: #fff;
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent-strong);
 }
 
 /* 字段帮助图标（title 大白话提示） */
@@ -2089,15 +2209,15 @@ function taskStatusLabel(value: string) {
   background: var(--ds-surface);
   text-align: center;
   cursor: pointer;
-  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+  transition: border-color var(--ds-motion) var(--ds-ease), background var(--ds-motion) var(--ds-ease), transform var(--ds-motion) var(--ds-ease), box-shadow var(--ds-motion) var(--ds-ease);
 }
 .ws-preset:hover,
 .ws-preset:focus-visible {
-  border-color: color-mix(in srgb, var(--ds-accent) 45%, var(--ds-border));
-  background: var(--ds-accent-soft);
+  border-color: color-mix(in srgb, var(--ds-accent) 36%, var(--ds-border));
+  background: var(--ds-surface);
   outline: 0;
   transform: translateY(-2px);
-  box-shadow: 0 10px 22px color-mix(in srgb, var(--ds-accent) 16%, transparent);
+  box-shadow: var(--ds-shadow-lg);
 }
 .ws-preset strong { color: var(--ds-heading); font-size: 13px; }
 .ws-preset small { color: var(--ds-muted); font-size: 11px; line-height: 1.4; }
@@ -2152,7 +2272,7 @@ function taskStatusLabel(value: string) {
   background: var(--ds-surface);
   color: var(--ds-muted);
   cursor: pointer;
-  transition: background 160ms ease, color 160ms ease;
+  transition: background var(--ds-motion-fast) var(--ds-ease), color var(--ds-motion-fast) var(--ds-ease);
 }
 .ws-icon:hover:not(:disabled) { background: var(--ds-surface-2); color: var(--ds-heading); }
 .ws-icon:disabled { opacity: .5; cursor: not-allowed; }
@@ -2182,7 +2302,7 @@ function taskStatusLabel(value: string) {
   place-items: center;
   width: 64px;
   height: 64px;
-  border-radius: 12px;
+  border-radius: var(--ds-radius-card);
   background: color-mix(in srgb, var(--ds-surface) 72%, var(--ds-bg-soft));
   color: var(--ds-muted);
   border: 1px solid var(--ds-border);
@@ -2198,7 +2318,46 @@ function taskStatusLabel(value: string) {
   background: var(--ds-surface-2);
   overflow: hidden;
 }
-.ws-progress span { display: block; height: 100%; border-radius: 999px; background: var(--ds-accent); transition: width 400ms ease; }
+.ws-progress span { display: block; height: 100%; border-radius: 999px; background: var(--ds-accent); transition: width var(--ds-motion-slow) var(--ds-ease); }
+
+/* 无真实进度时的不确定态：滑动光带（animation 实现，受全局 prefers-reduced-motion 毯子降级） */
+.ws-progress.is-indeterminate span {
+  width: 40%;
+  animation: ws-indeterminate 1.4s var(--ds-ease) infinite;
+}
+
+@keyframes ws-indeterminate {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(260%); }
+}
+
+/* 任务结局卡片：失败 / 已取消 / 超时 */
+.ws-state__icon.is-failed {
+  border-color: color-mix(in srgb, var(--ds-danger) 32%, var(--ds-border));
+  background: var(--ds-danger-soft);
+  color: var(--ds-danger);
+}
+
+.ws-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.ws-state .ws-refund {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid color-mix(in srgb, var(--ds-success) 30%, var(--ds-border));
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: var(--ds-success-soft);
+  color: var(--ds-success);
+  font-size: 12px;
+  font-weight: 720;
+}
 
 /* 文字工作台结果 */
 .ws-textout { display: flex; flex-direction: column; gap: 12px; height: 100%; min-height: 300px; }
@@ -2245,6 +2404,13 @@ function taskStatusLabel(value: string) {
   gap: 18px;
   justify-content: center;
 }
+
+/* 375px 下 340px×2 会横向溢出，窄屏收为单列 */
+@media (max-width: 760px) {
+  .ws-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .ws-grid.is-single {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -2266,8 +2432,13 @@ function taskStatusLabel(value: string) {
   overflow: hidden;
   background: color-mix(in srgb, var(--ds-surface) 68%, var(--ds-bg-soft));
   box-shadow: 0 14px 34px color-mix(in srgb, var(--ds-heading) 7%, transparent);
+  transition: transform var(--ds-motion) var(--ds-ease), box-shadow var(--ds-motion) var(--ds-ease), border-color var(--ds-motion) var(--ds-ease);
 }
-.ws-result img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 240ms var(--ds-ease); }
+.ws-result:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ds-shadow-lg);
+}
+.ws-result img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform var(--ds-motion) var(--ds-ease); }
 .ws-result:hover img { transform: scale(1.012); }
 .ws-result__video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
 .ws-result__hover {
@@ -2279,7 +2450,7 @@ function taskStatusLabel(value: string) {
   gap: 8px;
   background: rgba(0, 0, 0, .42);
   opacity: 0;
-  transition: opacity 150ms ease;
+  transition: opacity var(--ds-motion-fast) var(--ds-ease);
 }
 .ws-result:hover .ws-result__hover { opacity: 1; }
 .ws-rbtn {
@@ -2293,7 +2464,7 @@ function taskStatusLabel(value: string) {
   background: rgba(255, 255, 255, .2);
   color: #fff;
   cursor: pointer;
-  transition: background 150ms ease;
+  transition: background var(--ds-motion-fast) var(--ds-ease);
 }
 .ws-rbtn:hover { background: rgba(255, 255, 255, .32); }
 .ws-result__idx {
@@ -2335,14 +2506,14 @@ function taskStatusLabel(value: string) {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 9px 0;
+  padding: 8px 0;
   border-bottom: 1px solid var(--ds-border);
 }
 .ws-task:last-child { border-bottom: 0; }
 .ws-dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 999px; background: var(--ds-muted); }
-.ws-dot.is-done { background: #16A34A; }
+.ws-dot.is-done { background: var(--ds-success); }
 .ws-dot.is-running { background: var(--ds-accent); animation: ws-pulse 1.6s ease-in-out infinite; }
-.ws-dot.is-failed { background: #DC2626; }
+.ws-dot.is-failed { background: var(--ds-danger); }
 .ws-task__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ds-text); font-size: 13px; }
 .ws-task__meta { flex: 0 0 auto; color: var(--ds-muted); font-size: 12px; }
 @keyframes ws-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }

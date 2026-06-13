@@ -30,16 +30,20 @@ type UpdateUserProfileRequest struct {
 
 // AuthUserRecord 真实注册用户（含密码哈希），是生产鉴权的账号来源。
 type AuthUserRecord struct {
-	ID           int64     `json:"id"`
-	Email        string    `json:"email"`
-	Mobile       string    `json:"mobile"`
-	PasswordHash string    `json:"password_hash"`
-	Nickname     string    `json:"nickname"`
-	Roles        []string  `json:"roles"`
-	Status       string    `json:"status"`
-	InvitedBy    int64     `json:"invited_by,omitempty"` // 推荐人(上级)用户ID，注册时绑定，用于分销返佣
-	CreatedAt    time.Time `json:"created_at"`
-	UpdatedAt    time.Time `json:"updated_at"`
+	ID                     int64      `json:"id"`
+	Email                  string     `json:"email"`
+	Mobile                 string     `json:"mobile"`
+	PasswordHash           string     `json:"password_hash"`
+	Nickname               string     `json:"nickname"`
+	Roles                  []string   `json:"roles"`
+	Status                 string     `json:"status"`
+	TokenVersion           int        `json:"token_version"`
+	PasswordResetTokenHash string     `json:"password_reset_token_hash,omitempty"`
+	PasswordResetExpiresAt *time.Time `json:"password_reset_expires_at,omitempty"`
+	PasswordResetSentAt    *time.Time `json:"password_reset_sent_at,omitempty"`
+	InvitedBy              int64      `json:"invited_by,omitempty"` // 推荐人(上级)用户ID，注册时绑定，用于分销返佣
+	CreatedAt              time.Time  `json:"created_at"`
+	UpdatedAt              time.Time  `json:"updated_at"`
 }
 
 // FindAuthUserByAccount 按邮箱或手机号查找真实注册用户。
@@ -62,6 +66,106 @@ func (s *BusinessStateStore) FindAuthUserByAccount(email, mobile string) (AuthUs
 		}
 	}
 	return AuthUserRecord{}, false
+}
+
+func (s *BusinessStateStore) FindAuthUserByID(userID int64) (AuthUserRecord, bool) {
+	if userID <= 0 {
+		return AuthUserRecord{}, false
+	}
+	state, err := s.stateStore.Load()
+	if err != nil {
+		return AuthUserRecord{}, false
+	}
+	for _, item := range state.AuthUsers {
+		if item.ID == userID {
+			return item, true
+		}
+	}
+	return AuthUserRecord{}, false
+}
+
+func authUserIsActive(user AuthUserRecord) bool {
+	status := strings.ToLower(strings.TrimSpace(user.Status))
+	return status == "" || status == "active"
+}
+
+func (s *BusinessStateStore) IncrementAuthTokenVersion(userID int64) bool {
+	if userID <= 0 {
+		return false
+	}
+	found := false
+	_ = s.stateStore.Update(func(state *RuntimeState) {
+		for i := range state.AuthUsers {
+			if state.AuthUsers[i].ID != userID {
+				continue
+			}
+			state.AuthUsers[i].TokenVersion++
+			state.AuthUsers[i].UpdatedAt = time.Now()
+			found = true
+			return
+		}
+	})
+	return found
+}
+
+func (s *BusinessStateStore) StorePasswordResetToken(userID int64, tokenHash string, expiresAt time.Time) bool {
+	if userID <= 0 || strings.TrimSpace(tokenHash) == "" {
+		return false
+	}
+	now := time.Now()
+	found := false
+	_ = s.stateStore.Update(func(state *RuntimeState) {
+		for i := range state.AuthUsers {
+			if state.AuthUsers[i].ID != userID {
+				continue
+			}
+			state.AuthUsers[i].PasswordResetTokenHash = tokenHash
+			state.AuthUsers[i].PasswordResetExpiresAt = &expiresAt
+			state.AuthUsers[i].PasswordResetSentAt = &now
+			state.AuthUsers[i].UpdatedAt = now
+			found = true
+			return
+		}
+	})
+	return found
+}
+
+func (s *BusinessStateStore) ResetPasswordWithToken(account, tokenHash, passwordHash string) (bool, string) {
+	account = strings.ToLower(strings.TrimSpace(account))
+	tokenHash = strings.TrimSpace(tokenHash)
+	if account == "" || tokenHash == "" || strings.TrimSpace(passwordHash) == "" {
+		return false, "重置链接无效"
+	}
+	now := time.Now()
+	ok := false
+	reason := "重置链接无效"
+	_ = s.stateStore.Update(func(state *RuntimeState) {
+		for i := range state.AuthUsers {
+			item := state.AuthUsers[i]
+			if strings.ToLower(strings.TrimSpace(item.Email)) != account && strings.TrimSpace(item.Mobile) != account {
+				continue
+			}
+			if item.PasswordResetTokenHash == "" || item.PasswordResetTokenHash != tokenHash {
+				reason = "重置链接无效"
+				return
+			}
+			if item.PasswordResetExpiresAt == nil || now.After(*item.PasswordResetExpiresAt) {
+				reason = "重置链接已过期"
+				return
+			}
+			state.AuthUsers[i].PasswordHash = passwordHash
+			state.AuthUsers[i].PasswordResetTokenHash = ""
+			state.AuthUsers[i].PasswordResetExpiresAt = nil
+			state.AuthUsers[i].PasswordResetSentAt = nil
+			state.AuthUsers[i].TokenVersion++
+			state.AuthUsers[i].Status = "active"
+			state.AuthUsers[i].UpdatedAt = now
+			ok = true
+			reason = ""
+			return
+		}
+	})
+	return ok, reason
 }
 
 // CreateAuthUser 创建真实用户，并同步初始化用户资料与赠送 100 积分钱包。

@@ -4,7 +4,7 @@
     :nav-items="userNavItems"
     :note="userShellNote"
     subtitle="项目库"
-    title="像素工坊"
+    title="像素群岛"
     variant="user"
   >
     <section class="px-page-head">
@@ -91,7 +91,7 @@ definePageMeta({ middleware: ['auth'] })
 
 const { apiFetch } = useApiClient()
 const { notifySuccess } = useAppFeedback()
-const siteLogo = '/brand/pixel-workshop-logo.svg'
+const siteLogo = '/brand/pixel-islands-logo.svg'
 const tasks = ref<any[]>([])
 const loading = ref(false)
 const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架，刷新保留内容）
@@ -174,7 +174,7 @@ function taskStatusLabel(value: string) {
   border-radius: var(--ds-radius-card);
   background: var(--ds-surface);
   box-shadow: var(--ds-shadow);
-  transition: transform var(--ds-motion), box-shadow var(--ds-motion), border-color var(--ds-motion);
+  transition: transform var(--ds-motion) var(--ds-ease), box-shadow var(--ds-motion) var(--ds-ease), border-color var(--ds-motion) var(--ds-ease);
 }
 
 .project-card:hover {

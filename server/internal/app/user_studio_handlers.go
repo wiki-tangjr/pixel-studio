@@ -42,7 +42,7 @@ type FavoritePromptRequest struct {
 
 func RegisterUserStudioRoutes(r *gin.Engine, configStore *ConfigStore, businessStore *BusinessStateStore, taskRepo TaskRepository) {
 	user := r.Group("/api/user")
-	user.Use(RequireAuth())
+	user.Use(RequireAuthWithStore(businessStore))
 
 	user.GET("/tools", func(c *gin.Context) {
 		c.JSON(http.StatusOK, SuccessResponse("user-tools", buildUserStudioTools()))
@@ -100,12 +100,12 @@ func RegisterUserStudioRoutes(r *gin.Engine, configStore *ConfigStore, businessS
 		}))
 	})
 
-	r.GET("/api/works", RequireAuth(), func(c *gin.Context) {
+	r.GET("/api/works", RequireAuthWithStore(businessStore), func(c *gin.Context) {
 		auth, _ := GetAuthContext(c)
 		c.JSON(http.StatusOK, SuccessResponse("works-list", businessStore.ListWorksFromTasks(auth.UserID, taskRepo.ListTasks())))
 	})
 
-	r.GET("/api/works/:id", RequireAuth(), func(c *gin.Context) {
+	r.GET("/api/works/:id", RequireAuthWithStore(businessStore), func(c *gin.Context) {
 		auth, _ := GetAuthContext(c)
 		id := c.Param("id")
 		for _, work := range businessStore.ListWorksFromTasks(auth.UserID, taskRepo.ListTasks()) {
@@ -117,7 +117,7 @@ func RegisterUserStudioRoutes(r *gin.Engine, configStore *ConfigStore, businessS
 		c.JSON(http.StatusNotFound, APIResponse{Code: 4086, Message: "作品不存在", RequestID: "work-not-found"})
 	})
 
-	r.POST("/api/works/:id/favorite", RequireAuth(), func(c *gin.Context) {
+	r.POST("/api/works/:id/favorite", RequireAuthWithStore(businessStore), func(c *gin.Context) {
 		auth, _ := GetAuthContext(c)
 		taskID, err := strconv.ParseInt(c.Param("id"), 10, 64)
 		if err != nil {
@@ -132,7 +132,7 @@ func RegisterUserStudioRoutes(r *gin.Engine, configStore *ConfigStore, businessS
 		c.JSON(http.StatusOK, SuccessResponse("work-favorite-updated", work))
 	})
 
-	r.POST("/api/works/:id/reuse", RequireAuth(), func(c *gin.Context) {
+	r.POST("/api/works/:id/reuse", RequireAuthWithStore(businessStore), func(c *gin.Context) {
 		id := c.Param("id")
 		c.JSON(http.StatusOK, SuccessResponse("work-reuse", gin.H{
 			"work_id": id,
@@ -140,18 +140,18 @@ func RegisterUserStudioRoutes(r *gin.Engine, configStore *ConfigStore, businessS
 		}))
 	})
 
-	r.GET("/api/wallet/ledger", RequireAuth(), func(c *gin.Context) {
+	r.GET("/api/wallet/ledger", RequireAuthWithStore(businessStore), func(c *gin.Context) {
 		auth, _ := GetAuthContext(c)
 		c.JSON(http.StatusOK, SuccessResponse("wallet-ledger", businessStore.ListWalletTransactions(auth.UserID)))
 	})
 
-	r.GET("/api/orders", RequireAuth(), func(c *gin.Context) {
+	r.GET("/api/orders", RequireAuthWithStore(businessStore), func(c *gin.Context) {
 		auth, _ := GetAuthContext(c)
 		c.JSON(http.StatusOK, SuccessResponse("orders-list", businessStore.ListRechargeOrders(auth.UserID)))
 	})
 
 	video := r.Group("/api/video")
-	video.Use(RequireAuth())
+	video.Use(RequireAuthWithStore(businessStore))
 	video.POST("/generate", func(c *gin.Context) {
 		auth, _ := GetAuthContext(c)
 		var payload CreateTaskRequest

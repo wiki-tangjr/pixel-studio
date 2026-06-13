@@ -53,5 +53,13 @@ defineEmits<{
   color: var(--ds-heading);
   font-weight: 760;
   cursor: pointer;
+  transition: background var(--ds-motion-fast) var(--ds-ease), border-color var(--ds-motion-fast) var(--ds-ease);
+}
+
+.empty-studio-state__action:hover,
+.empty-studio-state__action:focus-visible {
+  border-color: var(--ds-border-strong);
+  background: var(--ds-surface-2);
+  outline: 0;
 }
 </style>

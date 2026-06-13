@@ -27,7 +27,7 @@ type ConfigValidationIssue struct {
 
 func RegisterAdminRoutes(r *gin.Engine, store *ConfigStore, businessStore *BusinessStateStore) {
 	admin := r.Group("/api/admin")
-	admin.Use(RequireAuth(), RequireAdmin())
+	admin.Use(RequireAuthWithStore(businessStore), RequireAdmin())
 
 	admin.GET("/settings/public", func(c *gin.Context) {
 		config, err := store.LoadPublicSiteConfig()

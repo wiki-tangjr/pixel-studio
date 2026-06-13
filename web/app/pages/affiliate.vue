@@ -4,14 +4,14 @@
     :nav-items="userNavItems"
     :note="userShellNote"
     subtitle="推广返佣"
-    title="像素工坊"
+    title="像素群岛"
     variant="user"
   >
     <section class="px-page-head">
       <div>
         <p class="px-eyebrow">AFFILIATE CENTER</p>
         <h1>推广返佣与提现</h1>
-        <p>查看一级、二级返佣记录，并提交提现申请；后台可设置按充值返或按消费返。</p>
+        <p>查看一级、二级返佣记录，并提交提现申请；支持按充值或按消费两种返佣方式。</p>
       </div>
       <div class="px-actions">
         <NuxtLink class="px-btn-ghost" to="/account">用户中心</NuxtLink>
@@ -83,7 +83,7 @@ definePageMeta({ middleware: ['auth'] })
 
 const { apiFetch } = useApiClient()
 const { notifySuccess, notifyWarning } = useAppFeedback()
-const siteLogo = '/brand/pixel-workshop-logo.svg'
+const siteLogo = '/brand/pixel-islands-logo.svg'
 const overview = ref<any>({})
 const records = ref<any[]>([])
 const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架，刷新保留内容）
@@ -133,14 +133,31 @@ function basisLabel(value: string) {
 </script>
 
 <style scoped>
+/* 页头收敛：与 billing/orders 的 22px 级页头一致（全局层是大海报字号，此处用 !important 压制） */
+.px-page-head h1 {
+  font-size: 22px !important;
+  font-weight: 760 !important;
+  line-height: 1.15 !important;
+  letter-spacing: 0 !important;
+}
+
+/* 金色降为点缀：次级按钮从金底改为边框态 */
+.px-btn-secondary {
+  border: 1px solid var(--ds-border) !important;
+  background: transparent !important;
+  color: var(--ds-text) !important;
+}
+.px-btn-secondary:hover:not(:disabled) { background: var(--ds-surface-2) !important; }
+
 .invite-card {
-  min-height: 260px;
+  min-height: 0;
   display: grid;
   align-content: center;
 }
 
 .invite-card h2 {
-  font-size: clamp(40px, 4vw, 68px);
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
 }
 
 .withdraw-panel {
@@ -163,6 +180,11 @@ function basisLabel(value: string) {
   border-radius: var(--ds-radius-card);
   background: var(--ds-surface-alpha);
   padding: 14px;
+  transition: background var(--ds-motion-fast) var(--ds-ease);
+}
+
+.record-row:hover {
+  background: var(--ds-bg-soft);
 }
 
 .record-row strong {
@@ -172,6 +194,7 @@ function basisLabel(value: string) {
 .record-row span {
   color: var(--ds-muted);
   font-weight: 850;
+  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 900px) {

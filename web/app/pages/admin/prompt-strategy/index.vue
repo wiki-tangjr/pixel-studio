@@ -162,7 +162,7 @@ async function saveTemplate() {
 .field-block {
   display: grid;
   gap: 8px;
-  color: #65738b;
+  color: var(--ds-muted);
   font-size: 12px;
   font-weight: 900;
 }
@@ -260,8 +260,9 @@ async function saveTemplate() {
 }
 
 .nav-btn {
-  background: rgba(24, 49, 83, 0.08);
-  color: var(--luxury-navy);
+  border-color: var(--ds-border);
+  background: var(--ds-surface-2);
+  color: var(--ds-heading);
 }
 
 @media (max-width: 1100px) {

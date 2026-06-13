@@ -5,14 +5,14 @@
     :note="adminShellNote"
     brand-to="/admin"
     subtitle="数据大盘"
-    title="像素工坊"
+    title="像素群岛"
     variant="admin"
   >
     <div class="ad">
       <div class="ad-head">
         <div>
           <h1>数据大盘</h1>
-          <p>平台整体运营数据一览 · 实时同步</p>
+          <p>平台整体运营数据一览</p>
         </div>
         <button class="ad-ghost" type="button" :disabled="loading" :aria-busy="loading" @click="refreshDashboard">{{ loading ? '刷新中…' : '刷新数据' }}</button>
       </div>
@@ -52,14 +52,11 @@
             <div><strong>7 日趋势</strong><span>任务量 · 成功量</span></div>
             <div class="ad-legend"><i class="b" />任务<i class="g" />成功</div>
           </div>
-          <svg class="ad-line" viewBox="0 0 480 180" preserveAspectRatio="none" aria-hidden="true">
-            <line v-for="y in [40,80,120]" :key="y" x1="0" :y1="y" x2="480" :y2="y" stroke="var(--ds-border)" stroke-dasharray="3 3" />
-            <path :d="trend.usersArea" fill="url(#adBlue)" />
-            <path :d="trend.usersLine" fill="none" stroke="var(--ds-info)" stroke-width="2" />
-            <path :d="trend.ordersLine" fill="none" stroke="var(--ds-accent)" stroke-width="2" />
-            <defs><linearGradient id="adBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--ds-info)" stop-opacity="0.16" /><stop offset="100%" stop-color="var(--ds-info)" stop-opacity="0" /></linearGradient></defs>
-          </svg>
-          <div class="ad-line__labels"><span v-for="d in dailyData" :key="d.day">{{ d.day }}</span></div>
+          <div class="ad-block-empty">
+            <TrendingUp :size="22" aria-hidden="true" />
+            <strong>暂无趋势数据</strong>
+            <span>按日统计接口接入后，这里会展示真实的任务量与成功量曲线。</span>
+          </div>
         </div>
 
         <div class="ad-card">
@@ -81,13 +78,12 @@
         <div class="ad-card">
           <div class="ad-card__head">
             <strong>系统状态</strong>
-            <span class="ad-ok"><i class="dot" />全部正常</span>
+            <NuxtLink to="/admin/operations" class="ad-link">运维中心<ChevronRight :size="13" aria-hidden="true" /></NuxtLink>
           </div>
-          <div class="ad-services">
-            <div v-for="s in services" :key="s.name" class="ad-service">
-              <span><i class="dot" />{{ s.name }}</span>
-              <span class="ad-service__meta"><b>{{ s.latency }}</b><b>{{ s.uptime }}</b></span>
-            </div>
+          <div class="ad-block-empty">
+            <Activity :size="22" aria-hidden="true" />
+            <strong>健康检查未接入</strong>
+            <span>服务延迟与可用率需接入健康检查接口后展示，不显示估算值。</span>
           </div>
         </div>
 
@@ -96,11 +92,10 @@
             <strong>最近告警</strong>
             <NuxtLink to="/admin/logs" class="ad-link">查看日志<ChevronRight :size="13" aria-hidden="true" /></NuxtLink>
           </div>
-          <div class="ad-alerts">
-            <div v-for="(a, i) in alerts" :key="i" class="ad-alert">
-              <component :is="a.icon" :size="16" :class="`ad-alert__icon ${a.cls}`" aria-hidden="true" />
-              <div><div class="ad-alert__msg">{{ a.msg }}</div><div class="ad-alert__time">{{ a.time }}</div></div>
-            </div>
+          <div class="ad-block-empty">
+            <AlertCircle :size="22" aria-hidden="true" />
+            <strong>暂无告警数据</strong>
+            <span>告警接入后实时显示；当前可在「日志」页查看系统事件。</span>
           </div>
           <div class="ad-quick">
             <NuxtLink v-for="q in quickNav" :key="q.to" :to="q.to">{{ q.label }}</NuxtLink>
@@ -112,14 +107,14 @@
 </template>
 
 <script setup lang="ts">
-import { Users, ShoppingBag, Image as ImageIcon, TrendingUp, ArrowUpRight, Activity, AlertCircle, CheckCircle, ChevronRight } from 'lucide-vue-next'
+import { Users, ShoppingBag, Image as ImageIcon, TrendingUp, ArrowUpRight, Activity, AlertCircle, ChevronRight } from 'lucide-vue-next'
 import { adminNavItems, adminShellNote } from '../../utils/pixelNav'
 
 definePageMeta({ middleware: ['admin'] })
 
 const { apiFetch } = useApiClient()
 const { notifySuccess } = useAppFeedback()
-const siteLogo = '/brand/pixel-workshop-logo.svg'
+const siteLogo = '/brand/pixel-islands-logo.svg'
 const dashboard = ref<any>({ overview: {}, recent_tasks: [], recent_orders: [], model_routing_preview: {} })
 const loading = ref(false)
 const ready = ref(false) // 首屏数据是否已就绪（仅首次加载显示骨架，刷新时保留内容不闪烁）
@@ -134,27 +129,6 @@ const kpis = computed(() => {
   ]
 })
 
-const dailyData = [
-  { day: '5/26', users: 120, orders: 96 }, { day: '5/27', users: 145, orders: 118 }, { day: '5/28', users: 130, orders: 104 },
-  { day: '5/29', users: 160, orders: 132 }, { day: '5/30', users: 190, orders: 158 }, { day: '5/31', users: 210, orders: 176 }, { day: '6/01', users: 248, orders: 205 }
-]
-const trend = computed(() => {
-  const w = 480, h = 180, pad = 8
-  const all = dailyData.flatMap((d) => [d.users, d.orders])
-  const max = Math.max(...all, 1)
-  const pts = (key: 'users' | 'orders') => dailyData.map((d, i) => ({
-    x: pad + (i * (w - pad * 2)) / (dailyData.length - 1),
-    y: h - pad - (d[key] / max) * (h - pad * 2)
-  }))
-  const toLine = (ps: { x: number; y: number }[]) => ps.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ')
-  const u = pts('users'), o = pts('orders')
-  return {
-    usersLine: toLine(u),
-    ordersLine: toLine(o),
-    usersArea: `${toLine(u)} L${u[u.length - 1].x.toFixed(1)} 172 L${u[0].x.toFixed(1)} 172 Z`
-  }
-})
-
 const modelDistribution = computed(() => {
   const preview = dashboard.value.model_routing_preview || {}
   const seen = new Map<string, { name: string; weight: number }>()
@@ -167,19 +141,6 @@ const modelDistribution = computed(() => {
   return arr.map((m) => ({ ...m, rate: Math.round((m.weight / total) * 100) }))
 })
 
-const services = [
-  { name: 'API 网关', latency: '42ms', uptime: '99.99%' },
-  { name: 'AI 生图服务', latency: '3.2s', uptime: '99.95%' },
-  { name: '图片存储', latency: '18ms', uptime: '99.99%' },
-  { name: '支付服务', latency: '320ms', uptime: '99.98%' },
-  { name: '用户认证', latency: '28ms', uptime: '99.99%' }
-]
-const alerts = [
-  { icon: AlertCircle, cls: 'warn', msg: '模型节点响应时间超过阈值，已自动降权', time: '5 分钟前' },
-  { icon: Activity, cls: 'info', msg: '新代理商申请待审核', time: '23 分钟前' },
-  { icon: CheckCircle, cls: 'ok', msg: '备份任务完成，已保存至对象存储', time: '1 小时前' },
-  { icon: AlertCircle, cls: 'err', msg: '外部 API 连接超时，已切换备用节点', time: '2 小时前' }
-]
 const quickNav = [
   { label: '用户管理', to: '/admin/users' }, { label: '订单管理', to: '/admin/orders' },
   { label: '任务记录', to: '/admin/tasks' }, { label: '模型配置', to: '/admin/models' }
@@ -226,7 +187,7 @@ async function refreshDashboard() { await loadDashboard(); notifySuccess('数据
 .ad-kpi__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .ad-kpi__icon { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9px; }
 .ad-kpi__chg { display: inline-flex; align-items: center; gap: 2px; color: var(--ds-success); font-size: 12px; }
-.ad-kpi__value { color: var(--ds-heading); font-size: 24px; font-weight: 800; margin-bottom: 2px; }
+.ad-kpi__value { color: var(--ds-heading); font-size: 24px; font-weight: 800; margin-bottom: 2px; font-variant-numeric: tabular-nums; }
 .ad-kpi__label { color: var(--ds-muted); font-size: 12px; }
 .ad-kpi__sub { color: var(--ds-subtle); font-size: 12px; margin-top: 3px; }
 
@@ -267,6 +228,19 @@ async function refreshDashboard() { await loadDashboard(); notifySuccess('数据
 .ad-alert__msg { color: var(--ds-text); font-size: 13px; line-height: 1.4; }
 .ad-alert__time { color: var(--ds-subtle); font-size: 12px; margin-top: 2px; }
 .ad-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--ds-border); }
+.ad-block-empty {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  min-height: 150px;
+  padding: 18px;
+  text-align: center;
+  color: var(--ds-muted);
+}
+.ad-block-empty svg { color: var(--ds-subtle); }
+.ad-block-empty strong { color: var(--ds-heading); font-size: 13px; font-weight: 720; }
+.ad-block-empty span { font-size: 12px; line-height: 1.6; max-width: 280px; }
 .ad-quick a { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); color: var(--ds-muted); font-size: 12px; font-weight: 700; text-decoration: none; transition: background 150ms ease, color 150ms ease; }
 .ad-quick a:hover { background: var(--ds-surface-2); color: var(--ds-heading); }
 

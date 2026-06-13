@@ -1168,17 +1168,18 @@ function compactFieldName(value: string) {
   align-self: center;
   border-radius: var(--ds-radius-control);
   padding: 0 12px;
-  background: rgba(209, 169, 101, 0.12);
-  color: var(--luxury-gold);
+  border: 1px solid var(--ds-border);
+  background: transparent;
+  color: var(--ds-text);
   font-weight: 800;
   text-decoration: none;
   white-space: nowrap;
-  transition: background 180ms ease, transform 180ms ease;
+  transition: background var(--ds-motion-fast) var(--ds-ease), border-color var(--ds-motion-fast) var(--ds-ease);
 }
 
 .mini-link:hover {
-  background: rgba(209, 169, 101, 0.2);
-  transform: translateY(-1px);
+  background: var(--ds-surface-2);
+  border-color: var(--ds-border-strong);
 }
 
 .uat-run-row {
@@ -1217,7 +1218,7 @@ function compactFieldName(value: string) {
 }
 
 .danger {
-  color: #9f3b3b;
+  color: var(--ds-danger);
 }
 
 @media (max-width: 1100px) {

@@ -65,11 +65,13 @@ html body .auth-brand {
   box-shadow: var(--ds-shadow) !important;
 }
 
+/* logo 框去金渐变（2026-06 设计打磨）：大面积实金显土豪，改纸面底 + 细边，金色留给图标本身 */
 html body .auth-brand span {
   width: 40px !important;
   height: 40px !important;
   border-radius: var(--ds-radius-control) !important;
-  background: linear-gradient(135deg, var(--ds-accent-tint), var(--ds-accent)) !important;
+  background: var(--ds-surface) !important;
+  border: 1px solid var(--ds-border-strong) !important;
 }
 
 html body .auth-brand img {
@@ -797,11 +799,12 @@ html body .px-page-head {
   box-shadow: none !important;
 }
 
+/* 页头收敛为 22-26px（2026-06 设计打磨：与 11-billing-motion 的页头规范一致） */
 html body .px-page-head h1 {
   margin: 3px 0 0 !important;
-  font-size: clamp(24px, 2.2vw, 34px) !important;
-  letter-spacing: -0.01em !important;
-  line-height: 1.12 !important;
+  font-size: clamp(22px, 1.6vw, 26px) !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.15 !important;
 }
 
 html body .px-page-head p:not(.px-eyebrow) {

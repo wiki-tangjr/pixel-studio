@@ -5,7 +5,7 @@
     :note="adminShellNote"
     brand-to="/admin"
     subtitle="订单管理"
-    title="像素工坊"
+    title="像素群岛"
     variant="admin"
   >
     <div class="ao">
@@ -73,7 +73,7 @@ import { adminNavItems, adminShellNote } from '../../utils/pixelNav'
 definePageMeta({ middleware: ['admin'] })
 
 const { apiFetch } = useApiClient()
-const siteLogo = '/brand/pixel-workshop-logo.svg'
+const siteLogo = '/brand/pixel-islands-logo.svg'
 
 const orders = ref<any[]>([])
 const loading = ref(false)
@@ -128,30 +128,32 @@ async function refresh() { await load() }
 .ao-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
 .ao-stat { border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); padding: 16px 18px; }
 .ao-stat__label { color: var(--ds-muted); font-size: 12px; margin-bottom: 6px; }
-.ao-stat__value { color: var(--ds-heading); font-size: 22px; font-weight: 800; }
+.ao-stat__value { color: var(--ds-heading); font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .ao-stat__sub { color: var(--ds-subtle); font-size: 12px; margin-top: 3px; }
 .ao-toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .ao-search { display: flex; align-items: center; gap: 8px; width: 240px; min-height: 40px; padding: 0 12px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); background: var(--ds-bg-soft); color: var(--ds-muted); }
 .ao-search:focus-within { border-color: color-mix(in srgb, var(--ds-accent) 46%, var(--ds-border)); background: var(--ds-surface); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-accent) 10%, transparent); }
 .ao-search input { flex: 1; min-width: 0; border: 0; background: transparent; outline: 0; color: var(--ds-text); font-size: 13px; font-weight: 600; }
 .ao-select { min-height: 40px; padding: 0 12px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); background: var(--ds-surface); color: var(--ds-text); font-size: 13px; font-weight: 600; cursor: pointer; }
-.ao-table-wrap { overflow: hidden; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); }
-.ao-table { width: 100%; border-collapse: collapse; }
+.ao-table-wrap { overflow-x: auto; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); }
+.ao-table { width: 100%; min-width: 720px; border-collapse: collapse; }
 .ao-table thead tr { background: var(--ds-bg-soft); border-bottom: 1px solid var(--ds-border); }
 .ao-table th { padding: 11px 16px; text-align: left; color: var(--ds-muted); font-size: 12px; font-weight: 760; }
 .ao-table th.r, .ao-table td.r { text-align: right; }
+.ao-table td.r { font-variant-numeric: tabular-nums; }
 .ao-table th.c, .ao-table td.c { text-align: center; }
 .ao-table td { padding: 12px 16px; font-size: 13px; color: var(--ds-text); border-bottom: 1px solid var(--ds-border); }
 .ao-table tbody tr:last-child td { border-bottom: 0; }
+.ao-table tbody tr { transition: background var(--ds-motion-fast) var(--ds-ease); }
 .ao-table tbody tr:hover { background: var(--ds-bg-soft); }
 .ao-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ds-muted); font-size: 12px; }
 .ao-muted { color: var(--ds-muted); }
 .ao-nowrap { white-space: nowrap; }
 .ao-gold { color: var(--ds-accent-strong); font-weight: 700; }
 .ao-badge { display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-.ao-badge.ok { background: color-mix(in srgb, #16A34A 15%, transparent); color: #16A34A; }
+.ao-badge.ok { background: var(--ds-success-soft); color: var(--ds-success); }
 .ao-badge.warn { background: var(--ds-accent-soft); color: var(--ds-accent-strong); }
-.ao-badge.err { background: color-mix(in srgb, #DC2626 14%, transparent); color: #DC2626; }
+.ao-badge.err { background: var(--ds-danger-soft); color: var(--ds-danger); }
 .ao-badge.off { background: var(--ds-surface-2); color: var(--ds-muted); }
 .ao-empty { text-align: center; color: var(--ds-muted); padding: 36px; }
 .ao-foot { display: flex; align-items: center; justify-content: space-between; padding: 12px 2px; color: var(--ds-muted); font-size: 13px; }

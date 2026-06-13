@@ -1,7 +1,11 @@
 package app
 
 import (
+	"bytes"
 	"fmt"
+	"image"
+	"image/jpeg"
+	"image/png"
 	"io"
 	"net/http"
 	"os"
@@ -11,11 +15,13 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/gabriel-vasile/mimetype"
+	"golang.org/x/image/webp"
 )
 
 func RegisterMediaRoutes(r *gin.Engine, configStore *ConfigStore, businessStore *BusinessStateStore) {
 	media := r.Group("/api/media")
-	media.Use(RequireAuth())
+	media.Use(RequireAuthWithStore(businessStore))
 
 	media.GET("", func(c *gin.Context) {
 		auth, _ := GetAuthContext(c)
@@ -63,14 +69,6 @@ func RegisterMediaRoutes(r *gin.Engine, configStore *ConfigStore, businessStore 
 			return
 		}
 		storage := config.OperationsSettings.Storage
-		contentType := header.Header.Get("Content-Type")
-		if contentType == "" {
-			contentType = mimeTypeFromExt(header.Filename)
-		}
-		if len(storage.AllowedTypes) > 0 && !containsString(storage.AllowedTypes, contentType) {
-			c.JSON(http.StatusBadRequest, APIResponse{Code: 4056, Message: "文件类型不支持", RequestID: "media-upload-type-denied"})
-			return
-		}
 		maxBytes := int64(storage.MaxUploadMB)
 		if maxBytes <= 0 {
 			maxBytes = 20
@@ -81,38 +79,47 @@ func RegisterMediaRoutes(r *gin.Engine, configStore *ConfigStore, businessStore 
 			return
 		}
 
+		raw, err := io.ReadAll(io.LimitReader(file, maxBytes+1))
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, APIResponse{Code: 5052, Message: "上传文件读取失败", RequestID: "media-upload-read-failed"})
+			return
+		}
+		if int64(len(raw)) > maxBytes {
+			c.JSON(http.StatusBadRequest, APIResponse{Code: 4058, Message: fmt.Sprintf("文件不能超过 %dMB", storage.MaxUploadMB), RequestID: "media-upload-body-too-large"})
+			return
+		}
+		img, contentType, ext, decodeErr := decodeAndValidateUploadImage(raw)
+		if decodeErr != nil {
+			c.JSON(http.StatusBadRequest, APIResponse{Code: 4056, Message: "仅支持真实 PNG、JPEG 或 WebP 图片", RequestID: "media-upload-type-denied"})
+			return
+		}
+		if len(storage.AllowedTypes) > 0 && !containsString(storage.AllowedTypes, contentType) {
+			c.JSON(http.StatusBadRequest, APIResponse{Code: 4056, Message: "文件类型不支持", RequestID: "media-upload-type-denied"})
+			return
+		}
+		encoded, encodeErr := encodeUploadImage(img, contentType)
+		if encodeErr != nil {
+			c.JSON(http.StatusBadRequest, APIResponse{Code: 4059, Message: "图片无法安全重编码", RequestID: "media-upload-encode-failed"})
+			return
+		}
+
 		uploadDir := storage.LocalUploadDir
 		if uploadDir == "" {
 			uploadDir = localUploadDirPath()
 		}
-		if err := os.MkdirAll(uploadDir, 0o755); err != nil {
+		if err := os.MkdirAll(uploadDir, 0o750); err != nil {
 			c.JSON(http.StatusInternalServerError, APIResponse{Code: 5050, Message: "上传目录不可用", RequestID: "media-upload-dir-failed"})
 			return
 		}
 
-		ext := strings.ToLower(filepath.Ext(header.Filename))
-		if ext == "" {
-			ext = ".png"
-		}
-		fileName := "asset-" + time.Now().Format("20060102150405") + ext
+		fileName := fmt.Sprintf("asset-%s-%s%s", time.Now().UTC().Format("20060102150405.000000000"), newRandomToken(""), ext)
+		fileName = strings.ReplaceAll(fileName, ":", "")
 		target := filepath.Join(uploadDir, fileName)
-		output, err := os.Create(target)
-		if err != nil {
-			c.JSON(http.StatusInternalServerError, APIResponse{Code: 5051, Message: "上传文件创建失败", RequestID: "media-upload-create-failed"})
-			return
-		}
-		defer output.Close()
-
-		size, err := io.Copy(output, io.LimitReader(file, maxBytes+1))
-		if err != nil {
+		if err := os.WriteFile(target, encoded, 0o640); err != nil {
 			c.JSON(http.StatusInternalServerError, APIResponse{Code: 5052, Message: "上传文件保存失败", RequestID: "media-upload-save-failed"})
 			return
 		}
-		if size > maxBytes {
-			_ = os.Remove(target)
-			c.JSON(http.StatusBadRequest, APIResponse{Code: 4058, Message: fmt.Sprintf("文件不能超过 %dMB", storage.MaxUploadMB), RequestID: "media-upload-body-too-large"})
-			return
-		}
+		size := int64(len(encoded))
 
 		url := "/uploads/" + fileName
 		if storage.CDNDomain != "" {
@@ -139,4 +146,42 @@ func mimeTypeFromExt(fileName string) string {
 	default:
 		return "image/png"
 	}
+}
+
+func decodeAndValidateUploadImage(raw []byte) (image.Image, string, string, error) {
+	if len(raw) == 0 {
+		return nil, "", "", fmt.Errorf("empty image")
+	}
+	kind := mimetype.Detect(raw).String()
+	switch kind {
+	case "image/png":
+		img, err := png.Decode(bytes.NewReader(raw))
+		return img, "image/png", ".png", err
+	case "image/jpeg":
+		img, err := jpeg.Decode(bytes.NewReader(raw))
+		return img, "image/jpeg", ".jpg", err
+	case "image/webp":
+		img, err := webp.Decode(bytes.NewReader(raw))
+		return img, "image/webp", ".png", err
+	default:
+		return nil, "", "", fmt.Errorf("unsupported image type: %s", kind)
+	}
+}
+
+func encodeUploadImage(img image.Image, contentType string) ([]byte, error) {
+	if img == nil {
+		return nil, fmt.Errorf("nil image")
+	}
+	var out bytes.Buffer
+	switch contentType {
+	case "image/jpeg":
+		if err := jpeg.Encode(&out, img, &jpeg.Options{Quality: 92}); err != nil {
+			return nil, err
+		}
+	default:
+		if err := png.Encode(&out, img); err != nil {
+			return nil, err
+		}
+	}
+	return out.Bytes(), nil
 }

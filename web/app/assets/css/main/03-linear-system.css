@@ -88,9 +88,9 @@ body {
 .px-section-title {
   max-width: 860px !important;
   color: var(--ds-heading) !important;
-  font-size: clamp(26px, 2.5vw, 40px) !important;
+  font-size: clamp(22px, 1.6vw, 26px) !important;
   font-weight: 760 !important;
-  line-height: 1.12 !important;
+  line-height: 1.15 !important;
 }
 
 .px-page-head p:not(.px-eyebrow),
@@ -323,7 +323,7 @@ body {
 }
 
 :where(button, a, input, textarea, select):focus-visible {
-  outline: 2px solid var(--ds-focus-ring) !important;
+  outline: 2px solid var(--ds-focus-outline) !important;
   outline-offset: 2px !important;
 }
 
@@ -547,31 +547,34 @@ select,
   padding: 12px !important;
 }
 
+/* 表格基线（2026-06 审查整改）：原 !important 版本把所有页面级表格样式
+   （.r/.c 对齐、状态着色、密度）整体覆盖，导致"页面写了等于没写"。
+   降级为普通声明 —— 仅在页面未声明时兜底，页面 scoped 样式可正常覆盖。 */
 .px-table {
-  overflow: hidden !important;
+  overflow-x: auto;
 }
 
 .px-table table,
 table {
-  width: 100% !important;
-  border-collapse: collapse !important;
-  font-size: 13px !important;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
 }
 
 th,
 td {
-  border-bottom: 1px solid var(--ds-border) !important;
-  padding: 10px 12px !important;
-  color: var(--ds-text) !important;
-  text-align: left !important;
+  border-bottom: 1px solid var(--ds-border);
+  padding: 10px 12px;
+  color: var(--ds-text);
+  text-align: left;
 }
 
 th {
-  color: var(--ds-muted) !important;
-  font-size: 11px !important;
-  font-weight: 720 !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.04em !important;
+  color: var(--ds-muted);
+  font-size: 11px;
+  font-weight: 720;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .px-empty {

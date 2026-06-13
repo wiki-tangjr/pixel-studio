@@ -1,7 +1,7 @@
 <template>
   <div class="info-page">
     <nav class="info-nav">
-      <NuxtLink to="/">像素工坊</NuxtLink>
+      <NuxtLink to="/">像素群岛</NuxtLink>
       <div>
         <NuxtLink to="/about">关于我们</NuxtLink>
         <NuxtLink to="/login">登录</NuxtLink>
@@ -40,6 +40,8 @@
 </template>
 
 <script setup lang="ts">
+useHead({ title: '帮助中心' })
+
 const helpCards = [
   { eyebrow: '创作', title: '如何生成第一张图', text: '选择行业、输入正向需求、选择尺寸和张数，系统会补全行业侧向提示词。' },
   { eyebrow: '素材', title: '哪些功能需要上传图片', text: '图生图、修复、放大、局部重绘、背景替换和拼图都需要用户上传素材。' },
@@ -57,7 +59,7 @@ const faqs = [
 .info-page {
   min-height: 100vh;
   padding: 24px;
-  background: linear-gradient(180deg, #f8f1e7, #eef2f4);
+  background: linear-gradient(180deg, var(--ds-bg-soft), var(--ds-bg));
 }
 
 .info-nav,
@@ -83,6 +85,11 @@ const faqs = [
   color: var(--ds-heading);
   font-weight: 950;
   text-decoration: none;
+  transition: color var(--ds-motion-fast) var(--ds-ease);
+}
+
+.info-nav a:hover {
+  color: var(--ds-accent-strong);
 }
 
 .info-nav div {

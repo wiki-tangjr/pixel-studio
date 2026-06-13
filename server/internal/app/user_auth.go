@@ -69,10 +69,11 @@ func verifyPassword(hash, plain string) bool {
 }
 
 type userTokenClaims struct {
-	UserID   int64    `json:"uid"`
-	Nickname string   `json:"nick"`
-	Roles    []string `json:"roles"`
-	Expires  int64    `json:"exp"`
+	UserID       int64    `json:"uid"`
+	Nickname     string   `json:"nick"`
+	Roles        []string `json:"roles"`
+	Expires      int64    `json:"exp"`
+	TokenVersion int      `json:"ver"`
 }
 
 func signSegment(segment string) string {
@@ -88,10 +89,11 @@ func issueUserToken(user AuthUserRecord, ttl time.Duration) (string, int) {
 		roles = []string{"user"}
 	}
 	claims := userTokenClaims{
-		UserID:   user.ID,
-		Nickname: user.Nickname,
-		Roles:    roles,
-		Expires:  time.Now().Add(ttl).Unix(),
+		UserID:       user.ID,
+		Nickname:     user.Nickname,
+		Roles:        roles,
+		Expires:      time.Now().Add(ttl).Unix(),
+		TokenVersion: user.TokenVersion,
 	}
 	payload, _ := json.Marshal(claims)
 	encoded := base64.RawURLEncoding.EncodeToString(payload)

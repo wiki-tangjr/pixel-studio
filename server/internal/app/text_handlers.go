@@ -10,7 +10,7 @@ import (
 // 文字工作台 + 一句话建站：均走文本/代码模型(text_assist 节点 + /v1/chat/completions)，异步执行。
 func RegisterTextRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRepository, businessStore *BusinessStateStore) {
 	grp := r.Group("/api")
-	grp.Use(RequireAuth())
+	grp.Use(RequireAuthWithStore(businessStore))
 
 	create := func(taskType string) gin.HandlerFunc {
 		return func(c *gin.Context) {

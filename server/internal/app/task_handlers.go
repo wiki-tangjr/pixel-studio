@@ -12,7 +12,7 @@ import (
 
 func RegisterTaskRoutes(r *gin.Engine, configStore *ConfigStore, taskRepo TaskRepository, businessStore *BusinessStateStore) {
 	tasks := r.Group("/api/tasks")
-	tasks.Use(RequireAuth())
+	tasks.Use(RequireAuthWithStore(businessStore))
 
 	tasks.GET("", func(c *gin.Context) {
 		auth, _ := GetAuthContext(c)

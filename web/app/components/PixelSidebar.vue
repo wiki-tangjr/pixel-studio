@@ -1,5 +1,5 @@
 <template>
-  <aside class="pixel-sidebar" :class="{ 'pixel-sidebar--dense': items.length > 18 }">
+  <aside class="pixel-sidebar" :class="{ 'pixel-sidebar--dense': items.length > 18, 'pixel-sidebar--drawer': drawer }">
     <NuxtLink class="pixel-sidebar__brand" :to="brandTo">
       <span class="pixel-sidebar__logo">
         <img :src="logo" alt="" />
@@ -22,7 +22,8 @@
           <span>{{ group.name }}</span>
           <ChevronDown :class="{ collapsed: collapsedGroups[group.name] }" :size="13" :stroke-width="2" aria-hidden="true" />
         </button>
-        <div v-show="!group.name || !collapsedGroups[group.name]" class="pixel-sidebar__group-list">
+        <div class="pixel-sidebar__group-wrap" :class="{ 'is-collapsed': group.name && collapsedGroups[group.name] }">
+        <div class="pixel-sidebar__group-list">
           <NuxtLink
             v-for="item in group.items"
             :key="item.to"
@@ -36,6 +37,7 @@
             </span>
             <strong>{{ item.label }}</strong>
           </NuxtLink>
+        </div>
         </div>
       </div>
     </nav>
@@ -112,12 +114,15 @@ const props = withDefaults(defineProps<{
   brandTo?: string
   items: Array<{ label: string; to: string; icon?: string; group?: string }>
   note?: { eyebrow: string; title: string; text: string } | null
+  /** 抽屉模式：在 PixelShell 移动端抽屉里渲染时保持桌面式纵向列表 */
+  drawer?: boolean
 }>(), {
-  title: '像素工坊',
+  title: '像素群岛',
   subtitle: 'AI 视觉工作台',
-  logo: '/brand/pixel-workshop-logo.svg',
+  logo: '/brand/pixel-islands-logo.svg',
   brandTo: '/',
-  note: null
+  note: null,
+  drawer: false
 })
 
 function isActive(to: string) {
@@ -126,7 +131,9 @@ function isActive(to: string) {
   return route.path === to || route.path.startsWith(`${to}/`)
 }
 
-const collapsedGroups = reactive<Record<string, boolean>>({})
+// 折叠态用 useState 跨页面保留：各页面自带 Shell，路由切换会重建组件，
+// 本地 reactive 会导致用户手动展开的分组每次导航后归零（2026-06 设计打磨）
+const collapsedGroups = useState<Record<string, boolean>>('pixel-sidebar-groups', () => ({}))
 
 // 默认展开的分组（前台：创作中心/我的资产；后台：日常运营），其余分组默认收起
 const defaultOpenGroups = new Set(['创作中心', '我的资产', '日常运营'])
@@ -140,14 +147,22 @@ const groupedItems = computed(() => {
       group = { name, items: [] }
       groups.push(group)
       // 仅在首次遇到该分组时设定默认折叠态：白名单内默认展开，其余默认收起
-      if (name && !(name in collapsedGroups)) {
-        collapsedGroups[name] = !defaultOpenGroups.has(name)
+      if (name && !(name in collapsedGroups.value)) {
+        collapsedGroups.value[name] = !defaultOpenGroups.has(name)
       }
     }
     group.items.push(item)
   }
   return groups
 })
+
+// 当前页所在分组强制展开：避免直达 /billing、/admin/logs 等页面时
+// active 项藏在收起的分组里、侧栏完全看不到「我在哪」
+watch(() => route.fullPath, () => {
+  for (const item of props.items) {
+    if (item.group && isActive(item.to)) collapsedGroups.value[item.group] = false
+  }
+}, { immediate: true })
 
 const navIcons: Record<string, Component> = {
   '/workspace': WandSparkles,
@@ -374,6 +389,22 @@ function navIcon(to: string, icon?: string) {
   transform: rotate(-90deg);
 }
 
+/* 分组收合动画：grid-rows 0fr↔1fr 过渡（纯 CSS 不需测高；受全局 reduced-motion 降级） */
+.pixel-sidebar__group-wrap {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 200ms var(--ds-ease);
+}
+
+.pixel-sidebar__group-wrap.is-collapsed {
+  grid-template-rows: 0fr;
+}
+
+.pixel-sidebar__group-wrap > .pixel-sidebar__group-list {
+  overflow: hidden;
+  min-height: 0;
+}
+
 .pixel-sidebar__group-list {
   display: grid;
   gap: 2px;
@@ -459,8 +490,10 @@ function navIcon(to: string, icon?: string) {
   line-height: 1.55;
 }
 
+/* 移动端压缩样式只作用于「堆叠在页面里」的旧场景；
+   抽屉模式（.pixel-sidebar--drawer）保持桌面式纵向列表（2026-06 审查整改）。 */
 @media (max-width: 980px) {
-  .pixel-sidebar {
+  .pixel-sidebar:not(.pixel-sidebar--drawer) {
     position: relative;
     top: auto;
     height: auto;
@@ -468,11 +501,11 @@ function navIcon(to: string, icon?: string) {
     grid-template-rows: auto auto;
   }
 
-  .pixel-sidebar--dense {
+  .pixel-sidebar--dense:not(.pixel-sidebar--drawer) {
     grid-template-rows: auto auto;
   }
 
-  .pixel-sidebar__nav {
+  .pixel-sidebar:not(.pixel-sidebar--drawer) .pixel-sidebar__nav {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
     gap: 8px;
@@ -483,12 +516,21 @@ function navIcon(to: string, icon?: string) {
     padding: 2px 2px 6px;
   }
 
-  .pixel-sidebar__item {
+  .pixel-sidebar:not(.pixel-sidebar--drawer) .pixel-sidebar__item {
     min-width: 0;
   }
 
-  .pixel-sidebar__note {
+  .pixel-sidebar:not(.pixel-sidebar--drawer) .pixel-sidebar__note {
     display: none;
+  }
+
+  .pixel-sidebar--drawer {
+    position: relative;
+    top: auto;
+    width: 100%;
+    height: auto;
+    min-height: 100%;
+    border-right: 0;
   }
 }
 </style>

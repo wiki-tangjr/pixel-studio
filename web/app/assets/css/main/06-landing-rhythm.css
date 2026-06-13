@@ -319,16 +319,24 @@ body {
 }
 
 html body :is(a, button, input, textarea, select, [role="button"], [tabindex]):focus-visible {
-  outline: 0 !important;
-  box-shadow: 0 0 0 3px var(--ds-focus-ring) !important;
+  outline: 2px solid var(--ds-focus-outline) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
 }
 
+/* 按钮基线（2026-06 审查整改）：原 !important + nowrap 版本导致市场卡片描述
+   不换行溢出、999px 胶囊渲染成 10px、组件内写的圆角全部失效。降为可覆盖的
+   兜底声明；44px 触控目标只在触屏生效（桌面紧凑视觉由组件自决）。 */
 html body :is(button, [role="button"], a[class*="btn"], [class*="-btn"], [class*="__btn"]) {
-  min-height: 44px;
-  border-radius: var(--ds-radius-control) !important;
-  letter-spacing: 0 !important;
-  line-height: 1.2 !important;
-  white-space: nowrap;
+  border-radius: var(--ds-radius-control);
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  html body :is(button, [role="button"], a[class*="btn"], [class*="-btn"], [class*="__btn"]) {
+    min-height: 44px;
+  }
 }
 
 html body :is(.primary-btn, .save-btn, .px-btn, .home-nav__start, button[type="submit"]) {
@@ -509,11 +517,12 @@ html body :is(.px-table, table) {
   border-spacing: 0;
 }
 
+/* 表头基线：降 !important（2026-06 审查整改），允许页面 scoped 样式覆盖 */
 html body :is(th, .table-head, .data-head) {
-  color: var(--ds-subtle) !important;
-  font-size: 12px !important;
-  font-weight: 720 !important;
-  letter-spacing: 0.02em !important;
+  color: var(--ds-subtle);
+  font-size: 12px;
+  font-weight: 720;
+  letter-spacing: 0.02em;
 }
 
 html body :is(td, .table-cell, .data-row, .row, .list-row) {
@@ -601,7 +610,7 @@ html body :is(.px-chip, .px-tag, .px-status, .soft-chip, .status-chip, .badge, .
   gap: 6px;
   border: 1px solid var(--ds-border);
   background: var(--ds-accent-soft) !important;
-  color: var(--ds-accent) !important;
+  color: var(--ds-accent-strong) !important;
   font-size: 12px;
   font-weight: 700;
 }

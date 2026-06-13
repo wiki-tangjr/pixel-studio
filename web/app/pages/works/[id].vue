@@ -4,7 +4,7 @@
     :nav-items="userNavItems"
     :note="userShellNote"
     subtitle="作品详情"
-    title="像素工坊"
+    title="像素群岛"
     variant="user"
   >
     <div class="wd">
@@ -131,7 +131,7 @@ const route = useRoute()
 const router = useRouter()
 const { apiFetch } = useApiClient()
 const { notifySuccess } = useAppFeedback()
-const siteLogo = '/brand/pixel-workshop-logo.svg'
+const siteLogo = '/brand/pixel-islands-logo.svg'
 
 const works = ref<any[]>([])
 const loaded = ref(false)
@@ -213,7 +213,7 @@ async function downloadOriginal(w: any) {
   if (!w.task_id) { openAsset(w.image_url); return }
   try {
     const token = readToken()
-    const resp = await fetch(`${baseURL}/api/tasks/${w.task_id}/download`, {
+    const resp = await fetch(`${baseURL}/api/tasks/${w.task_id}/download?remove_ai=1`, {
       credentials: 'include',
       headers: token ? { Authorization: `Bearer ${token}` } : {}
     })
@@ -247,7 +247,7 @@ function formatDate(value: string) {
 .wd { max-width: 1100px; }
 .wd-back {
   display: inline-flex; align-items: center; gap: 7px; margin-bottom: 20px; border: 0; background: transparent;
-  color: var(--ds-muted); font-size: 13px; font-weight: 700; cursor: pointer; transition: color 160ms ease;
+  color: var(--ds-muted); font-size: 13px; font-weight: 700; cursor: pointer; transition: color var(--ds-motion) var(--ds-ease);
 }
 .wd-back:hover { color: var(--ds-heading); }
 
@@ -260,31 +260,32 @@ function formatDate(value: string) {
 .wd-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .wd-zoom {
   position: absolute; top: 12px; right: 12px; display: inline-flex; align-items: center; justify-content: center;
-  width: 36px; height: 36px; border: 0; border-radius: 10px; background: rgba(0,0,0,.35); color: #fff; cursor: pointer; backdrop-filter: blur(6px); transition: background 150ms ease;
+  width: 36px; height: 36px; border: 0; border-radius: 10px; background: rgba(0,0,0,.35); color: #fff; cursor: pointer; backdrop-filter: blur(6px); transition: background var(--ds-motion-fast) var(--ds-ease);
 }
 .wd-zoom:hover { background: rgba(0,0,0,.5); }
 .wd-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .wd-primary {
   flex: 0 0 auto; max-width: 160px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px;
-  border: 0; border-radius: var(--ds-radius-control); background: var(--ds-accent); color: #fff; font-size: 14px; font-weight: 760; text-decoration: none; cursor: pointer;
-  transition: background 160ms ease, transform 160ms ease;
+  border: 0; border-radius: var(--ds-radius-control); background: var(--ds-primary); color: var(--ds-primary-text); font-size: 14px; font-weight: 760; text-decoration: none; cursor: pointer;
+  transition: background var(--ds-motion) var(--ds-ease);
 }
-.wd-primary:hover { background: var(--ds-accent-strong); transform: translateY(-1px); }
+.wd-primary:hover { background: var(--ds-primary-hover); }
 .wd-icon {
   display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: 0 0 auto;
   border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); background: var(--ds-surface); color: var(--ds-muted); cursor: pointer;
-  text-decoration: none; transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+  text-decoration: none; transition: background var(--ds-motion) var(--ds-ease), color var(--ds-motion) var(--ds-ease), border-color var(--ds-motion) var(--ds-ease);
 }
 .wd-icon:hover { background: var(--ds-surface-2); color: var(--ds-heading); }
+.wd-icon:active { transform: scale(.92); }
 .wd-icon.on { border-color: color-mix(in srgb, var(--ds-accent) 50%, var(--ds-border)); background: var(--ds-accent-soft); color: var(--ds-accent); }
 .wd-filled { fill: currentColor; }
 .wd-reuse {
   display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px; flex: 0 0 auto;
-  border: 1px solid color-mix(in srgb, var(--ds-accent) 50%, var(--ds-border)); border-radius: var(--ds-radius-control);
-  background: var(--ds-accent-soft); color: var(--ds-accent-strong); font-size: 13px; font-weight: 760; cursor: pointer;
-  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+  border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control);
+  background: transparent; color: var(--ds-text); font-size: 13px; font-weight: 760; cursor: pointer;
+  transition: background var(--ds-motion) var(--ds-ease), border-color var(--ds-motion) var(--ds-ease);
 }
-.wd-reuse:hover { background: color-mix(in srgb, var(--ds-accent) 16%, var(--ds-surface)); border-color: var(--ds-accent); transform: translateY(-1px); }
+.wd-reuse:hover { background: var(--ds-surface-2); border-color: var(--ds-border-strong); }
 
 /* 更多下拉 */
 .wd-more { position: relative; flex: 0 0 auto; }
@@ -298,10 +299,10 @@ function formatDate(value: string) {
   display: flex; align-items: center; gap: 9px; min-height: 38px; padding: 0 10px;
   border: 0; border-radius: 8px; background: transparent; color: var(--ds-text);
   font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; text-align: left;
-  transition: background 140ms ease, color 140ms ease;
+  transition: background var(--ds-motion-fast) var(--ds-ease), color var(--ds-motion-fast) var(--ds-ease);
 }
 .wd-menu__item:hover { background: var(--ds-surface-2); color: var(--ds-heading); }
-.wd-menu-enter-active, .wd-menu-leave-active { transition: opacity 150ms ease, transform 150ms ease; }
+.wd-menu-enter-active, .wd-menu-leave-active { transition: opacity var(--ds-motion-fast) var(--ds-ease), transform var(--ds-motion-fast) var(--ds-ease); }
 .wd-menu-enter-from, .wd-menu-leave-to { opacity: 0; transform: translateY(-6px); }
 
 .wd-info { display: grid; gap: 16px; align-content: start; }
@@ -317,12 +318,12 @@ function formatDate(value: string) {
 .wd-params { display: grid; gap: 10px; }
 .wd-params > div { display: flex; align-items: center; justify-content: space-between; }
 .wd-params span { color: var(--ds-muted); font-size: 12px; }
-.wd-params strong { color: var(--ds-heading); font-size: 13px; font-weight: 700; }
+.wd-params strong { color: var(--ds-heading); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .wd-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .wd-tools a {
   display: inline-flex; align-items: center; justify-content: center; min-height: 38px; border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-control); color: var(--ds-muted); font-size: 12px; font-weight: 700; text-decoration: none;
-  transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+  transition: color var(--ds-motion) var(--ds-ease), border-color var(--ds-motion) var(--ds-ease), background var(--ds-motion) var(--ds-ease);
 }
 .wd-tools a:hover { color: var(--ds-accent-strong); border-color: color-mix(in srgb, var(--ds-accent) 40%, var(--ds-border)); background: var(--ds-accent-soft); }
 
@@ -337,10 +338,14 @@ function formatDate(value: string) {
 .wd-related__head a { color: var(--ds-accent); font-size: 13px; font-weight: 700; text-decoration: none; }
 .wd-related__head a:hover { text-decoration: underline; }
 .wd-related__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.wd-rel { position: relative; aspect-ratio: 1 / 1; overflow: hidden; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface-2); }
-.wd-rel img { width: 100%; height: 100%; object-fit: cover; transition: transform 260ms ease; }
-.wd-rel:hover img { transform: scale(1.05); }
-.wd-rel__hover { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.4); color: #fff; opacity: 0; transition: opacity 150ms ease; }
+.wd-rel {
+  position: relative; aspect-ratio: 1 / 1; overflow: hidden; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface-2);
+  transition: transform var(--ds-motion) var(--ds-ease), box-shadow var(--ds-motion) var(--ds-ease), border-color var(--ds-motion) var(--ds-ease);
+}
+.wd-rel:hover { transform: translateY(-2px); border-color: var(--ds-border-strong); box-shadow: var(--ds-shadow-lg); }
+.wd-rel img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--ds-motion) var(--ds-ease); }
+.wd-rel:hover img { transform: scale(1.03); }
+.wd-rel__hover { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.4); color: #fff; opacity: 0; transition: opacity var(--ds-motion-fast) var(--ds-ease); }
 .wd-rel:hover .wd-rel__hover { opacity: 1; }
 
 @media (max-width: 980px) {

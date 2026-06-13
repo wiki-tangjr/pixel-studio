@@ -21,7 +21,7 @@
 
         <label class="field-block">
           <span>Logo 地址</span>
-          <input v-model="form.logo_url" class="field" placeholder="/brand/pixel-workshop-logo.svg" />
+          <input v-model="form.logo_url" class="field" placeholder="/brand/pixel-islands-logo.svg" />
         </label>
 
         <label class="field-block">
@@ -93,7 +93,7 @@ const { notifySuccess, notifyWarning } = useAppFeedback()
 
 const form = reactive<any>({
   app_name: '',
-  logo_url: '/brand/pixel-workshop-logo.svg',
+  logo_url: '/brand/pixel-islands-logo.svg',
   hero_image_url: '/generated-ui/workspace-atmosphere.png',
   tagline: '',
   seo_title: '',

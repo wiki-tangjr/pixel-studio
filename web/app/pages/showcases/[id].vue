@@ -189,14 +189,14 @@ async function reuseShowcase() {
   overflow: hidden;
   background: var(--ds-surface);
   box-shadow: var(--ds-shadow);
-  transition: transform var(--ds-motion), box-shadow var(--ds-motion), border-color var(--ds-motion);
+  transition: transform var(--ds-motion) var(--ds-ease), box-shadow var(--ds-motion) var(--ds-ease), border-color var(--ds-motion) var(--ds-ease);
 }
 
 .visual-card:hover,
 .info-card:hover {
   transform: translateY(-2px);
-  border-color: var(--ds-border-focus);
-  box-shadow: var(--ds-shadow-strong);
+  border-color: var(--ds-border-strong);
+  box-shadow: var(--ds-shadow-lg);
 }
 
 .visual-card img {
@@ -205,12 +205,11 @@ async function reuseShowcase() {
   min-height: 620px;
   object-fit: cover;
   display: block;
-  transition: transform 220ms ease, filter 220ms ease;
+  transition: transform var(--ds-motion) var(--ds-ease);
 }
 
 .visual-card:hover img {
   transform: scale(1.015);
-  filter: saturate(1.02) contrast(1.02);
 }
 
 .info-card {
@@ -256,6 +255,7 @@ async function reuseShowcase() {
 
 .info-row strong {
   color: var(--ds-heading);
+  font-variant-numeric: tabular-nums;
 }
 
 .prompt-card {
@@ -324,6 +324,12 @@ async function reuseShowcase() {
   font-weight: 760;
   text-decoration: none;
   cursor: pointer;
+  transition: background var(--ds-motion) var(--ds-ease), border-color var(--ds-motion) var(--ds-ease), color var(--ds-motion) var(--ds-ease);
+}
+
+.primary-action:active,
+.secondary-action:active {
+  transform: scale(.97);
 }
 
 .primary-action {
@@ -331,10 +337,19 @@ async function reuseShowcase() {
   color: var(--ds-primary-text);
 }
 
+.primary-action:hover {
+  background: var(--ds-primary-hover);
+}
+
 .secondary-action {
   border-color: var(--ds-border);
   background: var(--ds-surface-2);
   color: var(--ds-text);
+}
+
+.secondary-action:hover {
+  border-color: var(--ds-border-strong);
+  color: var(--ds-heading);
 }
 
 .status-copy {

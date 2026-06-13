@@ -173,7 +173,7 @@
               {{ submitting ? '创建中…' : '立即购买' }}
             </button>
           </div>
-          <p class="bl-note">点数充值后立即到账，永不过期。创建订单后可在「订单」页完成沙箱支付。</p>
+          <p class="bl-note">点数充值后立即到账，永不过期。创建订单后可在「订单」页完成支付。</p>
         </div>
       </template>
     </div>
@@ -181,6 +181,8 @@
 </template>
 
 <script setup lang="ts">
+useHead({ title: '充值与套餐' })
+
 import { LoaderCircle, RefreshCw, CreditCard, Wallet, Check } from 'lucide-vue-next'
 import { userNavItems, userShellNote } from '../utils/pixelNav'
 
@@ -190,11 +192,11 @@ const { apiFetch } = useApiClient()
 const { notifySuccess, notifyWarning } = useAppFeedback()
 const router = useRouter()
 
-const siteLogo = computed(() => operations.value.logo_url || '/brand/pixel-workshop-logo.svg')
-const siteTitle = computed(() => operations.value.app_name || '像素工坊')
+const siteLogo = computed(() => operations.value.logo_url || '/brand/pixel-islands-logo.svg')
+const siteTitle = computed(() => operations.value.app_name || '像素群岛')
 const wallet = ref<any>({ balance: 0, currency: 'CNY' })
 const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架，刷新保留内容）
-const operations = ref<any>({ app_name: '像素工坊', logo_url: '/brand/pixel-workshop-logo.svg', payment: { providers: [] }, billing: { min_recharge_amount: 10 } })
+const operations = ref<any>({ app_name: '像素群岛', logo_url: '/brand/pixel-islands-logo.svg', payment: { providers: [] }, billing: { min_recharge_amount: 10 } })
 const orders = ref<any[]>([])
 const plans = ref<any[]>([])
 const transactions = ref<any[]>([])
@@ -246,7 +248,8 @@ const subscriptionTiers = computed(() => {
     id: t.id,
     name: t.name,
     price: t.price_monthly,
-    originalPrice: t.price_yearly ? Math.round(t.price_yearly / 12 * 1.25) : null,
+    /* 划线原价不得由前端杜撰（《广告法》风险）：仅当后端显式提供时才展示 */
+    originalPrice: t.original_price_monthly || null,
     credits: Number(t.credits_per_cycle) || 0,
     recommended: i === mid,
     features: [
@@ -288,8 +291,8 @@ async function load() {
     ])
     wallet.value = walletResponse.data || wallet.value
     operations.value = {
-      app_name: configResponse.data?.app_name || '像素工坊',
-      logo_url: configResponse.data?.logo_url || '/brand/pixel-workshop-logo.svg',
+      app_name: configResponse.data?.app_name || '像素群岛',
+      logo_url: configResponse.data?.logo_url || '/brand/pixel-islands-logo.svg',
       ...(configResponse.data?.operations_settings || operations.value)
     }
     orders.value = ordersResponse.data || []
@@ -362,7 +365,7 @@ function selectPlan(plan: any) {
   display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 14px;
   border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control);
   background: var(--ds-surface); color: var(--ds-text); font-size: 13px; font-weight: 720; cursor: pointer;
-  transition: background 160ms ease, border-color 160ms ease;
+  transition: background var(--ds-motion) var(--ds-ease), border-color var(--ds-motion) var(--ds-ease);
 }
 .bl-ghost:hover { background: var(--ds-surface-2); border-color: var(--ds-border-strong); }
 
@@ -370,13 +373,13 @@ function selectPlan(plan: any) {
 .bl-balance {
   display: flex; align-items: center; gap: 28px; flex-wrap: wrap;
   padding: 22px 24px; margin-bottom: 22px;
-  border: 1px solid color-mix(in srgb, var(--ds-accent) 28%, var(--ds-border));
+  border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-card);
-  background: var(--ds-accent-soft);
+  background: var(--ds-surface);
 }
 .bl-balance__label { color: var(--ds-muted); font-size: 13px; margin-bottom: 4px; }
-.bl-balance__value { color: var(--ds-accent-strong); font-size: 48px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-.bl-pack__credits, .bl-pack__price, .bl-pay__total { font-variant-numeric: tabular-nums; }
+.bl-balance__value { color: var(--ds-heading); font-size: 48px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.bl-pack__credits, .bl-pack__price, .bl-pay__total, .bl-balance__meta strong { font-variant-numeric: tabular-nums; }
 .bl-balance__value span { font-size: 16px; font-weight: 500; color: var(--ds-muted); }
 .bl-balance > div:first-child p { margin: 8px 0 0; color: var(--ds-muted); font-size: 12px; }
 .bl-balance__meta { display: flex; gap: 28px; margin-left: auto; }
@@ -391,9 +394,9 @@ function selectPlan(plan: any) {
 .bl-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--ds-border); margin-bottom: 24px; }
 .bl-tabs button {
   position: relative; padding: 10px 16px; border: 0; background: transparent;
-  color: var(--ds-muted); font-size: 14px; font-weight: 720; cursor: pointer; transition: color 160ms ease;
+  color: var(--ds-muted); font-size: 14px; font-weight: 720; cursor: pointer; transition: color var(--ds-motion) var(--ds-ease);
 }
-.bl-tabs button::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: transparent; transition: background 160ms ease; }
+.bl-tabs button::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: transparent; transition: background var(--ds-motion) var(--ds-ease); }
 .bl-tabs button:hover { color: var(--ds-heading); }
 .bl-tabs button.active { color: var(--ds-accent-strong); }
 .bl-tabs button.active::after { background: var(--ds-accent); }
@@ -406,13 +409,13 @@ function selectPlan(plan: any) {
 .bl-plan {
   position: relative; padding: 22px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card);
   background: var(--ds-surface); cursor: pointer; transform: scale(0.96); z-index: 1;
-  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  transition: border-color var(--ds-motion) var(--ds-ease), box-shadow var(--ds-motion) var(--ds-ease), transform var(--ds-motion) var(--ds-ease);
 }
 .bl-plan:hover { transform: scale(0.96) translateY(-2px); border-color: var(--ds-border-strong); }
 .bl-plan.active { border-color: color-mix(in srgb, var(--ds-accent) 55%, var(--ds-border)); }
-.bl-plan.recommended { transform: scale(1.06); z-index: 2; border-color: color-mix(in srgb, var(--ds-accent) 55%, var(--ds-border)); box-shadow: 0 16px 40px color-mix(in srgb, var(--ds-accent) 16%, transparent); }
+.bl-plan.recommended { transform: scale(1.06); z-index: 2; border-color: color-mix(in srgb, var(--ds-accent) 55%, var(--ds-border)); box-shadow: var(--ds-shadow-lg); }
 .bl-plan.recommended:hover { transform: scale(1.06) translateY(-2px); }
-.bl-plan__badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--ds-accent); color: #fff; font-size: 12px; font-weight: 600; padding: 3px 14px; border-radius: 999px; white-space: nowrap; }
+.bl-plan__badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--ds-surface); border: 1px solid color-mix(in srgb, var(--ds-accent) 45%, var(--ds-border)); color: var(--ds-accent-strong); font-size: 12px; font-weight: 700; padding: 3px 14px; border-radius: 999px; white-space: nowrap; }
 .bl-plan__top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
 .bl-plan__name { color: var(--ds-muted); font-size: 13px; font-weight: 600; margin-bottom: 4px; }
 .bl-plan__price { display: flex; align-items: flex-end; gap: 3px; }
@@ -423,14 +426,14 @@ function selectPlan(plan: any) {
 .bl-radio.on { border-color: var(--ds-accent); background: var(--ds-accent); }
 .bl-radio span { width: 9px; height: 9px; border-radius: 999px; background: #fff; }
 .bl-plan__credits { color: var(--ds-accent-strong); font-size: 13px; font-weight: 700; margin-bottom: 14px; }
-.bl-plan ul { display: grid; gap: 9px; }
+.bl-plan ul { display: grid; gap: 8px; }
 .bl-plan li { display: flex; align-items: flex-start; gap: 8px; color: var(--ds-text); font-size: 13px; line-height: 1.4; }
 .bl-plan li.muted { color: var(--ds-subtle); }
-.bl-ok { color: #16A34A; flex: 0 0 auto; margin-top: 1px; }
+.bl-ok { color: var(--ds-success); flex: 0 0 auto; margin-top: 1px; }
 .bl-dash { width: 15px; text-align: center; color: var(--ds-subtle); flex: 0 0 auto; }
 .bl-plan__more {
   margin-top: 12px; padding: 0; border: 0; background: transparent; color: var(--ds-accent);
-  font-size: 12px; font-weight: 720; cursor: pointer; transition: color 160ms ease;
+  font-size: 12px; font-weight: 720; cursor: pointer; transition: color var(--ds-motion) var(--ds-ease);
 }
 .bl-plan__more:hover { color: var(--ds-accent-strong); text-decoration: underline; }
 
@@ -439,13 +442,13 @@ function selectPlan(plan: any) {
 .bl-pack {
   position: relative; text-align: center; padding: 18px 12px; border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-card); background: var(--ds-surface); cursor: pointer;
-  transition: border-color 160ms ease, transform 160ms ease, background 160ms ease;
+  transition: border-color var(--ds-motion) var(--ds-ease), transform var(--ds-motion) var(--ds-ease), background var(--ds-motion) var(--ds-ease);
 }
 .bl-pack:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--ds-accent) 40%, var(--ds-border)); }
 .bl-pack.active { border-color: color-mix(in srgb, var(--ds-accent) 55%, var(--ds-border)); background: var(--ds-accent-soft); }
-.bl-pack.recommended { border-color: var(--ds-accent); box-shadow: 0 8px 22px color-mix(in srgb, var(--ds-accent) 18%, transparent); }
-.bl-pack.recommended:not(.active) { background: color-mix(in srgb, var(--ds-accent-soft) 55%, var(--ds-surface)); }
-.bl-pack__tag { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--ds-accent); color: #fff; font-size: 10px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.bl-pack.recommended { border-color: color-mix(in srgb, var(--ds-accent) 60%, var(--ds-border)); box-shadow: var(--ds-shadow); }
+.bl-pack.recommended:not(.active) { background: var(--ds-surface); }
+.bl-pack__tag { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--ds-surface); border: 1px solid color-mix(in srgb, var(--ds-accent) 45%, var(--ds-border)); color: var(--ds-accent-strong); font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
 .bl-pack__credits { color: var(--ds-heading); font-size: 24px; font-weight: 800; }
 .bl-pack__unit { color: var(--ds-muted); font-size: 12px; margin-bottom: 10px; }
 .bl-pack__price { color: var(--ds-heading); font-size: 17px; font-weight: 800; }
@@ -459,7 +462,7 @@ function selectPlan(plan: any) {
   flex: 1; min-width: 120px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 46px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control);
   background: var(--ds-surface); color: var(--ds-muted); font-size: 14px; font-weight: 700; cursor: pointer;
-  transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
+  transition: border-color var(--ds-motion) var(--ds-ease), background var(--ds-motion) var(--ds-ease), color var(--ds-motion) var(--ds-ease);
 }
 .bl-methods button:hover { color: var(--ds-heading); border-color: var(--ds-border-strong); }
 .bl-methods button.active { border-color: color-mix(in srgb, var(--ds-accent) 50%, var(--ds-border)); background: var(--ds-accent-soft); color: var(--ds-heading); }
@@ -474,10 +477,10 @@ function selectPlan(plan: any) {
 .bl-pay__total { color: var(--ds-heading); font-size: 20px; font-weight: 800; margin-top: 2px; }
 .bl-primary {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; min-width: 180px; padding: 0 28px;
-  border: 0; border-radius: var(--ds-radius-control); background: var(--ds-accent-strong); color: #fff;
-  font-size: 15px; font-weight: 800; cursor: pointer; transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+  border: 0; border-radius: var(--ds-radius-control); background: var(--ds-primary); color: var(--ds-primary-text);
+  font-size: 15px; font-weight: 800; cursor: pointer; transition: background var(--ds-motion) var(--ds-ease);
 }
-.bl-primary:hover:not(:disabled) { background: var(--ds-accent); transform: translateY(-1px); box-shadow: 0 12px 26px color-mix(in srgb, var(--ds-accent) 36%, transparent); }
+.bl-primary:hover:not(:disabled) { background: var(--ds-primary-hover); }
 .bl-primary:disabled { opacity: .55; cursor: not-allowed; }
 .bl-note { margin: 14px 0 0; color: var(--ds-subtle); font-size: 12px; }
 .bl-muted { color: var(--ds-muted); font-size: 13px; }

@@ -4,7 +4,7 @@
     :nav-items="userNavItems"
     :note="userShellNote"
     subtitle="案例广场"
-    title="像素工坊"
+    title="像素群岛"
     variant="user"
   >
     <div class="gl">
@@ -55,12 +55,14 @@
 </template>
 
 <script setup lang="ts">
+useHead({ title: '灵感画廊' })
+
 import { Search, Heart, Download, RefreshCw, Image as ImageIcon } from 'lucide-vue-next'
 import { userNavItems, userShellNote } from '../utils/pixelNav'
 
 definePageMeta({ middleware: ['auth'] })
 
-const siteLogo = '/brand/pixel-workshop-logo.svg'
+const siteLogo = '/brand/pixel-islands-logo.svg'
 const show = (name: string) => `/generated-showcases/thumb/${name}-hero.jpg`
 
 const tags = ['全部', '电商品牌', '服饰美妆', '影楼修图', '家装软装', '广告营销', '房旅空间']
@@ -112,7 +114,7 @@ function openAsset(url: string) {
 .gl-search {
   display: flex; align-items: center; gap: 8px; width: 100%; max-width: 340px; min-height: 40px; padding: 0 12px; margin-bottom: 16px;
   border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); background: var(--ds-bg-soft); color: var(--ds-muted);
-  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+  transition: border-color var(--ds-motion) var(--ds-ease), box-shadow var(--ds-motion) var(--ds-ease), background var(--ds-motion) var(--ds-ease);
 }
 .gl-search:focus-within { border-color: color-mix(in srgb, var(--ds-accent) 46%, var(--ds-border)); background: var(--ds-surface); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-accent) 10%, transparent); }
 .gl-search input { flex: 1; min-width: 0; border: 0; background: transparent; outline: 0; color: var(--ds-text); font-size: 13px; font-weight: 600; }
@@ -120,25 +122,26 @@ function openAsset(url: string) {
 .gl-tags { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
 .gl-tags button {
   min-height: 32px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--ds-surface-2); color: var(--ds-muted);
-  font-size: 13px; font-weight: 720; cursor: pointer; transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+  font-size: 13px; font-weight: 720; cursor: pointer; transition: background var(--ds-motion) var(--ds-ease), color var(--ds-motion) var(--ds-ease);
 }
-.gl-tags button:hover { color: var(--ds-heading); transform: translateY(-1px); }
-.gl-tags button.active { background: var(--ds-accent); color: #fff; border: 2px solid var(--ds-accent-strong); }
+.gl-tags button:hover { color: var(--ds-heading); }
+.gl-tags button.active { background: var(--ds-accent-soft); color: var(--ds-accent-strong); }
 
 .gl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.gl-card { overflow: hidden; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); box-shadow: var(--ds-shadow); transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease; }
+.gl-card { overflow: hidden; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); box-shadow: var(--ds-shadow); transition: transform var(--ds-motion) var(--ds-ease), box-shadow var(--ds-motion) var(--ds-ease), border-color var(--ds-motion) var(--ds-ease); }
 .gl-card:hover { transform: translateY(-2px); border-color: var(--ds-border-strong); box-shadow: var(--ds-shadow-lg); }
 .gl-media { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: var(--ds-surface-2); }
-.gl-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 260ms ease; }
-.gl-card:hover .gl-media img { transform: scale(1.04); }
+.gl-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform var(--ds-motion) var(--ds-ease); }
+.gl-card:hover .gl-media img { transform: scale(1.03); }
 .gl-badge { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,.42); color: #fff; font-size: 10px; padding: 2px 8px; border-radius: 999px; backdrop-filter: blur(4px); }
-.gl-hover { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; background: rgba(0,0,0,.42); opacity: 0; transition: opacity 150ms ease; }
+.gl-hover { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; background: rgba(0,0,0,.42); opacity: 0; transition: opacity var(--ds-motion-fast) var(--ds-ease); }
 .gl-card:hover .gl-hover { opacity: 1; }
 .gl-hover button, .gl-hover a {
   display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: 0; border-radius: 10px;
-  background: rgba(255,255,255,.2); color: #fff; cursor: pointer; text-decoration: none; transition: background 150ms ease;
+  background: rgba(255,255,255,.2); color: #fff; cursor: pointer; text-decoration: none; transition: background var(--ds-motion-fast) var(--ds-ease);
 }
 .gl-hover button:hover, .gl-hover a:hover { background: rgba(255,255,255,.32); }
+.gl-hover button:active, .gl-hover a:active { transform: scale(.92); }
 .gl-body { padding: 12px 13px; }
 .gl-title { color: var(--ds-heading); font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gl-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 5px; }

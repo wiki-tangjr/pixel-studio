@@ -5,7 +5,7 @@
     :note="adminShellNote"
     brand-to="/admin"
     subtitle="模型节点"
-    title="像素工坊"
+    title="像素群岛"
     variant="admin"
   >
     <div class="am">
@@ -76,7 +76,7 @@ definePageMeta({ middleware: ['admin'] })
 
 const { apiFetch } = useApiClient()
 const { notifyInfo } = useAppFeedback()
-const siteLogo = '/brand/pixel-workshop-logo.svg'
+const siteLogo = '/brand/pixel-islands-logo.svg'
 
 const providers = ref<any[]>([])
 const models = ref<any[]>([])
@@ -111,13 +111,13 @@ async function load() {
 .am-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
 .am-head h1 { margin: 0 0 4px; color: var(--ds-heading); font-size: 22px; font-weight: 760; line-height: 1.1; }
 .am-head p { margin: 0; color: var(--ds-muted); font-size: 13px; }
-.am-cta { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 16px; border: 0; border-radius: var(--ds-radius-control); background: var(--ds-accent); color: #fff; font-size: 14px; font-weight: 760; text-decoration: none; transition: background 160ms ease, transform 160ms ease; }
-.am-cta:hover { background: var(--ds-accent-strong); transform: translateY(-1px); }
+.am-cta { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 16px; border: 0; border-radius: var(--ds-radius-control); background: var(--ds-primary); color: var(--ds-primary-text); font-size: 14px; font-weight: 760; text-decoration: none; transition: background var(--ds-motion-fast) var(--ds-ease); }
+.am-cta:hover { background: var(--ds-primary-hover); }
 
 .am-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
 .am-stat { border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); padding: 16px 18px; }
 .am-stat__label { color: var(--ds-muted); font-size: 12px; margin-bottom: 6px; }
-.am-stat__value { color: var(--ds-heading); font-size: 22px; font-weight: 800; }
+.am-stat__value { color: var(--ds-heading); font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .am-stat__sub { color: var(--ds-subtle); font-size: 12px; margin-top: 3px; }
 
 .am-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -129,7 +129,7 @@ async function load() {
 .am-card__name strong { display: block; color: var(--ds-heading); font-size: 14px; font-weight: 700; }
 .am-cap { color: var(--ds-muted); font-size: 12px; }
 .am-toggle { border: 0; background: transparent; cursor: pointer; color: var(--ds-muted); }
-.am-toggle .on { color: #16A34A; }
+.am-toggle .on { color: var(--ds-success); }
 .am-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin-bottom: 14px; }
 .am-meta > div { display: grid; gap: 3px; }
 .am-meta span { color: var(--ds-muted); font-size: 12px; }
@@ -137,7 +137,7 @@ async function load() {
 .am-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
 .am-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
 .am-tag { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: var(--ds-surface-2); color: var(--ds-muted); font-weight: 600; }
-.am-tag--state.on { background: color-mix(in srgb, #16A34A 14%, transparent); color: #16A34A; }
+.am-tag--state.on { background: var(--ds-success-soft); color: var(--ds-success); }
 .am-tag--state.off { background: var(--ds-surface-2); color: var(--ds-muted); }
 .am-card__ops { display: flex; gap: 8px; padding-top: 14px; border-top: 1px solid var(--ds-border); }
 .am-edit { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); background: var(--ds-surface); color: var(--ds-text); font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; }

@@ -351,11 +351,11 @@ function noticeSceneLabel(value: string) {
 }
 
 .workflow-alert strong {
-  color: #15120e;
+  color: var(--ds-heading);
 }
 
 .workflow-alert span {
-  color: #726858;
+  color: var(--ds-muted);
   line-height: 1.6;
 }
 

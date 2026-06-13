@@ -4,7 +4,7 @@
     :nav-items="userNavItems"
     :note="userShellNote"
     subtitle="行业工具"
-    title="像素工坊"
+    title="像素群岛"
     variant="user"
   >
     <section class="px-page-head">
@@ -39,6 +39,6 @@ import { getStudioScene } from '../utils/studioCatalog'
 definePageMeta({ middleware: ['auth'] })
 
 const route = useRoute()
-const siteLogo = '/brand/pixel-workshop-logo.svg'
+const siteLogo = '/brand/pixel-islands-logo.svg'
 const activeScene = computed(() => getStudioScene(typeof route.query.scene === 'string' ? route.query.scene : 'photo_studio'))
 </script>

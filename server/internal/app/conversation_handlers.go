@@ -9,7 +9,7 @@ import (
 
 func RegisterConversationRoutes(r *gin.Engine, configStore *ConfigStore, conversationRepo ConversationRepository, taskRepo TaskRepository, businessStore *BusinessStateStore) {
 	conversations := r.Group("/api/conversations")
-	conversations.Use(RequireAuth())
+	conversations.Use(RequireAuthWithStore(businessStore))
 
 	conversations.GET("", func(c *gin.Context) {
 		auth, _ := GetAuthContext(c)

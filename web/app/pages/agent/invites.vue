@@ -2,7 +2,6 @@
   <AppAgentShell subtitle="邀请链接">
     <section class="px-page-head">
       <div>
-        <p class="px-eyebrow">INVITE CENTER</p>
         <h1>邀请链接</h1>
         <p>复制专属邀请链接，用于私域、落地页和客户转介绍。</p>
       </div>
@@ -31,7 +30,7 @@
             <p class="px-eyebrow">CHANNELS</p>
             <h2>渠道表现</h2>
           </div>
-          <span class="px-tag">接口已接入</span>
+          <span class="px-tag">实时数据</span>
         </div>
         <div class="px-data-table">
           <AppSkeleton v-if="!ready" variant="lines" :lines="4" height="44px" gap="10px" lastWidth="100%" />
@@ -67,7 +66,7 @@ const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架，�
 const playbooks = [
   { eyebrow: 'WECHAT', title: '私域转介绍', text: '适合老客户复购和朋友圈展示。' },
   { eyebrow: 'LANDING', title: '代理落地页', text: '适合投放或本地行业客户访问。' },
-  { eyebrow: 'QRCODE', title: '渠道二维码', text: '二维码已由本地接口生成，方便线下海报和社群分发。' }
+  { eyebrow: 'QRCODE', title: '渠道二维码', text: '每个渠道都有专属二维码，方便线下海报和社群分发。' }
 ]
 
 onMounted(load)
@@ -106,6 +105,42 @@ function apiAssetUrl(url: string) {
 </script>
 
 <style scoped>
+/* 页头与新版代理页统一：22px 标题、无大卡片底（覆盖全局 px-page-head 旧样式） */
+section.px-page-head {
+  min-height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+section.px-page-head h1 {
+  margin: 0 0 4px !important;
+  font-size: 22px !important;
+  font-weight: 760 !important;
+  line-height: 1.1 !important;
+  letter-spacing: 0 !important;
+}
+
+/* 金色实底次级按钮 → 边框态（金色仅作点缀） */
+.px-btn-secondary {
+  border: 1px solid var(--ds-border) !important;
+  background: transparent !important;
+  color: var(--ds-text) !important;
+}
+.px-btn-secondary:hover {
+  border-color: var(--ds-border-strong) !important;
+  background: var(--ds-surface-2) !important;
+}
+
+/* 邀请码是页面核心数字：加大加重 + 等宽数字 */
+.px-dark-card h2 {
+  font-size: 26px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
 .channel-row {
   grid-template-columns: minmax(0, 1fr) 100px 100px 58px;
   align-items: center;
@@ -116,7 +151,7 @@ function apiAssetUrl(url: string) {
   height: 44px;
   border-radius: 12px;
   background: #fff;
-  border: 1px solid rgba(16, 29, 51, 0.08);
+  border: 1px solid var(--ds-border);
 }
 
 @media (max-width: 900px) {

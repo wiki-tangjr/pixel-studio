@@ -16,6 +16,10 @@ type AuthContext struct {
 const authContextKey = "auth_context"
 
 func RequireAuth() gin.HandlerFunc {
+	return RequireAuthWithStore(nil)
+}
+
+func RequireAuthWithStore(store *BusinessStateStore) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		header := c.GetHeader("Authorization")
 		if header == "" {
@@ -45,7 +49,7 @@ func RequireAuth() gin.HandlerFunc {
 			return
 		}
 
-		authContext, ok := AuthContextFromToken(token)
+		claims, ok := AuthClaimsFromToken(token)
 		if !ok {
 			c.JSON(http.StatusUnauthorized, APIResponse{
 				Code:      4015,
@@ -56,6 +60,34 @@ func RequireAuth() gin.HandlerFunc {
 			return
 		}
 
+		if store != nil && claims.TokenVersion >= 0 {
+			user, found := store.FindAuthUserByID(claims.UserID)
+			if !found || !authUserIsActive(user) {
+				c.JSON(http.StatusUnauthorized, APIResponse{
+					Code:      4016,
+					Message:   "账号已停用，请联系管理员",
+					RequestID: "auth-user-disabled",
+				})
+				c.Abort()
+				return
+			}
+			if user.TokenVersion != claims.TokenVersion {
+				c.JSON(http.StatusUnauthorized, APIResponse{
+					Code:      4017,
+					Message:   "登录状态已失效，请重新登录",
+					RequestID: "auth-token-revoked",
+				})
+				c.Abort()
+				return
+			}
+			claims.Nickname = user.Nickname
+			claims.Roles = user.Roles
+			if len(claims.Roles) == 0 {
+				claims.Roles = []string{"user"}
+			}
+		}
+
+		authContext := AuthContext{UserID: claims.UserID, Nickname: claims.Nickname, Roles: claims.Roles}
 		c.Set(authContextKey, authContext)
 		c.Next()
 	}
@@ -123,6 +155,43 @@ func RequireSuperAdmin() gin.HandlerFunc {
 
 		c.Next()
 	}
+}
+
+func SetAuthCookie(c *gin.Context, value string, maxAge int) {
+	secure := requestIsHTTPS(c)
+	http.SetCookie(c.Writer, &http.Cookie{
+		Name:     "image_site_token",
+		Value:    value,
+		Path:     "/",
+		MaxAge:   maxAge,
+		HttpOnly: true,
+		Secure:   secure,
+		SameSite: http.SameSiteLaxMode,
+	})
+}
+
+func SetGuestTrialCookie(c *gin.Context) {
+	secure := requestIsHTTPS(c)
+	http.SetCookie(c.Writer, &http.Cookie{
+		Name:     "image_site_guest_trial_used",
+		Value:    "1",
+		Path:     "/",
+		MaxAge:   86400 * 30,
+		HttpOnly: true,
+		Secure:   secure,
+		SameSite: http.SameSiteLaxMode,
+	})
+}
+
+func requestIsHTTPS(c *gin.Context) bool {
+	if c == nil || c.Request == nil {
+		return false
+	}
+	if c.Request.TLS != nil {
+		return true
+	}
+	proto := strings.ToLower(strings.TrimSpace(c.GetHeader("X-Forwarded-Proto")))
+	return proto == "https"
 }
 
 func IsSuperAdmin(c *gin.Context) bool {

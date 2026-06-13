@@ -3,10 +3,12 @@ package app
 import "strings"
 
 type LoginRequest struct {
-	Email      string `json:"email"`
-	Mobile     string `json:"mobile"`
-	Password   string `json:"password"`
-	InviteCode string `json:"invite_code,omitempty"` // 注册时携带的推荐邀请码（用于分销绑定）
+	Email        string `json:"email"`
+	Mobile       string `json:"mobile"`
+	Password     string `json:"password"`
+	Nickname     string `json:"nickname,omitempty"`
+	CaptchaToken string `json:"captcha_token,omitempty"`
+	InviteCode   string `json:"invite_code,omitempty"` // 注册时携带的推荐邀请码（用于分销绑定）
 }
 
 type LoginUser struct {
@@ -20,6 +22,15 @@ type LoginResult struct {
 	RefreshToken string    `json:"refresh_token"`
 	ExpiresIn    int       `json:"expires_in"`
 	User         LoginUser `json:"user"`
+}
+
+type PasswordResetRequest struct {
+	Account      string `json:"account"`
+	Email        string `json:"email"`
+	Mobile       string `json:"mobile"`
+	Token        string `json:"token"`
+	Password     string `json:"password"`
+	CaptchaToken string `json:"captcha_token,omitempty"`
 }
 
 func MockLoginResult() LoginResult {
@@ -65,9 +76,17 @@ func DefaultUserAuthContext() AuthContext {
 }
 
 func AuthContextFromToken(token string) (AuthContext, bool) {
+	claims, ok := AuthClaimsFromToken(token)
+	if ok {
+		return AuthContext{UserID: claims.UserID, Nickname: claims.Nickname, Roles: claims.Roles}, true
+	}
+	return AuthContext{}, false
+}
+
+func AuthClaimsFromToken(token string) (userTokenClaims, bool) {
 	token = strings.TrimSpace(token)
 	if token == "" {
-		return AuthContext{}, false
+		return userTokenClaims{}, false
 	}
 
 	// 优先校验真实签名 token（生产与开发都生效）。
@@ -76,20 +95,21 @@ func AuthContextFromToken(token string) (AuthContext, bool) {
 		if len(roles) == 0 {
 			roles = []string{"user"}
 		}
-		return AuthContext{UserID: claims.UserID, Nickname: claims.Nickname, Roles: roles}, true
+		claims.Roles = roles
+		return claims, true
 	}
 
 	// 开发态保留固定 token，便于本地联调（生产 LocalDevAuthEnabled=false 时不生效）。
 	if LocalDevAuthEnabled() {
 		switch token {
 		case adminAccessToken():
-			return DefaultAuthContext(), true
+			return userTokenClaims{UserID: 1, Nickname: "平台管理员", Roles: []string{"admin", "super_admin"}, TokenVersion: -1}, true
 		case userAccessToken():
-			return DefaultUserAuthContext(), true
+			return userTokenClaims{UserID: 2, Nickname: "普通用户", Roles: []string{"user"}, TokenVersion: -1}, true
 		}
 	}
 
-	return AuthContext{}, false
+	return userTokenClaims{}, false
 }
 
 func adminAccessToken() string {

@@ -110,7 +110,7 @@ const contactLine = computed(() => {
 const securityCards = [
   { eyebrow: 'LOGIN', title: '登录方式', text: '支持邮箱、手机号和微信登录，具体开关由后台控制。', to: '/login', action: '重新登录' },
   { eyebrow: 'API KEY', title: '外部密钥', text: '可选绑定外部中转接口，余额与本站长期分离。', to: '/external-keys', action: '管理密钥' },
-  { eyebrow: 'MFA', title: '二次验证', text: '已接入本地开关接口，生产环境需替换为真实 TOTP 或短信校验。', to: '', action: '' }
+  { eyebrow: 'MFA', title: '二次验证', text: '开启后登录时需通过动态验证码校验，为账号提供额外保护。', to: '', action: '' }
 ]
 
 onMounted(load)
@@ -197,7 +197,7 @@ function mfaStatusLabel(value: string) {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
-  color: var(--muted);
+  color: var(--ds-muted);
   font-weight: 850;
 }
 

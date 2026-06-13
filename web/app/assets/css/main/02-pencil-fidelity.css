@@ -295,7 +295,7 @@ body:has(.pixel-shell) {
 .px-data-row span,
 .px-data-row p,
 .px-copy {
-  color: #726858;
+  color: var(--ds-muted);
   line-height: 1.65;
 }
 
@@ -376,7 +376,7 @@ body:has(.pixel-shell) {
   display: flex;
   gap: 8px;
   align-items: center;
-  color: #50483d;
+  color: var(--ds-text);
   font-weight: 850;
 }
 
@@ -384,7 +384,7 @@ body:has(.pixel-shell) {
 .px-switch-line input {
   width: 16px;
   height: 16px;
-  accent-color: #9a6a2f;
+  accent-color: var(--ds-accent);
 }
 
 .px-split {
@@ -511,8 +511,8 @@ body:has(.pixel-shell) {
 }
 
 *:focus-visible {
-  outline: 3px solid var(--ds-focus-ring);
-  outline-offset: 3px;
+  outline: 2px solid var(--ds-focus-outline) !important;
+  outline-offset: 2px !important;
 }
 
 :where(.pixel-shell, .pencil-home, .login-shell, .register-shell) {
