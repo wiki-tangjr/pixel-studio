@@ -973,7 +973,7 @@ function normalizeOps(input: any) {
   place-items: center;
   border-radius: var(--ds-radius-sm);
   background: var(--ds-accent-soft);
-  color: var(--ds-accent);
+  color: var(--ds-accent-strong);
   font-size: 12px;
 }
 
@@ -1004,21 +1004,21 @@ function normalizeOps(input: any) {
 
 .lifecycle-card h2 {
   margin: 0;
-  color: var(--luxury-navy);
+  color: var(--ds-heading);
   font-size: 24px;
   line-height: 1.15;
 }
 
 .lifecycle-card p {
   margin: 0;
-  color: #66748b;
+  color: var(--ds-muted);
   line-height: 1.55;
 }
 
 .lifecycle-card span,
 .history-row small,
 .audit-row small {
-  color: #8a755a;
+  color: var(--ds-subtle);
   font-size: 12px;
   font-weight: 800;
 }
@@ -1067,7 +1067,7 @@ function normalizeOps(input: any) {
 }
 
 .section-title span {
-  color: #66748b;
+  color: var(--ds-muted);
   font-size: 13px;
   font-weight: 760;
 }
@@ -1082,7 +1082,7 @@ function normalizeOps(input: any) {
 
 .footer-panel h2 {
   margin: 0;
-  color: var(--luxury-navy);
+  color: var(--ds-heading);
   font-size: 24px;
   line-height: 1.2;
 }
@@ -1097,7 +1097,7 @@ function normalizeOps(input: any) {
 .control {
   display: grid;
   gap: 8px;
-  color: #68748a;
+  color: var(--ds-muted);
   font-size: 12px;
   font-weight: 900;
 }
@@ -1159,7 +1159,7 @@ function normalizeOps(input: any) {
 }
 
 .line-title strong {
-  color: var(--luxury-navy);
+  color: var(--ds-heading);
   overflow-wrap: anywhere;
 }
 
@@ -1181,14 +1181,14 @@ function normalizeOps(input: any) {
 
 .history-row strong,
 .audit-row strong {
-  color: var(--luxury-navy);
+  color: var(--ds-heading);
 }
 
 .history-row span,
 .audit-row span {
   display: block;
   margin-top: 4px;
-  color: #66748b;
+  color: var(--ds-muted);
   overflow-wrap: anywhere;
 }
 
@@ -1225,15 +1225,15 @@ function normalizeOps(input: any) {
   display: flex;
   justify-content: space-between;
   gap: 14px;
-  color: var(--luxury-navy);
+  color: var(--ds-heading);
 }
 
 .issue-card.error {
-  border-color: rgba(157, 43, 43, 0.28);
+  border-color: color-mix(in srgb, var(--ds-danger) 38%, var(--ds-border));
 }
 
 .issue-card.warning {
-  border-color: rgba(154, 106, 47, 0.28);
+  border-color: color-mix(in srgb, var(--ds-accent) 38%, var(--ds-border));
 }
 
 @media (max-width: 980px) {

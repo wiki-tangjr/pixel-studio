@@ -16,13 +16,17 @@
     </section>
     <!-- 首屏加载骨架（模板网格） -->
     <AppSkeleton v-if="!ready" variant="grid" :count="6" :columns="3" height="210px" radius="16px" gap="12px" />
-    <section v-else class="template-grid">
+    <section v-else-if="templates.length" class="template-grid">
       <article v-for="item in templates" :key="item.id" class="panel template-card">
-        <p class="panel-title">{{ item.category }}</p>
+        <p class="panel-title">{{ item.category || '未分类' }}</p>
         <h2>{{ item.title }}</h2>
         <p>{{ item.prompt }}</p>
-        <span>{{ item.scene_code }}｜{{ item.version }}｜{{ item.enabled ? '启用' : '关闭' }}</span>
+        <span>{{ sceneLabel(item.scene_code) }}｜{{ item.version }}｜{{ item.enabled ? '启用' : '关闭' }}</span>
       </article>
+    </section>
+    <section v-else class="panel template-empty">
+      <strong>暂无模板</strong>
+      <span>填写上方表单新增第一个行业提示词模板。</span>
     </section>
   </AppAdminShell>
 </template>
@@ -35,6 +39,10 @@ const { apiFetch } = useApiClient()
 const { notifySuccess, notifyWarning } = useAppFeedback()
 const templates = ref<any[]>([])
 const scenes = studioSceneOptions
+
+function sceneLabel(code: string) {
+  return scenes.find((s) => s.code === code)?.label || code || '通用'
+}
 const form = reactive({ title: '', scene_code: 'photo_studio', category: '', prompt: '', tags: [], enabled: true, version: 'v1' })
 const saving = ref(false)
 const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架，刷新保留内容）
@@ -70,8 +78,12 @@ async function save() {
 .panel { border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); box-shadow: var(--ds-shadow); padding: 18px; }
 .form-grid { display: grid; grid-template-columns: minmax(0, 1fr) 200px 200px; gap: 10px; }
 .textarea { grid-column: 1 / -1; min-height: 120px; padding-top: 14px; resize: vertical; }
-.field, .textarea { border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); background: var(--ds-surface); min-height: 42px; padding-left: 12px; color: var(--ds-heading); }
+.field, .textarea { border: 1px solid var(--ds-border); border-radius: var(--ds-radius-control); background: var(--ds-surface); min-height: 42px; padding-left: 12px; color: var(--ds-heading); outline: 0; }
+.field:focus, .textarea:focus { border-color: color-mix(in srgb, var(--ds-accent) 46%, var(--ds-border)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-accent) 10%, transparent); }
 .template-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.template-empty { display: grid; gap: 6px; justify-items: center; text-align: center; padding: 40px 18px; }
+.template-empty strong { color: var(--ds-heading); font-size: 14px; font-weight: 720; }
+.template-empty span { color: var(--ds-muted); font-size: 13px; }
 .template-card { display: grid; align-content: start; gap: 8px; min-height: 210px; }
 .panel-title { margin: 0 0 6px; color: var(--ds-accent); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; font-weight: 820; }
 h2 { margin: 0; color: var(--ds-heading); font-size: 18px; letter-spacing: -0.015em; }

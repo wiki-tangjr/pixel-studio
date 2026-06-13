@@ -19,7 +19,7 @@
 
       <div class="ap-stats">
         <div class="ap-stat"><div class="ap-stat__label">积分包档位</div><div class="ap-stat__value">{{ plans.length }}</div><div class="ap-stat__sub">来自支付配置</div></div>
-        <div class="ap-stat"><div class="ap-stat__label">订阅套餐</div><div class="ap-stat__value">{{ tiers.length }}</div><div class="ap-stat__sub">{{ enabledTiers }} 个上线中</div></div>
+        <div class="ap-stat"><div class="ap-stat__label">订阅套餐</div><div class="ap-stat__value">{{ tiers.length }}</div><div class="ap-stat__sub">示例版式预览</div></div>
         <div class="ap-stat"><div class="ap-stat__label">单位名称</div><div class="ap-stat__value">{{ unitName }}</div><div class="ap-stat__sub">计费单位</div></div>
       </div>
 
@@ -29,6 +29,11 @@
       </div>
 
       <!-- Subscription tiers -->
+      <div v-if="ready" class="ap-section-head">
+        <strong>订阅套餐</strong>
+        <span class="ap-preview-tag">示例预览</span>
+        <p>以下为版式示例，实际订阅档位在『运营设置』或后端配置后生效。</p>
+      </div>
       <div v-if="ready" class="ap-tiers">
         <div v-for="t in tiers" :key="t.id" class="ap-tier" :class="{ off: !t.enabled }">
           <div class="ap-tier__top">
@@ -86,7 +91,7 @@
 
     <!-- New plan modal (Figma) -->
     <Teleport to="body">
-      <div v-if="showModal" class="ap-mask" @click.self="showModal = false">
+      <div v-if="showModal" class="ap-mask" role="dialog" aria-modal="true" aria-label="新增套餐" @click.self="showModal = false">
         <div class="ap-modal">
           <h3>新增套餐</h3>
           <div class="ap-mform">
@@ -124,12 +129,17 @@ const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架）
 const showModal = ref(false)
 const draft = reactive({ name: '', price: '', credits: '', features: '' })
 
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && showModal.value) showModal.value = false
+}
+onMounted(() => window.addEventListener('keydown', onKeydown))
+onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
+
 const tiers = reactive([
   { id: 'starter', name: '入门版', price: 99, credits: 500, enabled: true, tag: '', features: ['基础模型', '标清生成', '个人授权', '邮件支持'] },
   { id: 'pro', name: '专业版', price: 299, credits: 2000, enabled: true, tag: '热门', features: ['全部模型', '高清生成', '商业授权', '优先支持', 'API 接入'] },
   { id: 'enterprise', name: '企业版', price: 999, credits: 10000, enabled: true, tag: '高级', features: ['专属模型', '超高清生成', '商业授权', '专属客服', '私有部署'] }
 ])
-const enabledTiers = computed(() => tiers.filter((t) => t.enabled).length)
 const unitName = computed(() => billing.value.credit_unit_name || '积分')
 
 function unitPrice(p: any) {
@@ -172,6 +182,10 @@ async function load() {
 .ap-stat__value { color: var(--ds-heading); font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .ap-stat__sub { color: var(--ds-subtle); font-size: 12px; margin-top: 3px; }
 
+.ap-section-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 12px; }
+.ap-section-head strong { color: var(--ds-heading); font-size: 15px; font-weight: 740; }
+.ap-preview-tag { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--ds-accent-soft); color: var(--ds-accent-strong); }
+.ap-section-head p { flex-basis: 100%; margin: 0; color: var(--ds-muted); font-size: 12px; line-height: 1.5; }
 .ap-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
 .ap-tier { border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); padding: 18px; transition: opacity 160ms ease; }
 .ap-tier.off { opacity: 0.6; }
@@ -213,7 +227,7 @@ async function load() {
 .ap-empty { text-align: center; color: var(--ds-muted); padding: 28px; }
 
 .ap-mask { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
-.ap-modal { width: 100%; max-width: 520px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); padding: 24px; box-shadow: var(--ds-shadow-xl); }
+.ap-modal { width: 100%; max-width: 520px; max-height: calc(100vh - 32px); overflow-y: auto; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface); padding: 24px; box-shadow: var(--ds-shadow-xl); }
 .ap-modal h3 { margin: 0 0 18px; color: var(--ds-heading); font-size: 16px; font-weight: 760; }
 .ap-mform { display: grid; gap: 14px; }
 .ap-mrow { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }

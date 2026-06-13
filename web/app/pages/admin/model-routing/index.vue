@@ -68,15 +68,15 @@
           </label>
           <label class="field-block">
             <span>权重</span>
-            <input v-model.number="backend.weight" class="field" placeholder="权重越高命中越多" />
+            <input v-model.number="backend.weight" class="field" type="number" min="0" placeholder="权重越高命中越多" />
           </label>
           <label class="field-block">
             <span>超时秒数</span>
-            <input v-model.number="backend.timeout_seconds" class="field" placeholder="例如：60" />
+            <input v-model.number="backend.timeout_seconds" class="field" type="number" min="0" placeholder="例如：60" />
           </label>
           <label class="field-block">
             <span>重试次数</span>
-            <input v-model.number="backend.retry_count" class="field" placeholder="例如：1" />
+            <input v-model.number="backend.retry_count" class="field" type="number" min="0" placeholder="例如：1" />
           </label>
         </div>
 

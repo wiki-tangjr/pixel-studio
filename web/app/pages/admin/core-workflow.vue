@@ -360,16 +360,16 @@ function noticeSceneLabel(value: string) {
 }
 
 .workflow-alert.ok {
-  border: 1px solid rgba(53, 118, 77, 0.16);
+  border-color: color-mix(in srgb, var(--ds-success) 30%, var(--ds-border));
 }
 
 .workflow-alert.warn,
 .workflow-alert.info {
-  border: 1px solid rgba(190, 126, 37, 0.18);
+  border-color: color-mix(in srgb, var(--ds-accent) 32%, var(--ds-border));
 }
 
 .workflow-alert.danger {
-  border: 1px solid rgba(193, 59, 40, 0.18);
+  border-color: color-mix(in srgb, var(--ds-danger) 32%, var(--ds-border));
 }
 
 .order-row {

@@ -37,8 +37,9 @@
         <div class="admin-market-list">
           <span v-for="item in collection.items.slice(0, 4)" :key="item.id">
             {{ item.name }}
-            <small>{{ item.status }}</small>
+            <small :class="statusClass(item.status)">{{ statusLabel(item.status) }}</small>
           </span>
+          <small v-if="!collection.items.length" class="admin-market-empty">暂无资源</small>
         </div>
       </article>
     </section>
@@ -75,6 +76,13 @@ async function load() {
   } finally {
     ready.value = true
   }
+}
+
+function statusLabel(value: string) {
+  return ({ enabled: '已启用', active: '已启用', disabled: '已停用', inactive: '已停用', draft: '草稿', pending: '待审核', beta: '测试版' } as Record<string, string>)[value] || value || '—'
+}
+function statusClass(value: string) {
+  return ['disabled', 'inactive'].includes(value) ? 'is-off' : ''
 }
 
 onMounted(load)
@@ -130,5 +138,15 @@ onMounted(load)
 .admin-market-list small {
   color: var(--ds-muted);
   font-weight: 700;
+}
+
+.admin-market-list small.is-off {
+  color: var(--ds-subtle);
+}
+
+.admin-market-empty {
+  color: var(--ds-subtle);
+  font-weight: 600;
+  padding: 4px 2px;
 }
 </style>

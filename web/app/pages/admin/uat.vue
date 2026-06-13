@@ -664,7 +664,7 @@ function compactFieldName(value: string) {
 .px-metric small {
   display: block;
   margin-top: 6px;
-  color: #7a8495;
+  color: var(--ds-muted);
 }
 
 .run-card {
@@ -848,8 +848,8 @@ function compactFieldName(value: string) {
   padding: 12px 14px;
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-control);
-  background: rgba(209, 169, 101, 0.12);
-  color: #536071;
+  background: var(--ds-accent-soft);
+  color: var(--ds-muted);
 }
 
 .handoff-next strong {
@@ -904,8 +904,10 @@ function compactFieldName(value: string) {
   margin: 0;
   padding: 12px;
   border-radius: var(--ds-radius-control);
-  background: var(--ds-surface-3);
-  color: #f8f3e8;
+  background: #1c1a17;
+  color: #f4efe6;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
   line-height: 1.65;
   white-space: pre-wrap;
   word-break: break-word;
@@ -1019,12 +1021,12 @@ function compactFieldName(value: string) {
 .sandbox-handoff-row small {
   display: block;
   margin-top: 4px;
-  color: #95a0af;
+  color: var(--ds-subtle);
   overflow-wrap: anywhere;
 }
 
 .sandbox-handoff-card.warning {
-  border-color: rgba(154, 106, 47, 0.34);
+  border-color: color-mix(in srgb, var(--ds-accent) 40%, var(--ds-border));
 }
 
 .run-card h2,
@@ -1063,7 +1065,7 @@ function compactFieldName(value: string) {
 .delivery-row small {
   display: block;
   margin-top: 4px;
-  color: #95a0af;
+  color: var(--ds-subtle);
   font-size: 12px;
   overflow-wrap: anywhere;
 }
@@ -1212,8 +1214,10 @@ function compactFieldName(value: string) {
   margin: 16px 0 0;
   padding: 16px;
   border-radius: var(--ds-radius-control);
-  background: var(--ds-surface-3);
-  color: #f8f3e8;
+  background: #1c1a17;
+  color: #f4efe6;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
   line-height: 1.75;
 }
 

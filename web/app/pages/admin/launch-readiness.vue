@@ -242,7 +242,7 @@ function statusLabel(status: string) {
 
 .preflight-card.warning,
 .preflight-card.critical {
-  border-color: rgba(154, 106, 47, 0.32);
+  border-color: color-mix(in srgb, var(--ds-accent) 38%, var(--ds-border));
 }
 
 .preflight-card > span {
@@ -297,20 +297,20 @@ function statusLabel(status: string) {
   place-items: center;
   min-height: 30px;
   border-radius: var(--ds-radius-control);
-  background: rgba(38, 117, 80, 0.12);
-  color: #267550;
+  background: var(--ds-success-soft);
+  color: var(--ds-success);
   font-size: 12px;
   font-weight: 950;
 }
 
 .persistence-row.warning > span {
-  background: rgba(154, 106, 47, 0.14);
-  color: var(--luxury-gold);
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent-strong);
 }
 
 .persistence-row.critical > span {
-  background: rgba(157, 43, 43, 0.12);
-  color: #9d2b2b;
+  background: var(--ds-danger-soft);
+  color: var(--ds-danger);
 }
 
 .persistence-row div {
@@ -375,11 +375,11 @@ function statusLabel(status: string) {
 }
 
 .readiness-row.critical {
-  border-color: rgba(157, 43, 43, 0.34);
+  border-color: color-mix(in srgb, var(--ds-danger) 40%, var(--ds-border));
 }
 
 .readiness-row.warning {
-  border-color: rgba(154, 106, 47, 0.34);
+  border-color: color-mix(in srgb, var(--ds-accent) 40%, var(--ds-border));
 }
 
 .readiness-badge {
@@ -388,19 +388,19 @@ function statusLabel(status: string) {
   display: grid;
   place-items: center;
   border-radius: var(--ds-radius-control);
-  background: rgba(38, 117, 80, 0.12);
-  color: #267550;
+  background: var(--ds-success-soft);
+  color: var(--ds-success);
   font-weight: 950;
 }
 
 .readiness-row.critical .readiness-badge {
-  background: rgba(157, 43, 43, 0.12);
-  color: #9d2b2b;
+  background: var(--ds-danger-soft);
+  color: var(--ds-danger);
 }
 
 .readiness-row.warning .readiness-badge {
-  background: rgba(154, 106, 47, 0.14);
-  color: var(--luxury-gold);
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent-strong);
 }
 
 pre {
@@ -409,10 +409,13 @@ pre {
   border-radius: var(--ds-radius-control);
   padding: 16px;
   margin: 0;
-  background: var(--ds-surface-3);
-  color: #fff;
+  background: #1c1a17;
+  color: #f4efe6;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
   line-height: 1.7;
   white-space: pre-wrap;
+  word-break: break-word;
 }
 
 @media (max-width: 820px) {

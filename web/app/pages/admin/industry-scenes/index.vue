@@ -6,6 +6,11 @@
       <NuxtLink class="nav-btn" to="/admin/industry-analytics">行业数据</NuxtLink>
     </AppTopbar>
 
+    <section class="scene-note">
+      <Info :size="16" :stroke-width="2" aria-hidden="true" />
+      <p>当前展示的是六大行业的内置场景目录（只读）。展示开关、定价和提示词需在对应配置页修改：前台展示与定价见<NuxtLink to="/admin/operations">运营设置</NuxtLink>，默认策略见<NuxtLink to="/admin/prompt-strategy">提示词策略</NuxtLink>。</p>
+    </section>
+
     <section class="scene-admin-grid">
       <article v-for="scene in scenes" :key="scene.code" class="scene-admin-card">
         <img :src="scene.heroImage" :alt="scene.label" />
@@ -13,15 +18,13 @@
           <p class="panel-title">{{ scene.badge }}</p>
           <h2>{{ scene.label }}</h2>
           <p>{{ scene.description }}</p>
-          <div class="setting-grid">
-            <label><input checked type="checkbox" /> 前台展示</label>
-            <label><input checked type="checkbox" /> 工作台启用</label>
-            <label><input checked type="checkbox" /> 游客可体验</label>
-            <label><input type="checkbox" /> 代理单独定价</label>
-          </div>
           <div class="service-row">
             <span v-for="service in scene.services" :key="service">{{ service }}</span>
           </div>
+          <NuxtLink class="scene-link" :to="`/admin/prompt-strategy?scene=${scene.code}`">
+            调整该行业策略
+            <ArrowRight :size="15" :stroke-width="2" />
+          </NuxtLink>
         </div>
       </article>
     </section>
@@ -29,6 +32,7 @@
 </template>
 
 <script setup lang="ts">
+import { ArrowRight, Info } from 'lucide-vue-next'
 import { studioScenes } from '../../../utils/studioCatalog'
 
 definePageMeta({ middleware: ['admin'] })
@@ -84,35 +88,68 @@ const scenes = studioScenes
   line-height: 1.65;
 }
 
-.setting-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin: 18px 0;
-}
-
-.setting-grid label {
+.scene-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-control);
   background: var(--ds-surface-2);
-  padding: 9px 10px;
-  color: var(--ds-text);
+  padding: 12px 14px;
+  color: var(--ds-accent-strong);
+}
+
+.scene-note p {
+  margin: 0;
+  color: var(--ds-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.scene-note a {
+  color: var(--ds-accent-strong);
   font-weight: 760;
-  line-height: 1.35;
+  text-decoration: none;
+}
+
+.scene-note a:hover {
+  text-decoration: underline;
 }
 
 .service-row {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  margin: 16px 0 0;
 }
 
 .service-row span {
   border-radius: var(--ds-radius-control);
   background: var(--ds-accent-soft);
-  color: var(--ds-accent);
+  color: var(--ds-accent-strong);
   padding: 7px 9px;
   font-weight: 800;
+}
+
+.scene-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  min-height: 36px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-control);
+  padding: 0 14px;
+  background: var(--ds-surface-2);
+  color: var(--ds-heading);
+  font-weight: 760;
+  text-decoration: none;
+  transition: background var(--ds-motion-fast) var(--ds-ease), border-color var(--ds-motion-fast) var(--ds-ease);
+}
+
+.scene-link:hover {
+  background: var(--ds-surface);
+  border-color: var(--ds-border-strong);
 }
 
 .nav-btn {

@@ -151,7 +151,7 @@ const params = computed(() => {
   if (!w) return []
   const cost = w.metadata?.estimated_cost
   return [
-    { label: '模型', value: w.model || w.backend_id || w.metadata?.backend_id || '商业视觉模型' },
+    { label: '模型', value: w.model_name || w.model || w.backend_id || w.metadata?.backend_id || '商业视觉模型' },
     { label: '行业场景', value: sceneLabel(w.scene_code) },
     { label: '画幅尺寸', value: w.resolution || '—' },
     { label: '任务编号', value: w.task_id ? `#${w.task_id}` : '—' },

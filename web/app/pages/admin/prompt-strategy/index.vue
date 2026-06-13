@@ -173,6 +173,9 @@ async function saveTemplate() {
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-control);
   background: var(--ds-surface);
+  color: var(--ds-heading);
+  font-size: 14px;
+  font-weight: 600;
   padding: 0 14px;
 }
 
@@ -208,7 +211,7 @@ async function saveTemplate() {
 }
 
 .prompt-preview span {
-  color: var(--luxury-gold);
+  color: var(--ds-accent-strong);
   font-weight: 900;
 }
 
@@ -221,7 +224,7 @@ async function saveTemplate() {
 .guard-grid span {
   border-radius: var(--ds-radius-control);
   background: var(--ds-accent-soft);
-  color: var(--ds-accent);
+  color: var(--ds-accent-strong);
   padding: 9px 12px;
   font-weight: 760;
 }

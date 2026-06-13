@@ -44,11 +44,6 @@ function normalizeKind(raw: unknown): string {
 
 const activeKind = computed(() => normalizeKind(route.query.kind))
 const meta = computed(() => KIND_TABS.find((t) => t.kind === activeKind.value) || KIND_TABS[0])
-
-function selectKind(kind: string) {
-  if (kind === activeKind.value) return
-  navigateTo({ query: { ...route.query, kind } })
-}
 </script>
 
 <style scoped>

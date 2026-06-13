@@ -274,11 +274,6 @@ const handoffStatusText = computed(() => {
   if (credentialHandoff.value.status === 'info') return '可先验收'
   return '已就绪'
 })
-const firstFallbackText = computed(() => {
-  const item = visibleHandoffItems.value.find((entry: any) => entry.local_fallback)
-  return item?.local_fallback || '未提供真实沙箱密钥时，继续用本地沙箱完成等价演练。'
-})
-
 onMounted(loadServices)
 
 async function loadServices() {
@@ -587,7 +582,7 @@ function formatTime(value?: string) {
 }
 
 .credential-row.warning {
-  border-color: rgba(154, 106, 47, 0.34);
+  border-color: color-mix(in srgb, var(--ds-accent) 40%, var(--ds-border));
 }
 
 .credential-title {
@@ -610,11 +605,13 @@ function formatTime(value?: string) {
 }
 
 .credential-row.warning .credential-title > span {
-  background: rgba(190, 135, 60, 0.16);
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent-strong);
 }
 
 .credential-row.info .credential-title > span {
-  background: rgba(46, 101, 160, 0.12);
+  background: var(--ds-surface-2);
+  color: var(--ds-muted);
 }
 
 .credential-title h3 {
@@ -647,26 +644,26 @@ function formatTime(value?: string) {
 }
 
 .credential-fields span.ready {
-  color: #267550;
-  background: rgba(38, 117, 80, 0.11);
+  color: var(--ds-success);
+  background: var(--ds-success-soft);
 }
 
 .credential-fields span.missing {
-  color: #9d2b2b;
-  background: rgba(157, 43, 43, 0.11);
+  color: var(--ds-danger);
+  background: var(--ds-danger-soft);
 }
 
 .credential-fields span.optional {
-  color: var(--luxury-gold);
-  background: rgba(154, 106, 47, 0.12);
+  color: var(--ds-accent-strong);
+  background: var(--ds-accent-soft);
 }
 
 .credential-handoff-card.warning {
-  border-color: rgba(154, 106, 47, 0.34);
+  border-color: color-mix(in srgb, var(--ds-accent) 40%, var(--ds-border));
 }
 
 .credential-handoff-card.info {
-  border-color: rgba(46, 101, 160, 0.24);
+  border-color: color-mix(in srgb, var(--ds-accent) 28%, var(--ds-border));
 }
 
 .handoff-metrics {
@@ -711,7 +708,7 @@ function formatTime(value?: string) {
 }
 
 .handoff-row.warning {
-  border-color: rgba(154, 106, 47, 0.3);
+  border-color: color-mix(in srgb, var(--ds-accent) 36%, var(--ds-border));
 }
 
 .handoff-row h3 {
@@ -744,11 +741,13 @@ function formatTime(value?: string) {
 }
 
 .handoff-row.warning > span {
-  background: rgba(190, 135, 60, 0.16);
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent-strong);
 }
 
 .handoff-row.info > span {
-  background: rgba(46, 101, 160, 0.12);
+  background: var(--ds-surface-2);
+  color: var(--ds-muted);
 }
 
 .handoff-fallback {
@@ -770,11 +769,11 @@ function formatTime(value?: string) {
 }
 
 .service-card.blocked {
-  border-color: rgba(157, 43, 43, 0.34);
+  border-color: color-mix(in srgb, var(--ds-danger) 40%, var(--ds-border));
 }
 
 .service-card.warning {
-  border-color: rgba(154, 106, 47, 0.34);
+  border-color: color-mix(in srgb, var(--ds-accent) 40%, var(--ds-border));
 }
 
 .service-head,
@@ -816,13 +815,13 @@ function formatTime(value?: string) {
 
 .status-chip.warning,
 .service-meta span:nth-child(3) {
-  background: rgba(154, 106, 47, 0.14);
-  color: var(--luxury-gold);
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent-strong);
 }
 
 .status-chip.blocked {
-  background: rgba(157, 43, 43, 0.12);
-  color: #9d2b2b;
+  background: var(--ds-danger-soft);
+  color: var(--ds-danger);
 }
 
 .service-meta {
@@ -902,32 +901,32 @@ function formatTime(value?: string) {
 }
 
 .requirement-row b {
-  color: #267550;
+  color: var(--ds-success);
   font-size: 12px;
   white-space: nowrap;
 }
 
 .requirement-row.missing b {
-  color: #9d2b2b;
+  color: var(--ds-danger);
 }
 
 .requirement-row.optional b {
-  color: var(--luxury-gold);
+  color: var(--ds-accent-strong);
 }
 
 .requirement-dot {
   width: 8px;
   height: 8px;
   border-radius: var(--ds-radius-sm);
-  background: #267550;
+  background: var(--ds-success);
 }
 
 .requirement-dot.missing {
-  background: #9d2b2b;
+  background: var(--ds-danger);
 }
 
 .requirement-dot.optional {
-  background: var(--luxury-gold);
+  background: var(--ds-accent);
 }
 
 .service-actions,
@@ -992,8 +991,8 @@ function formatTime(value?: string) {
 }
 
 .order-row.active {
-  border-color: rgba(154, 106, 47, 0.34);
-  background: rgba(154, 106, 47, 0.08);
+  border-color: color-mix(in srgb, var(--ds-accent) 40%, var(--ds-border));
+  background: var(--ds-accent-soft);
 }
 
 .audit-card {
@@ -1002,7 +1001,7 @@ function formatTime(value?: string) {
 }
 
 .audit-head span {
-  color: var(--ds-accent);
+  color: var(--ds-accent-strong);
   font-weight: 720;
 }
 
@@ -1045,11 +1044,11 @@ function formatTime(value?: string) {
 }
 
 .status-dot.ready {
-  background: #267550;
+  background: var(--ds-success);
 }
 
 .status-dot.blocked {
-  background: #9d2b2b;
+  background: var(--ds-danger);
 }
 
 @media (max-width: 960px) {

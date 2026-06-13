@@ -1,4 +1,6 @@
 export default defineNuxtRouteMiddleware(async () => {
+  // token 仅客户端可读，SSR 阶段跳过，避免已登录管理员硬刷新被踢回登录（2026-06 验收修复）
+  if (import.meta.server) return
   const { hasToken, readToken, clearToken } = useAuthToken()
   if (!hasToken()) {
     return navigateTo('/login')

@@ -74,7 +74,7 @@
         <article v-for="item in keys" :key="item.id" class="key-row">
           <strong>{{ item.name }}</strong>
           <span>{{ item.masked_key }}</span>
-          <span>{{ item.status }}</span>
+          <span class="key-status" :class="keyStatusClass(item.status)">{{ keyStatusLabel(item.status) }}</span>
           <button class="px-btn-ghost mini" :disabled="checkingId === item.id" @click="check(item.id)">
             {{ checkingId === item.id ? '检测中' : '检测' }}
           </button>
@@ -150,6 +150,24 @@ async function remove(id: number) {
   await apiFetch(`/api/me/external-keys/${id}`, { method: 'DELETE' })
   notifySuccess('密钥已删除')
   await load()
+}
+
+// 密钥状态来自后端原始英文值（unchecked / checked / active 等），对终端用户做中文化展示
+function keyStatusLabel(value: string) {
+  return ({
+    unchecked: '待检测',
+    checked: '已检测',
+    active: '可用',
+    valid: '可用',
+    invalid: '不可用',
+    error: '检测失败',
+    disabled: '已停用'
+  } as Record<string, string>)[value] || value || '待检测'
+}
+function keyStatusClass(value: string) {
+  if (value === 'active' || value === 'valid' || value === 'checked') return 'ok'
+  if (value === 'invalid' || value === 'error' || value === 'disabled') return 'err'
+  return 'pending'
 }
 </script>
 
@@ -244,6 +262,29 @@ async function remove(id: number) {
 .key-row span {
   color: var(--ds-muted);
   font-weight: 850;
+}
+
+.key-status {
+  justify-self: start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700 !important;
+}
+
+.key-status.ok {
+  background: var(--ds-success-soft);
+  color: var(--ds-success) !important;
+}
+
+.key-status.err {
+  background: var(--ds-danger-soft);
+  color: var(--ds-danger) !important;
+}
+
+.key-status.pending {
+  background: var(--ds-surface-2);
+  color: var(--ds-muted) !important;
 }
 
 .mini,

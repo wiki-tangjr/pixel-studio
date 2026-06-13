@@ -16,7 +16,7 @@
       <div class="field-grid">
         <label class="field-block">
           <span>站点名称</span>
-          <input v-model="form.app_name" class="field" />
+          <input v-model="form.app_name" class="field" placeholder="像素群岛" />
         </label>
 
         <label class="field-block">
@@ -26,34 +26,34 @@
 
         <label class="field-block">
           <span>首页主视觉图</span>
-          <input v-model="form.hero_image_url" class="field" />
+          <input v-model="form.hero_image_url" class="field" placeholder="/generated-ui/workspace-atmosphere.png" />
         </label>
 
         <label class="field-block">
           <span>默认语言</span>
-          <input v-model="form.default_locale" class="field" />
+          <input v-model="form.default_locale" class="field" placeholder="zh-CN" />
         </label>
       </div>
 
       <label class="field-block">
         <span>站点标语</span>
-        <textarea v-model="form.tagline" class="textarea"></textarea>
+        <textarea v-model="form.tagline" class="textarea" placeholder="一句话描述站点定位，展示在首页和分享卡片"></textarea>
       </label>
 
       <div class="field-grid">
         <label class="field-block">
           <span>SEO 标题</span>
-          <input v-model="form.seo_title" class="field" />
+          <input v-model="form.seo_title" class="field" placeholder="出现在搜索结果和浏览器标签的标题" />
         </label>
         <label class="field-block">
           <span>SEO 关键词</span>
-          <input v-model="form.seo_keywords" class="field" />
+          <input v-model="form.seo_keywords" class="field" placeholder="用英文逗号分隔，如：AI 生图,电商主图" />
         </label>
       </div>
 
       <label class="field-block">
         <span>SEO 描述</span>
-        <textarea v-model="form.seo_description" class="textarea"></textarea>
+        <textarea v-model="form.seo_description" class="textarea" placeholder="150 字以内的站点描述，用于搜索引擎摘要"></textarea>
       </label>
 
       <div class="language-panel">
@@ -198,7 +198,16 @@ function addLanguage() {
   border: 1px solid var(--ds-border);
   background: var(--ds-surface);
   color: var(--ds-heading);
+  font: inherit;
+  font-weight: 600;
   padding: 0 14px;
+  outline: 0;
+}
+
+.field:focus,
+.textarea:focus {
+  border-color: color-mix(in srgb, var(--ds-accent) 46%, var(--ds-border));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-accent) 10%, transparent);
 }
 
 .field {
@@ -286,6 +295,16 @@ input[type="checkbox"] {
   background: var(--ds-primary);
   color: var(--ds-primary-text);
   cursor: pointer;
+  transition: background var(--ds-motion-fast) var(--ds-ease);
+}
+
+.save-btn:hover:not(:disabled) {
+  background: var(--ds-primary-hover);
+}
+
+.save-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .nav-btn {

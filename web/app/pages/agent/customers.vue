@@ -53,7 +53,7 @@
                 <td class="r">
                   <div class="ac-ops">
                     <NuxtLink to="/agent/invites" class="ac-iconbtn" aria-label="发送邀请" title="发送邀请"><Mail :size="15" aria-hidden="true" /></NuxtLink>
-                    <NuxtLink to="/agent/earnings" class="ac-iconbtn" aria-label="查看收益" title="查看收益"><MoreHorizontal :size="15" aria-hidden="true" /></NuxtLink>
+                    <NuxtLink to="/agent/earnings" class="ac-iconbtn" aria-label="查看收益" title="查看收益"><Wallet :size="15" aria-hidden="true" /></NuxtLink>
                   </div>
                 </td>
               </tr>
@@ -68,7 +68,7 @@
 </template>
 
 <script setup lang="ts">
-import { Search, UserPlus, MoreHorizontal, Mail, TrendingUp, Users } from 'lucide-vue-next'
+import { Search, UserPlus, Wallet, Mail, TrendingUp, Users } from 'lucide-vue-next'
 import { agentNavItems, agentShellNote } from '../../utils/pixelNav'
 
 definePageMeta({ middleware: ['auth'] })

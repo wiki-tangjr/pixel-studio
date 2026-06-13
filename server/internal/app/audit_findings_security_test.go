@@ -22,10 +22,17 @@ func newAuditAuthRouter(t *testing.T) (*gin.Engine, *BusinessStateStore) {
 	t.Setenv("APP_STORAGE_DRIVER", "json")
 	t.Setenv("APP_RUNTIME_STATE_FILE", filepath.Join(t.TempDir(), "runtime_state.test.json"))
 	t.Setenv("AUTH_LOCAL_DEV_ENABLED", "false")
+	t.Setenv("APP_CONFIG_FILE", filepath.Join(t.TempDir(), "site_config.test.json"))
 	gin.SetMode(gin.TestMode)
 	store := NewRuntimeStateStore()
 	business := NewBusinessStateStore(store)
 	configStore := NewConfigStore()
+	// 人机验证默认关闭（开箱即用）；本用例显式开启以校验「开启后必须通过人机验证」这一机制。
+	opsSettings := DefaultOperationsSettingsConfig()
+	opsSettings.Auth.HumanVerificationEnabled = true
+	if _, err := configStore.SaveOperationsSettingsConfig(opsSettings); err != nil {
+		t.Fatal(err)
+	}
 	r := gin.New()
 	RegisterAuthRoutes(r, configStore, business)
 	return r, business

@@ -753,6 +753,14 @@ html body .pixel-shell {
     linear-gradient(180deg, var(--ds-bg), var(--ds-bg-soft)) !important;
 }
 
+/* 桌面专注模式（/workspace 侧栏收起）：在 legacy 层覆盖侧栏列宽为 0，让工作区占满。
+   必须写在此层——scoped style 是未分层，其 !important 会被 legacy 层 important 压过。 */
+@media (min-width: 981px) {
+  html body .pixel-shell.is-focus {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
 html body .pixel-shell__main {
   width: 100% !important;
   max-width: none !important;

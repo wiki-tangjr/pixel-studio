@@ -315,7 +315,7 @@ type PublicSiteConfig struct {
 func defaultPublicSiteConfigFromEnv() PublicSiteConfig {
 	appName := os.Getenv("SITE_APP_NAME")
 	if appName == "" {
-		appName = "像素工坊"
+		appName = "像素群岛"
 	}
 
 	tagline := os.Getenv("SITE_TAGLINE")
@@ -327,7 +327,7 @@ func defaultPublicSiteConfigFromEnv() PublicSiteConfig {
 
 	return PublicSiteConfig{
 		AppName:              appName,
-		LogoURL:              "/brand/pixel-workshop-logo.svg",
+		LogoURL:              "/brand/pixel-islands-logo.svg",
 		HeroImageURL:         "/generated-ui/workspace-atmosphere.png",
 		Tagline:              tagline,
 		HomeHeadline:         "行业级 AI 视觉生成平台",
@@ -335,7 +335,7 @@ func defaultPublicSiteConfigFromEnv() PublicSiteConfig {
 		CustomerServiceEmail: "support@example.com",
 		CustomerServicePhone: "",
 		CustomerServiceURL:   "",
-		FooterText:           "像素工坊",
+		FooterText:           "像素群岛",
 		SEOTitle:             appName + " - 行业级 AI 视觉生成平台",
 		SEOKeywords:          "AI生图,摄影影楼,电商主图,平面设计,装修效果图,角色设计",
 		SEODescription:       tagline,
@@ -443,13 +443,15 @@ func DefaultOperationsSettingsConfig() OperationsSettingsConfig {
 
 	return OperationsSettingsConfig{
 		Auth: AuthSettingsConfig{
-			RegistrationEnabled:      true,
-			EmailLoginEnabled:        true,
-			PhoneLoginEnabled:        true,
-			WechatLoginEnabled:       true,
-			EmailVerifyEnabled:       true,
+			RegistrationEnabled: true,
+			EmailLoginEnabled:   true,
+			PhoneLoginEnabled:   true,
+			// 以下能力默认关闭，需在后台配置中心显式开启（微信登录尚未接入；
+			// 人机验证/邮箱验证/短信验证待接入对应通道后再开，避免开箱即拦截正常注册登录）。
+			WechatLoginEnabled:       false,
+			EmailVerifyEnabled:       false,
 			SMSVerifyEnabled:         false,
-			HumanVerificationEnabled: true,
+			HumanVerificationEnabled: false,
 			MFARequired:              false,
 			PasswordMinLength:        8,
 		},

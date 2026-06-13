@@ -56,9 +56,9 @@
         <span class="px-muted">仅展示代理商权限范围内的客户概览。</span>
       </div>
       <article v-for="customer in customers" :key="customer.id" class="customer-row">
-        <strong>{{ customer.nickname }}</strong>
-        <span>充值 {{ customer.recharge_amount }}</span>
-        <span>任务 {{ customer.task_count }}</span>
+        <strong>{{ customer.nickname || '未命名客户' }}</strong>
+        <span>充值 ¥{{ formatNum(customer.recharge_amount) }}</span>
+        <span>任务 {{ formatNum(customer.task_count) }}</span>
         <span>最近活跃 {{ formatTime(customer.last_active_at) }}</span>
       </article>
       <p v-if="customers.length === 0" class="px-muted">暂无名下客户。</p>
@@ -91,6 +91,10 @@ async function load() {
 function formatTime(value: string) {
   if (!value) return '-'
   return new Date(value).toLocaleString('zh-CN')
+}
+
+function formatNum(value: number | string) {
+  return (Number(value) || 0).toLocaleString('zh-CN', { maximumFractionDigits: 0 })
 }
 </script>
 

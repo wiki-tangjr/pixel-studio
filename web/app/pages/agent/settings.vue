@@ -27,7 +27,10 @@
           <label class="px-label">子域名 <input v-model="form.subdomain" class="px-field" /></label>
           <label class="px-label">自定义域名 <input v-model="form.custom_domain" class="px-field" placeholder="例如 img.example.com" /></label>
           <label class="px-switch-line"><input v-model="form.whitelabel_enabled" type="checkbox" /> 隐藏主品牌</label>
-          <label class="px-label">零售加价比例 <input v-model.number="form.retail_markup_rate" class="px-field" max="1" min="0" step="0.01" type="number" /></label>
+          <label class="px-label">零售加价比例
+            <input v-model.number="form.retail_markup_rate" class="px-field" max="1" min="0" step="0.01" type="number" placeholder="0 - 1，例如 0.2 表示加价 20%" />
+            <small class="px-field-hint">取值 0 - 1，当前约 {{ markupPercent }}</small>
+          </label>
           <p class="px-muted">{{ statusText }}</p>
         </div>
       </article>
@@ -80,6 +83,11 @@ const form = reactive({
   retail_markup_rate: 0
 })
 const domainForm = reactive({ domain: '', type: 'custom' })
+
+const markupPercent = computed(() => {
+  const rate = Number(form.retail_markup_rate) || 0
+  return `${(rate * 100).toLocaleString('zh-CN', { maximumFractionDigits: 1 })}%`
+})
 
 onMounted(load)
 
@@ -173,6 +181,15 @@ section.px-page-head h1 {
 .px-btn-secondary:hover {
   border-color: var(--ds-border-strong) !important;
   background: var(--ds-surface-2) !important;
+}
+
+.px-field-hint {
+  display: block;
+  margin-top: 6px;
+  color: var(--ds-muted);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .domain-list {

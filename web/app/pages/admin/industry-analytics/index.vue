@@ -10,18 +10,23 @@
     <section class="metric-grid">
       <article v-for="item in metrics" :key="item.label" class="metric-card" :class="{ dark: item.dark }">
         <span>{{ item.label }}</span>
-        <strong>{{ item.value }}</strong>
+        <strong>{{ formatNum(item.value) }}</strong>
         <p>{{ item.copy }}</p>
       </article>
     </section>
 
+    <section class="scene-note">
+      <Info :size="16" :stroke-width="2" aria-hidden="true" />
+      <p>分行业的生成量、消耗和转化数据看板尚未接入，需后端按行业维度埋点后开放。下面是六大行业的场景目录，可直接进入对应策略配置。</p>
+    </section>
+
     <section class="scene-table">
-      <article v-for="scene in sceneRows" :key="scene.code" class="scene-row">
+      <article v-for="scene in scenes" :key="scene.code" class="scene-row">
         <img :src="scene.heroImage" :alt="scene.label" />
-        <strong>{{ scene.label }}</strong>
-        <span>任务 {{ scene.tasks }}</span>
-        <span>消耗 {{ scene.credits }} 算力点</span>
-        <span>转化 {{ scene.conversion }}%</span>
+        <div class="scene-meta">
+          <strong>{{ scene.label }}</strong>
+          <span>{{ (scene.services || []).slice(0, 3).join('、') }}</span>
+        </div>
         <NuxtLink class="ghost-link" :to="`/admin/prompt-strategy?scene=${scene.code}`">调策略</NuxtLink>
       </article>
     </section>
@@ -29,6 +34,7 @@
 </template>
 
 <script setup lang="ts">
+import { Info } from 'lucide-vue-next'
 import { studioScenes } from '../../../utils/studioCatalog'
 
 definePageMeta({ middleware: ['admin'] })
@@ -37,6 +43,7 @@ const { apiFetch } = useApiClient()
 const { notifySuccess } = useAppFeedback()
 const dashboard = ref<any>({ overview: {} })
 const loading = ref(false)
+const scenes = studioScenes
 
 const metrics = computed(() => {
   const overview = dashboard.value.overview || {}
@@ -48,12 +55,9 @@ const metrics = computed(() => {
   ]
 })
 
-const sceneRows = computed(() => studioScenes.map((scene, index) => ({
-  ...scene,
-  tasks: Number(dashboard.value.overview?.tasks || 0) + (index + 1) * 12,
-  credits: (index + 1) * 186,
-  conversion: 12 + index * 3
-})))
+function formatNum(value: number) {
+  return (Number(value) || 0).toLocaleString('zh-CN')
+}
 
 onMounted(load)
 
@@ -104,24 +108,30 @@ async function refresh() {
 }
 
 .metric-card.dark {
-  background: linear-gradient(180deg, rgba(16, 37, 68, 0.98), rgba(18, 33, 60, 0.92));
-  color: #fff;
+  background: var(--ds-primary);
+  border-color: transparent;
 }
 
 .metric-card span {
-  color: var(--luxury-gold);
-  font-family: var(--luxury-mono);
-  font-weight: 900;
+  color: var(--ds-accent-strong);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 820;
+}
+
+.metric-card.dark span {
+  color: color-mix(in srgb, var(--ds-primary-text) 70%, transparent);
 }
 
 .metric-card strong {
   color: var(--ds-heading);
-  font-family: var(--luxury-display);
   font-size: 42px;
+  font-variant-numeric: tabular-nums;
 }
 
 .metric-card.dark strong {
-  color: #fff;
+  color: var(--ds-primary-text);
 }
 
 .metric-card p {
@@ -130,7 +140,25 @@ async function refresh() {
 }
 
 .metric-card.dark p {
-  color: rgba(255, 255, 255, 0.74);
+  color: color-mix(in srgb, var(--ds-primary-text) 74%, transparent);
+}
+
+.scene-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-surface-2);
+  padding: 12px 14px;
+  color: var(--ds-accent-strong);
+}
+
+.scene-note p {
+  margin: 0;
+  color: var(--ds-muted);
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .scene-table {
@@ -141,7 +169,7 @@ async function refresh() {
 
 .scene-row {
   display: grid;
-  grid-template-columns: 90px 1fr 120px 150px 110px auto;
+  grid-template-columns: 90px minmax(0, 1fr) auto;
   gap: 14px;
   align-items: center;
   border: 1px solid var(--ds-border);
@@ -157,13 +185,23 @@ async function refresh() {
   object-fit: cover;
 }
 
-.scene-row strong {
+.scene-meta {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.scene-meta strong {
   color: var(--ds-heading);
 }
 
-.scene-row span {
+.scene-meta span {
   color: var(--ds-muted);
-  font-weight: 850;
+  font-size: 13px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .primary-btn,

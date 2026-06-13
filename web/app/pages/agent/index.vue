@@ -98,7 +98,7 @@
 </template>
 
 <script setup lang="ts">
-import { TrendingUp, Users, Wallet, Link2, ArrowUpRight, ArrowDownRight, ChevronRight } from 'lucide-vue-next'
+import { TrendingUp, Users, Wallet, Coins, ArrowUpRight, ArrowDownRight, ChevronRight } from 'lucide-vue-next'
 import { agentNavItems, agentShellNote } from '../../utils/pixelNav'
 
 definePageMeta({ middleware: ['auth'] })
@@ -126,7 +126,7 @@ const stats = computed(() => [
   { label: '本月收益', value: `¥${formatNum(profile.value.commission_month || 0)}`, change: '', up: null, color: 'var(--ds-accent)', icon: TrendingUp },
   { label: '客户总数', value: String(customers.value.length || 0), change: `${customers.value.length ? '名下客户' : '暂无客户'}`, up: null, color: 'var(--ds-accent)', icon: Users },
   { label: '待结算', value: `¥${formatNum(profile.value.pending_settlement || 0)}`, change: '', up: null, color: 'var(--ds-accent)', icon: Wallet },
-  { label: '客户充值', value: `¥${formatNum(profile.value.customer_recharge || 0)}`, change: '', up: null, color: 'var(--ds-accent)', icon: Link2 }
+  { label: '客户充值', value: `¥${formatNum(profile.value.customer_recharge || 0)}`, change: '', up: null, color: 'var(--ds-accent)', icon: Coins }
 ])
 const recentClients = computed(() => customers.value.slice(0, 5))
 

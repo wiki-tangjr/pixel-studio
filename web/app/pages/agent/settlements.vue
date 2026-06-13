@@ -15,7 +15,7 @@
       <article class="px-dark-card">
         <p class="px-eyebrow">AVAILABLE</p>
         <AppSkeleton v-if="!ready" height="40px" width="160px" radius="10px" />
-        <h2 v-else>¥{{ overview.available_commission || overview.commission_month || 0 }}</h2>
+        <h2 v-else>¥{{ formatNum(overview.available_commission ?? overview.commission_month) }}</h2>
         <p>可结算金额按已确认的返佣记录实时汇总，提现申请提交后会进入人工审核。</p>
       </article>
       <article class="px-card">
@@ -39,7 +39,7 @@
         <template v-else>
           <article v-for="item in records" :key="item.id" class="px-data-row record-row">
             <strong>{{ item.from_user || '佣金记录' }}</strong>
-            <span>¥{{ item.commission || item.amount || 0 }}</span>
+            <span class="record-amount">¥{{ formatNum(item.commission ?? item.amount) }}</span>
             <span>{{ item.created_at ? new Date(item.created_at).toLocaleDateString('zh-CN') : '待同步' }}</span>
             <span class="px-status" :class="item.status === 'settled' ? 'ok' : 'warn'">{{ statusLabel(item.status) }}</span>
           </article>
@@ -88,6 +88,10 @@ async function refresh() {
 function statusLabel(value: string) {
   return ({ pending: '待结算', settled: '已结算', rejected: '已驳回' } as Record<string, string>)[value] || value || '待结算'
 }
+
+function formatNum(value: number | string) {
+  return (Number(value) || 0).toLocaleString('zh-CN', { maximumFractionDigits: 0 })
+}
 </script>
 
 <style scoped>
@@ -120,6 +124,12 @@ section.px-page-head h1 {
 .record-row {
   grid-template-columns: minmax(0, 1fr) 120px 140px 96px;
   font-variant-numeric: tabular-nums;
+}
+
+/* 佣金金额是该行的核心数字：金色点缀 + 加重 */
+.record-amount {
+  color: var(--ds-accent-strong);
+  font-weight: 700;
 }
 
 @media (max-width: 900px) {

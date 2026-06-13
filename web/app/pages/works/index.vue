@@ -152,7 +152,7 @@
                 </div>
               </td>
               <td class="mw-list__muted">{{ sceneLabel(work.scene_code) }}</td>
-              <td class="mw-list__muted">{{ work.model || work.backend_id || '—' }}</td>
+              <td class="mw-list__muted">{{ work.model_name || work.model || work.backend_id || '—' }}</td>
               <td class="mw-list__muted">{{ work.resolution || '—' }}</td>
               <td class="mw-list__muted">{{ formatDate(work.created_at) || '—' }}</td>
               <td>

@@ -14,20 +14,27 @@
     <!-- 首屏加载骨架 -->
     <AppSkeleton v-if="!ready" variant="grid" :count="3" :columns="3" height="220px" radius="16px" gap="16px" />
 
-    <section v-if="ready" class="px-grid-3">
+    <section v-if="ready && assets.length" class="px-grid-3">
       <article v-for="asset in assets" :key="asset.title" class="px-card asset-card">
         <p class="px-eyebrow">{{ asset.eyebrow }}</p>
         <h2>{{ asset.title }}</h2>
         <p class="px-muted">{{ asset.text }}</p>
         <div class="asset-stats">
-          <span>点击 {{ asset.clicks || 0 }}</span>
-          <span>下载 {{ asset.downloads || 0 }}</span>
+          <span>点击 {{ formatNum(asset.clicks) }}</span>
+          <span>下载 {{ formatNum(asset.downloads) }}</span>
         </div>
         <div class="px-actions">
           <button class="px-btn-ghost" @click="copy(asset)">复制文案</button>
           <a v-if="asset.download_url" class="px-btn-secondary" :href="asset.download_url" target="_blank" rel="noreferrer" @click="track(asset, 'download')">下载</a>
         </div>
       </article>
+    </section>
+
+    <section v-else-if="ready" class="px-card">
+      <div class="px-empty">
+        <strong>暂无推广素材</strong>
+        <span>素材库上线后，这里会展示可复制的文案与可下载的海报，直接用于私域和投放渠道。</span>
+      </div>
     </section>
 
     <section class="px-dark-card">
@@ -73,6 +80,10 @@ async function copy(asset: any) {
   await navigator.clipboard?.writeText(asset.text)
   await track(asset, 'copy')
   notifySuccess('文案已复制')
+}
+
+function formatNum(value: number | string) {
+  return (Number(value) || 0).toLocaleString('zh-CN', { maximumFractionDigits: 0 })
 }
 
 async function track(asset: any, action: string) {

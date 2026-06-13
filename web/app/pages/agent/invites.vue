@@ -30,16 +30,22 @@
             <p class="px-eyebrow">CHANNELS</p>
             <h2>渠道表现</h2>
           </div>
-          <span class="px-tag">实时数据</span>
+          <span v-if="channels.length" class="px-tag">实时数据</span>
         </div>
         <div class="px-data-table">
           <AppSkeleton v-if="!ready" variant="lines" :lines="4" height="44px" gap="10px" lastWidth="100%" />
-          <article v-for="channel in (ready ? (invite.channels || []) : [])" :key="channel.name" class="px-data-row channel-row">
-            <strong>{{ channel.name }}</strong>
-            <span>点击 {{ channel.clicks }}</span>
-            <span>注册 {{ channel.registered }}</span>
-            <img class="qr-thumb" :src="apiAssetUrl(channel.qr_code_url)" :alt="`${channel.name} 二维码`" />
-          </article>
+          <template v-else>
+            <article v-for="channel in channels" :key="channel.name" class="px-data-row channel-row">
+              <strong>{{ channel.name }}</strong>
+              <span>点击 {{ formatNum(channel.clicks) }}</span>
+              <span>注册 {{ formatNum(channel.registered) }}</span>
+              <img class="qr-thumb" :src="apiAssetUrl(channel.qr_code_url)" :alt="`${channel.name} 二维码`" />
+            </article>
+            <div v-if="channels.length === 0" class="px-empty">
+              <strong>暂无渠道数据</strong>
+              <span>复制邀请链接并投放到不同渠道后，这里会展示各渠道的点击与注册转化。</span>
+            </div>
+          </template>
         </div>
       </article>
     </section>
@@ -62,6 +68,12 @@ const { notifySuccess, notifyWarning } = useAppFeedback()
 const invite = ref<any>({})
 const loading = ref(false)
 const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架，刷新时保留内容）
+
+const channels = computed<any[]>(() => Array.isArray(invite.value.channels) ? invite.value.channels : [])
+
+function formatNum(value: number | string) {
+  return (Number(value) || 0).toLocaleString('zh-CN', { maximumFractionDigits: 0 })
+}
 
 const playbooks = [
   { eyebrow: 'WECHAT', title: '私域转介绍', text: '适合老客户复购和朋友圈展示。' },
