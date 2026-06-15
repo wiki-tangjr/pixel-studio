@@ -1,6 +1,5 @@
 <template>
-  <AppAdminShell>
-    <AppTopbar eyebrow="模板管理" title="行业提示词模板" subtitle="管理六大行业提示词、标签、版本和启停状态。">
+  <AppTopbar eyebrow="模板管理" title="行业提示词模板" subtitle="管理六大行业提示词、标签、版本和启停状态。">
       <NuxtLink class="nav-btn" to="/admin">配置中心</NuxtLink>
       <button class="primary-btn" :disabled="saving" @click="save">
         {{ saving ? '保存中' : '新增模板' }}
@@ -28,13 +27,12 @@
       <strong>暂无模板</strong>
       <span>填写上方表单新增第一个行业提示词模板。</span>
     </section>
-  </AppAdminShell>
 </template>
 
 <script setup lang="ts">
 import { studioSceneOptions } from '../../utils/studioCatalog'
 
-definePageMeta({ middleware: ['admin'] })
+definePageMeta({ layout: 'admin', middleware: ['admin'], subtitle: '管理六大行业提示词、标签、版本和启停状态。' })
 const { apiFetch } = useApiClient()
 const { notifySuccess, notifyWarning } = useAppFeedback()
 const templates = ref<any[]>([])

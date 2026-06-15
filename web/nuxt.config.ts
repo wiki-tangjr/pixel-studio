@@ -21,8 +21,9 @@ export default defineNuxtConfig({
     }
   },
   app: {
-    // 全站路由切换过渡（纯透明度淡入淡出，out-in 旧页先退场，避免布局位移）
-    pageTransition: { name: 'page', mode: 'out-in' },
+    // 侧栏已 layout 化常驻、路由切换只替换主体内容；禁用全局 pageTransition——
+    // 其 <Transition> 要求页面单根元素，与拆壳后部分多根页面冲突会导致主体不渲染；
+    // 且 out-in 串行过渡本就是路由切换卡顿的主因之一。去掉后切换更快、无渲染冲突。
     head: {
       title: 'AI 商业创作平台',
       titleTemplate: '%s · 像素群岛',

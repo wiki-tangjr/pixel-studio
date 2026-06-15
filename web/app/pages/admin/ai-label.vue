@@ -1,5 +1,4 @@
 <template>
-  <AppAdminShell>
     <AppTopbar
       eyebrow="后台配置"
       title="AI 标识策略"
@@ -31,12 +30,13 @@
       <p class="panel-title">策略状态</p>
       <p class="status-copy">{{ statusText }}</p>
     </section>
-  </AppAdminShell>
 </template>
 
 <script setup lang="ts">
 definePageMeta({
-  middleware: ['admin']
+  layout: 'admin',
+  middleware: ['admin'],
+  subtitle: '按游客、免费用户、付费用户分别控制显式标识、隐式标识和下载策略。'
 })
 
 import { useApiClient } from '../../composables/useApiClient'

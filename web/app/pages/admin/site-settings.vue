@@ -1,5 +1,4 @@
 <template>
-  <AppAdminShell>
     <AppTopbar
       eyebrow="后台配置"
       title="站点设置"
@@ -78,12 +77,13 @@
       <p class="panel-title">配置状态</p>
       <p class="status-copy">{{ statusText }}</p>
     </section>
-  </AppAdminShell>
 </template>
 
 <script setup lang="ts">
 definePageMeta({
-  middleware: ['admin']
+  layout: 'admin',
+  middleware: ['admin'],
+  subtitle: '管理站点名称、文案、游客体验和基础公开信息。'
 })
 
 import { useApiClient } from '../../composables/useApiClient'

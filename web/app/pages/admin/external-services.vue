@@ -1,6 +1,5 @@
 <template>
-  <AppAdminShell>
-    <section class="px-page-head">
+  <section class="px-page-head">
       <div>
         <p class="px-eyebrow">SERVICE SANDBOX</p>
         <h1>外部服务联调</h1>
@@ -202,11 +201,11 @@
       </div>
       <p v-else class="px-muted">还没有联调记录。</p>
     </section>
-  </AppAdminShell>
 </template>
 
 <script setup lang="ts">
 definePageMeta({
+  layout: 'admin',
   middleware: ['admin']
 })
 

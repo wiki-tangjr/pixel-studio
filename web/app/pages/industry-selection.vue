@@ -1,13 +1,5 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="userNavItems"
-    :note="userShellNote"
-    subtitle="行业入口"
-    title="像素群岛"
-    variant="user"
-  >
-    <section class="px-page-head">
+  <section class="px-page-head">
       <div>
         <p class="px-eyebrow">MY INDUSTRY</p>
         <h1>选择你的行业入口</h1>
@@ -37,16 +29,13 @@
         </div>
       </NuxtLink>
     </section>
-  </PixelShell>
 </template>
 
 <script setup lang="ts">
-import { userNavItems, userShellNote } from '../utils/pixelNav'
 import { studioScenes } from '../utils/studioCatalog'
 
-definePageMeta({ middleware: ['auth'] })
+definePageMeta({ layout: 'user', middleware: ['auth'], subtitle: '行业入口' })
 
-const siteLogo = '/brand/pixel-islands-logo.svg'
 const scenes = studioScenes
 </script>
 

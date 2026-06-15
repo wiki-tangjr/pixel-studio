@@ -1,6 +1,5 @@
 <template>
-  <AppAdminShell>
-    <section class="px-page-head">
+  <section class="px-page-head">
       <div>
         <p class="px-eyebrow">SETUP WIZARD</p>
         <h1>初始化向导</h1>
@@ -51,11 +50,11 @@
         {{ nextStep ? '继续配置' : '开始体检' }}
       </NuxtLink>
     </section>
-  </AppAdminShell>
 </template>
 
 <script setup lang="ts">
 definePageMeta({
+  layout: 'admin',
   middleware: ['admin']
 })
 

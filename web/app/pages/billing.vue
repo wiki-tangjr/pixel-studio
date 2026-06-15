@@ -1,12 +1,4 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="userNavItems"
-    :note="userShellNote"
-    subtitle="充值购买"
-    :title="siteTitle"
-    variant="user"
-  >
     <div class="bl">
       <!-- Header -->
       <div class="bl-head">
@@ -177,23 +169,19 @@
         </div>
       </template>
     </div>
-  </PixelShell>
 </template>
 
 <script setup lang="ts">
 useHead({ title: '充值与套餐' })
 
 import { LoaderCircle, RefreshCw, CreditCard, Wallet, Check } from 'lucide-vue-next'
-import { userNavItems, userShellNote } from '../utils/pixelNav'
 
-definePageMeta({ middleware: ['auth'] })
+definePageMeta({ layout: 'user', middleware: ['auth'], subtitle: '充值购买' })
 
 const { apiFetch } = useApiClient()
 const { notifySuccess, notifyWarning } = useAppFeedback()
 const router = useRouter()
 
-const siteLogo = computed(() => operations.value.logo_url || '/brand/pixel-islands-logo.svg')
-const siteTitle = computed(() => operations.value.app_name || '像素群岛')
 const wallet = ref<any>({ balance: 0, currency: 'CNY' })
 const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架，刷新保留内容）
 const operations = ref<any>({ app_name: '像素群岛', logo_url: '/brand/pixel-islands-logo.svg', payment: { providers: [] }, billing: { min_recharge_amount: 10 } })

@@ -1,13 +1,5 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="userNavItems"
-    :note="userShellNote"
-    subtitle="我的作品"
-    title="像素群岛"
-    variant="user"
-  >
-    <div class="mw">
+  <div class="mw">
       <!-- Header -->
       <div class="mw-head">
         <div>
@@ -188,22 +180,19 @@
         </div>
       </div>
     </div>
-  </PixelShell>
 </template>
 
 <script setup lang="ts">
 useHead({ title: '我的作品' })
 
 import { Search, Grid3x3, LayoutList, Download, Heart, RefreshCw, Check, Sparkles, Image as ImageIcon } from 'lucide-vue-next'
-import { userNavItems, userShellNote } from '../../utils/pixelNav'
 import { studioSceneLabel } from '../../utils/studioCatalog'
 
-definePageMeta({ middleware: ['auth'] })
+definePageMeta({ layout: 'user', middleware: ['auth'], subtitle: '我的作品' })
 
 const { apiFetch } = useApiClient()
 const { notifySuccess, notifyWarning } = useAppFeedback()
 const router = useRouter()
-const siteLogo = '/brand/pixel-islands-logo.svg'
 
 const works = ref<any[]>([])
 const loading = ref(true)

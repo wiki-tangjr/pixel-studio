@@ -1,14 +1,5 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="adminNavItems"
-    :note="adminShellNote"
-    brand-to="/admin"
-    subtitle="数据大盘"
-    title="像素群岛"
-    variant="admin"
-  >
-    <div class="ad">
+  <div class="ad">
       <div class="ad-head">
         <div>
           <h1>数据大盘</h1>
@@ -103,18 +94,15 @@
         </div>
       </div>
     </div>
-  </PixelShell>
 </template>
 
 <script setup lang="ts">
 import { Users, ShoppingBag, Image as ImageIcon, TrendingUp, ArrowUpRight, Activity, AlertCircle, ChevronRight } from 'lucide-vue-next'
-import { adminNavItems, adminShellNote } from '../../utils/pixelNav'
 
-definePageMeta({ middleware: ['admin'] })
+definePageMeta({ layout: 'admin', middleware: ['admin'], subtitle: '数据大盘' })
 
 const { apiFetch } = useApiClient()
 const { notifySuccess } = useAppFeedback()
-const siteLogo = '/brand/pixel-islands-logo.svg'
 const dashboard = ref<any>({ overview: {}, recent_tasks: [], recent_orders: [], model_routing_preview: {} })
 const loading = ref(false)
 const ready = ref(false) // 首屏数据是否已就绪（仅首次加载显示骨架，刷新时保留内容不闪烁）

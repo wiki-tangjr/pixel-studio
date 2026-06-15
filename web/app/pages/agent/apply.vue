@@ -1,13 +1,5 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="userNavItems"
-    :note="userShellNote"
-    subtitle="代理申请"
-    title="像素群岛"
-    variant="user"
-  >
-    <section class="px-page-head">
+  <section class="px-page-head">
       <div>
         <h1>申请成为行业视觉代理商</h1>
         <p>适合影楼、设计公司、营销机构、电商服务商和本地渠道团队。申请后由总后台审核，再开放白标、域名和零售价权限。</p>
@@ -77,17 +69,15 @@
         <p>{{ item.copy }}</p>
       </article>
     </section>
-  </PixelShell>
 </template>
 
 <script setup lang="ts">
-import { userNavItems, userShellNote } from '../../utils/pixelNav'
-
 definePageMeta({
-  middleware: ['auth']
+  layout: 'user',
+  middleware: ['auth'],
+  subtitle: '代理申请'
 })
 
-const siteLogo = '/brand/pixel-islands-logo.svg'
 const { apiFetch } = useApiClient()
 const { notifySuccess, notifyWarning } = useAppFeedback()
 const statusText = ref('提交后进入人工审核，审核通过后会开通代理商控制台。')

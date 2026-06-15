@@ -1,13 +1,5 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="userNavItems"
-    :note="userShellNote"
-    subtitle="作品详情"
-    title="像素群岛"
-    variant="user"
-  >
-    <div class="wd">
+  <div class="wd">
       <button type="button" class="wd-back" @click="router.push('/works')">
         <ArrowLeft :size="16" aria-hidden="true" />返回作品列表
       </button>
@@ -117,21 +109,18 @@
         </div>
       </div>
     </div>
-  </PixelShell>
 </template>
 
 <script setup lang="ts">
 import { Download, Heart, FolderPlus, RefreshCw, Share2, MoreHorizontal, ArrowLeft, Maximize2, Copy, Check, ArrowUpRight, Image as ImageIcon } from 'lucide-vue-next'
-import { userNavItems, userShellNote } from '../../utils/pixelNav'
 import { studioSceneLabel } from '../../utils/studioCatalog'
 
-definePageMeta({ middleware: ['auth'] })
+definePageMeta({ layout: 'user', middleware: ['auth'], subtitle: '作品详情' })
 
 const route = useRoute()
 const router = useRouter()
 const { apiFetch } = useApiClient()
 const { notifySuccess } = useAppFeedback()
-const siteLogo = '/brand/pixel-islands-logo.svg'
 
 const works = ref<any[]>([])
 const loaded = ref(false)

@@ -1,12 +1,4 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="agentNavItems"
-    :note="agentShellNote"
-    subtitle="收益统计"
-    title="像素群岛"
-    variant="agent"
-  >
     <div class="ae">
       <div class="ae-head">
         <div>
@@ -88,18 +80,15 @@
         <NuxtLink to="/agent/settlements" class="ae-settle__btn">申请结算</NuxtLink>
       </div>
     </div>
-  </PixelShell>
 </template>
 
 <script setup lang="ts">
 import { TrendingUp, Wallet, Clock, CheckCircle, RefreshCw } from 'lucide-vue-next'
-import { agentNavItems, agentShellNote } from '../../utils/pixelNav'
 
-definePageMeta({ middleware: ['auth'] })
+definePageMeta({ layout: 'agent', middleware: ['auth'], subtitle: '收益统计' })
 
 const { apiFetch } = useApiClient()
 const { notifySuccess } = useAppFeedback()
-const siteLogo = '/brand/pixel-islands-logo.svg'
 
 const overview = ref<any>({})
 const records = ref<any[]>([])

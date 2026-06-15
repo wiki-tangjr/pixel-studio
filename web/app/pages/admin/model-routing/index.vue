@@ -1,6 +1,5 @@
 <template>
-  <AppAdminShell>
-    <AppTopbar
+  <AppTopbar
       eyebrow="后台配置"
       title="模型路由配置"
       subtitle="统一管理图片、文本和视频模型通道，按权重、能力和启停状态分配请求。"
@@ -115,12 +114,13 @@
         <strong>文本：{{ previewData.text_assist?.backend_name || '未命中' }}</strong>
       </div>
     </section>
-  </AppAdminShell>
 </template>
 
 <script setup lang="ts">
 definePageMeta({
-  middleware: ['admin']
+  layout: 'admin',
+  middleware: ['admin'],
+  subtitle: '统一管理图片、文本和视频模型通道，按权重、能力和启停状态分配请求。'
 })
 
 import { useApiClient } from '../../../composables/useApiClient'

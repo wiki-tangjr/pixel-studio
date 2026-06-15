@@ -1,12 +1,4 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="userNavItems"
-    :note="userShellNote"
-    subtitle="推广返佣"
-    title="像素群岛"
-    variant="user"
-  >
     <section class="px-page-head">
       <div>
         <p class="px-eyebrow">AFFILIATE CENTER</p>
@@ -73,17 +65,13 @@
         <p v-if="records.length === 0" class="px-muted">暂无返佣记录。</p>
       </div>
     </section>
-  </PixelShell>
 </template>
 
 <script setup lang="ts">
-import { userNavItems, userShellNote } from '../utils/pixelNav'
-
-definePageMeta({ middleware: ['auth'] })
+definePageMeta({ layout: 'user', middleware: ['auth'], subtitle: '推广返佣' })
 
 const { apiFetch } = useApiClient()
 const { notifySuccess, notifyWarning } = useAppFeedback()
-const siteLogo = '/brand/pixel-islands-logo.svg'
 const overview = ref<any>({})
 const records = ref<any[]>([])
 const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架，刷新保留内容）

@@ -1,13 +1,5 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="userNavItems"
-    :note="userShellNote"
-    subtitle="个人中心"
-    title="像素群岛"
-    variant="user"
-  >
-    <div class="acc">
+  <div class="acc">
       <div class="acc-head">
         <div>
           <h1>个人中心</h1>
@@ -143,21 +135,18 @@
         <button class="acc-primary acc-self-start" type="button" @click="notifySuccess('通知设置已更新')">保存设置</button>
       </section>
     </div>
-  </PixelShell>
 </template>
 
 <script setup lang="ts">
 useHead({ title: '账户设置' })
 
 import { User, Lock, Key, Bell, AlertTriangle, Check, ChevronDown } from 'lucide-vue-next'
-import { userNavItems, userShellNote } from '../utils/pixelNav'
 
-definePageMeta({ middleware: ['auth'] })
+definePageMeta({ layout: 'user', middleware: ['auth'], subtitle: '个人中心' })
 
 const { apiFetch } = useApiClient()
 const { notifySuccess, notifyWarning, notifyInfo } = useAppFeedback()
 const router = useRouter()
-const siteLogo = '/brand/pixel-islands-logo.svg'
 const fallbackAvatar = '/generated-showcases/thumb/china-brand-ip-character-hero.jpg'
 
 const profile = ref<any>({})

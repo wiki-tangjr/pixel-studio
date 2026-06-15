@@ -1,6 +1,5 @@
 <template>
-  <AppAgentShell subtitle="代理设置">
-    <section class="px-page-head">
+  <section class="px-page-head">
       <div>
         <h1>品牌、域名与定价</h1>
         <p>配置代理品牌、白标域名和零售价策略。敏感权限仍由总后台控制。</p>
@@ -61,11 +60,10 @@
         </div>
       </article>
     </section>
-  </AppAgentShell>
 </template>
 
 <script setup lang="ts">
-definePageMeta({ middleware: ['auth'] })
+definePageMeta({ layout: 'agent', middleware: ['auth'], subtitle: '代理设置' })
 
 const { apiFetch } = useApiClient()
 const { notifySuccess, notifyWarning } = useAppFeedback()

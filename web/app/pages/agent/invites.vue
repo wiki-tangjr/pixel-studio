@@ -1,6 +1,5 @@
 <template>
-  <AppAgentShell subtitle="邀请链接">
-    <section class="px-page-head">
+  <section class="px-page-head">
       <div>
         <h1>邀请链接</h1>
         <p>复制专属邀请链接，用于私域、落地页和客户转介绍。</p>
@@ -57,11 +56,10 @@
         <p class="px-muted">{{ item.text }}</p>
       </article>
     </section>
-  </AppAgentShell>
 </template>
 
 <script setup lang="ts">
-definePageMeta({ middleware: ['auth'] })
+definePageMeta({ layout: 'agent', middleware: ['auth'], subtitle: '邀请链接' })
 
 const { apiFetch, baseURL } = useApiClient()
 const { notifySuccess, notifyWarning } = useAppFeedback()

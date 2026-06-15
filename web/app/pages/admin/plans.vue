@@ -1,13 +1,4 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="adminNavItems"
-    :note="adminShellNote"
-    brand-to="/admin"
-    subtitle="套餐配置"
-    title="像素群岛"
-    variant="admin"
-  >
     <div class="ap">
       <div class="ap-head">
         <div>
@@ -109,18 +100,15 @@
         </div>
       </div>
     </Teleport>
-  </PixelShell>
 </template>
 
 <script setup lang="ts">
 import { Plus, Edit2, Trash2, ToggleRight, ToggleLeft, Package, Check } from 'lucide-vue-next'
-import { adminNavItems, adminShellNote } from '../../utils/pixelNav'
 
-definePageMeta({ middleware: ['admin'] })
+definePageMeta({ layout: 'admin', middleware: ['admin'], subtitle: '套餐配置' })
 
 const { apiFetch } = useApiClient()
 const { notifyInfo } = useAppFeedback()
-const siteLogo = '/brand/pixel-islands-logo.svg'
 
 const plans = ref<any[]>([])
 const billing = ref<any>({})

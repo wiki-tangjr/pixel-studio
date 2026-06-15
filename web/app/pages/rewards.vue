@@ -1,12 +1,4 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="userNavItems"
-    :note="userShellNote"
-    subtitle="创作者激励"
-    :title="siteTitle"
-    variant="user"
-  >
     <section class="px-page-head">
       <div>
         <p class="px-eyebrow">CREATOR REWARDS</p>
@@ -62,14 +54,14 @@
         {{ submitting ? '提交中' : '提交投稿' }}
       </button>
     </section>
-  </PixelShell>
 </template>
 
 <script setup lang="ts">
 useHead({ title: '奖励计划' })
 
 import { LoaderCircle, RefreshCw, Send } from 'lucide-vue-next'
-import { userNavItems, userShellNote } from '../utils/pixelNav'
+
+definePageMeta({ layout: 'user', subtitle: '创作者激励' })
 
 type ApiResponse<T> = { data: T }
 type RewardProgram = {
@@ -82,8 +74,6 @@ type RewardProgram = {
   deadline: string
 }
 
-const siteTitle = '像素群岛'
-const siteLogo = '/brand/pixel-islands-logo.svg'
 const { apiFetch } = useApiClient()
 const { notifySuccess, notifyError } = useAppFeedback()
 const programs = ref<RewardProgram[]>([])

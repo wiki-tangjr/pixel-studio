@@ -1,5 +1,4 @@
 <template>
-  <AppUserShell subtitle="账号安全">
     <section class="px-page-head">
       <div>
         <p class="px-eyebrow">ACCOUNT SECURITY</p>
@@ -84,11 +83,10 @@
         <button class="px-btn" :disabled="submittingRealname" @click="submitRealname">{{ submittingRealname ? '核验中' : '提交认证' }}</button>
       </div>
     </section>
-  </AppUserShell>
 </template>
 
 <script setup lang="ts">
-definePageMeta({ middleware: ['auth'] })
+definePageMeta({ layout: 'user', middleware: ['auth'], subtitle: '账号安全' })
 
 const { apiFetch } = useApiClient()
 const { notifySuccess, notifyWarning } = useAppFeedback()

@@ -1,5 +1,4 @@
 <template>
-  <AppAdminShell>
     <AppTopbar eyebrow="代理商管理" title="代理与白标" subtitle="查看代理商资料、客户、域名与总后台权限边界。">
       <NuxtLink class="nav-btn" to="/admin">配置中心</NuxtLink>
       <NuxtLink class="nav-btn" to="/admin/operations">运营设置</NuxtLink>
@@ -53,11 +52,10 @@
         <div v-if="!data.customers?.length" class="px-empty"><strong>暂无客户</strong><span>代理邀请客户后会显示。</span></div>
       </template>
     </section>
-  </AppAdminShell>
 </template>
 
 <script setup lang="ts">
-definePageMeta({ middleware: ['admin'] })
+definePageMeta({ layout: 'admin', middleware: ['admin'], subtitle: '查看代理商资料、客户、域名与总后台权限边界。' })
 const { apiFetch } = useApiClient()
 const { notifySuccess } = useAppFeedback()
 const data = ref<any>({ agents: [], customers: [], domains: [], applications: [] })

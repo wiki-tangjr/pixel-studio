@@ -1,11 +1,10 @@
 <template>
-  <AppAdminShell>
-    <AppTopbar eyebrow="返佣管理" title="返佣与提现" subtitle="管理一级/二级返佣记录、提现申请和结算状态。">
-      <NuxtLink class="nav-btn" to="/admin">配置中心</NuxtLink>
-      <NuxtLink class="nav-btn" to="/admin/operations">返佣规则</NuxtLink>
-      <button class="primary-btn" :disabled="loading" @click="refresh">{{ loading ? '刷新中' : '刷新' }}</button>
-    </AppTopbar>
-    <section class="grid">
+  <AppTopbar eyebrow="返佣管理" title="返佣与提现" subtitle="管理一级/二级返佣记录、提现申请和结算状态。">
+    <NuxtLink class="nav-btn" to="/admin">配置中心</NuxtLink>
+    <NuxtLink class="nav-btn" to="/admin/operations">返佣规则</NuxtLink>
+    <button class="primary-btn" :disabled="loading" @click="refresh">{{ loading ? '刷新中' : '刷新' }}</button>
+  </AppTopbar>
+  <section class="grid">
       <article class="panel">
         <p class="panel-title">返佣记录</p>
         <div v-for="item in data.records" :key="item.id" class="row row--record">
@@ -25,12 +24,11 @@
         </div>
         <div v-if="!data.withdraws?.length" class="px-empty"><strong>暂无提现申请</strong><span>代理商发起提现后会在此审核。</span></div>
       </article>
-    </section>
-  </AppAdminShell>
+  </section>
 </template>
 
 <script setup lang="ts">
-definePageMeta({ middleware: ['admin'] })
+definePageMeta({ layout: 'admin', middleware: ['admin'], subtitle: '管理一级/二级返佣记录、提现申请和结算状态。' })
 const { apiFetch } = useApiClient()
 const { notifySuccess } = useAppFeedback()
 const data = ref<any>({ records: [], withdraws: [] })

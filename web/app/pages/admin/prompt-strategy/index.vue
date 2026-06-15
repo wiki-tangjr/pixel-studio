@@ -1,6 +1,5 @@
 <template>
-  <AppAdminShell>
-    <AppTopbar eyebrow="PROMPT OPS" title="提示词策略配置" subtitle="总后台隐藏配置侧向提示词、负向提示词、输出规范和每个行业的默认策略。">
+  <AppTopbar eyebrow="PROMPT OPS" title="提示词策略配置" subtitle="总后台隐藏配置侧向提示词、负向提示词、输出规范和每个行业的默认策略。">
       <NuxtLink class="nav-btn" to="/admin">配置中心</NuxtLink>
       <NuxtLink class="nav-btn" to="/admin/templates">模板管理</NuxtLink>
       <NuxtLink class="nav-btn" to="/admin/industry-scenes">行业配置</NuxtLink>
@@ -65,13 +64,12 @@
         <span>{{ item.scene_code }}｜{{ item.version }}｜{{ item.enabled ? '启用' : '关闭' }}</span>
       </article>
     </section>
-  </AppAdminShell>
 </template>
 
 <script setup lang="ts">
 import { getStudioScene, studioScenes } from '../../../utils/studioCatalog'
 
-definePageMeta({ middleware: ['admin'] })
+definePageMeta({ layout: 'admin', middleware: ['admin'], subtitle: '总后台隐藏配置侧向提示词、负向提示词、输出规范和每个行业的默认策略。' })
 
 const { apiFetch } = useApiClient()
 const { notifySuccess, notifyWarning } = useAppFeedback()

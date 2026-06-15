@@ -1,13 +1,5 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="userNavItems"
-    :note="userShellNote"
-    subtitle="订单记录"
-    title="像素群岛"
-    variant="user"
-  >
-    <div class="ord">
+  <div class="ord">
       <!-- Header -->
       <div class="ord-head">
         <div>
@@ -143,20 +135,17 @@
         </button>
       </div>
     </div>
-  </PixelShell>
 </template>
 
 <script setup lang="ts">
 useHead({ title: '我的订单' })
 
 import { Search, ChevronDown, FileText, CreditCard, RefreshCw, LoaderCircle } from 'lucide-vue-next'
-import { userNavItems, userShellNote } from '../utils/pixelNav'
 
-definePageMeta({ middleware: ['auth'] })
+definePageMeta({ layout: 'user', middleware: ['auth'], subtitle: '订单记录' })
 
 const { apiFetch } = useApiClient()
 const { notifySuccess } = useAppFeedback()
-const siteLogo = '/brand/pixel-islands-logo.svg'
 
 const wallet = ref<any>({ balance: 0, currency: 'CNY' })
 const operations = ref<any>({ billing: {} })

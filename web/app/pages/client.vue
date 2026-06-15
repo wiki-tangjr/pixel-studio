@@ -1,12 +1,4 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="userNavItems"
-    :note="userShellNote"
-    subtitle="客户端下载"
-    :title="siteTitle"
-    variant="user"
-  >
     <section class="px-page-head">
       <div>
         <p class="px-eyebrow">DESKTOP HELPER</p>
@@ -37,12 +29,12 @@
         </button>
       </article>
     </section>
-  </PixelShell>
 </template>
 
 <script setup lang="ts">
 import { MonitorDown, RefreshCw } from 'lucide-vue-next'
-import { userNavItems, userShellNote } from '../utils/pixelNav'
+
+definePageMeta({ layout: 'user', subtitle: '客户端下载' })
 
 type ApiResponse<T> = { data: T }
 type Release = {
@@ -54,8 +46,6 @@ type Release = {
   notes: string[]
 }
 
-const siteTitle = '像素群岛'
-const siteLogo = '/brand/pixel-islands-logo.svg'
 const { apiFetch } = useApiClient()
 const { notifyError } = useAppFeedback()
 const releases = ref<Release[]>([])

@@ -1,5 +1,4 @@
 <template>
-  <AppAdminShell subtitle="业务闭环">
     <section class="px-page-head">
       <div>
         <p class="px-eyebrow">CORE WORKFLOW</p>
@@ -196,11 +195,10 @@
         </div>
       </article>
     </section>
-  </AppAdminShell>
 </template>
 
 <script setup lang="ts">
-definePageMeta({ middleware: ['admin'] })
+definePageMeta({ layout: 'admin', middleware: ['admin'], subtitle: '业务闭环' })
 
 const { apiFetch } = useApiClient()
 const { confirmAction, notifySuccess, notifyError } = useAppFeedback()

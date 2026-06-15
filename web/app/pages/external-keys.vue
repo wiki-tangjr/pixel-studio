@@ -1,13 +1,5 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="userNavItems"
-    :note="userShellNote"
-    subtitle="外部密钥"
-    title="像素群岛"
-    variant="user"
-  >
-    <section class="px-page-head">
+  <section class="px-page-head">
       <div>
         <p class="px-eyebrow">EXTERNAL API KEYS</p>
         <h1>独立 API 密钥绑定</h1>
@@ -83,18 +75,15 @@
         <p v-if="keys.length === 0" class="px-muted">暂无绑定密钥。</p>
       </div>
     </section>
-  </PixelShell>
 </template>
 
 <script setup lang="ts">
 import { Eye, EyeOff } from 'lucide-vue-next'
-import { userNavItems, userShellNote } from '../utils/pixelNav'
 
-definePageMeta({ middleware: ['auth'] })
+definePageMeta({ layout: 'user', middleware: ['auth'], subtitle: '外部密钥' })
 
 const { apiFetch } = useApiClient()
 const { confirmAction, notifySuccess, notifyWarning } = useAppFeedback()
-const siteLogo = '/brand/pixel-islands-logo.svg'
 const keys = ref<any[]>([])
 const statusText = ref('密钥只在保存时提交，页面列表仅显示脱敏结果。')
 const saving = ref(false)

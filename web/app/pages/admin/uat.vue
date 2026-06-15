@@ -1,5 +1,4 @@
 <template>
-  <AppAdminShell subtitle="UAT 验收">
     <section class="px-page-head">
       <div>
         <p class="px-eyebrow">UAT PANEL</p>
@@ -320,11 +319,10 @@
         {{ exportingBundle ? '打包中' : '下载验收包' }}
       </button>
     </section>
-  </AppAdminShell>
 </template>
 
 <script setup lang="ts">
-definePageMeta({ middleware: ['admin'] })
+definePageMeta({ layout: 'admin', middleware: ['admin'], subtitle: 'UAT 验收' })
 
 const { apiFetch } = useApiClient()
 const { confirmAction, notifySuccess, notifyWarning } = useAppFeedback()

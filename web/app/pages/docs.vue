@@ -1,13 +1,5 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="userNavItems"
-    :note="userShellNote"
-    subtitle="开放接入文档"
-    :title="siteTitle"
-    variant="user"
-  >
-    <section class="px-page-head">
+  <section class="px-page-head">
       <div>
         <p class="px-eyebrow">OPEN DOCS</p>
         <h1>开放接入文档</h1>
@@ -31,17 +23,15 @@
         <NuxtLink class="px-btn-ghost" :to="doc.to">查看</NuxtLink>
       </article>
     </section>
-  </PixelShell>
 </template>
 
 <script setup lang="ts">
+import { BookOpenText, Code2, Database, PlugZap, ShieldCheck } from 'lucide-vue-next'
+
+definePageMeta({ layout: 'user', subtitle: '开放接入文档' })
+
 useHead({ title: '开放接入文档' })
 
-import { BookOpenText, Code2, Database, PlugZap, ShieldCheck } from 'lucide-vue-next'
-import { userNavItems, userShellNote } from '../utils/pixelNav'
-
-const siteTitle = '像素群岛'
-const siteLogo = '/brand/pixel-islands-logo.svg'
 const docs = [
   { title: 'API 接入说明', text: '市场、任务、作品、订单和积分接口的沙箱结构。', to: '/docs#api', icon: Code2 },
   { title: '外部服务配置', text: '模型、支付、存储、邮件和统计的安全配置方式。', to: '/admin/external-services', icon: PlugZap },

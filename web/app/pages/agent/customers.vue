@@ -1,13 +1,5 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="agentNavItems"
-    :note="agentShellNote"
-    subtitle="客户管理"
-    title="像素群岛"
-    variant="agent"
-  >
-    <div class="ac">
+  <div class="ac">
       <div class="ac-head">
         <div>
           <h1>客户管理</h1>
@@ -64,17 +56,14 @@
       </div>
       <div class="ac-foot"><span>共 {{ filtered.length }} 位客户</span></div>
     </div>
-  </PixelShell>
 </template>
 
 <script setup lang="ts">
 import { Search, UserPlus, Wallet, Mail, TrendingUp, Users } from 'lucide-vue-next'
-import { agentNavItems, agentShellNote } from '../../utils/pixelNav'
 
-definePageMeta({ middleware: ['auth'] })
+definePageMeta({ layout: 'agent', middleware: ['auth'], subtitle: '客户管理' })
 
 const { apiFetch } = useApiClient()
-const siteLogo = '/brand/pixel-islands-logo.svg'
 
 const customers = ref<any[]>([])
 const policy = ref<any>({})

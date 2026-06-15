@@ -1,14 +1,5 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="adminNavItems"
-    :note="adminShellNote"
-    brand-to="/admin"
-    subtitle="总管理后台"
-    title="像素群岛"
-    variant="admin"
-  >
-    <section class="px-page-head admin-home-head">
+  <section class="px-page-head admin-home-head">
       <div>
         <p class="px-eyebrow">ADMIN CONSOLE</p>
         <h1>管理控制台</h1>
@@ -50,17 +41,14 @@
         </div>
       </article>
     </section>
-  </PixelShell>
 </template>
 
 <script setup lang="ts">
-import { adminNavItems, adminShellNote } from '../../utils/pixelNav'
-
 definePageMeta({
-  middleware: ['admin']
+  layout: 'admin',
+  middleware: ['admin'],
+  subtitle: '总管理后台'
 })
-
-const siteLogo = '/brand/pixel-islands-logo.svg'
 
 const adminCards = [
   {

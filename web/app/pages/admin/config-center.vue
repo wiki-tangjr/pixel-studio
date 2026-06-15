@@ -1,6 +1,5 @@
 <template>
-  <AppAdminShell>
-    <section class="px-page-head">
+  <section class="px-page-head">
       <div>
         <p class="px-eyebrow">CONFIG CENTER</p>
         <h1>后台配置中心</h1>
@@ -363,7 +362,6 @@
         </article>
       </section>
     </template>
-  </AppAdminShell>
 </template>
 
 <script setup lang="ts">
@@ -372,6 +370,7 @@ import { CreditCard, Database, Handshake, History, LogIn, PanelTop, PlugZap, Shi
 import { useApiClient } from '../../composables/useApiClient'
 
 definePageMeta({
+  layout: 'admin',
   middleware: ['admin']
 })
 

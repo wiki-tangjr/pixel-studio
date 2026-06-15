@@ -1,14 +1,5 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="adminNavItems"
-    :note="adminShellNote"
-    brand-to="/admin"
-    subtitle="市场管理"
-    title="像素群岛"
-    variant="admin"
-  >
-    <section class="px-page-head">
+  <section class="px-page-head">
       <div>
         <p class="px-eyebrow">MARKET OPS</p>
         <h1>市场资源管理</h1>
@@ -43,14 +34,12 @@
         </div>
       </article>
     </section>
-  </PixelShell>
 </template>
 
 <script setup lang="ts">
 import { RefreshCw } from 'lucide-vue-next'
-import { adminNavItems, adminShellNote } from '../../utils/pixelNav'
 
-definePageMeta({ middleware: ['admin'] })
+definePageMeta({ layout: 'admin', middleware: ['admin'], subtitle: '市场管理' })
 
 type ApiResponse<T> = { data: T }
 type Collection = {
@@ -60,7 +49,6 @@ type Collection = {
   items: Array<{ id: string; name: string; status: string }>
 }
 
-const siteLogo = '/brand/pixel-islands-logo.svg'
 const { apiFetch } = useApiClient()
 const { notifyError } = useAppFeedback()
 const collections = ref<Collection[]>([])

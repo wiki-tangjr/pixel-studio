@@ -1,12 +1,4 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="userNavItems"
-    :note="userShellNote"
-    subtitle="行业工具"
-    title="像素群岛"
-    variant="user"
-  >
     <section class="px-page-head">
       <div>
         <p class="px-eyebrow">INDUSTRY TOOLS</p>
@@ -29,16 +21,13 @@
       submit-label="创建素材处理任务"
       show-compare
     />
-  </PixelShell>
 </template>
 
 <script setup lang="ts">
-import { userNavItems, userShellNote } from '../utils/pixelNav'
 import { getStudioScene } from '../utils/studioCatalog'
 
-definePageMeta({ middleware: ['auth'] })
+definePageMeta({ layout: 'user', middleware: ['auth'], subtitle: '行业工具' })
 
 const route = useRoute()
-const siteLogo = '/brand/pixel-islands-logo.svg'
 const activeScene = computed(() => getStudioScene(typeof route.query.scene === 'string' ? route.query.scene : 'photo_studio'))
 </script>

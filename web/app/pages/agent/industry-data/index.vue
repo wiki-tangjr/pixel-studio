@@ -1,13 +1,5 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="agentNavItems"
-    :note="agentShellNote"
-    subtitle="行业数据"
-    title="像素群岛"
-    variant="agent"
-  >
-    <section class="px-page-head">
+  <section class="px-page-head">
       <div>
         <h1>代理商行业场景数据</h1>
         <p>代理商只查看自己权限范围内的行业客户、任务趋势和场景偏好，敏感图片权限由总后台控制。</p>
@@ -63,17 +55,14 @@
       </article>
       <p v-if="customers.length === 0" class="px-muted">暂无名下客户。</p>
     </section>
-  </PixelShell>
 </template>
 
 <script setup lang="ts">
-import { agentNavItems, agentShellNote } from '../../../utils/pixelNav'
 import { studioScenes } from '../../../utils/studioCatalog'
 
-definePageMeta({ middleware: ['auth'] })
+definePageMeta({ layout: 'agent', middleware: ['auth'], subtitle: '行业数据' })
 
 const { apiFetch } = useApiClient()
-const siteLogo = '/brand/pixel-islands-logo.svg'
 const policy = ref<any>({})
 const customers = ref<any[]>([])
 

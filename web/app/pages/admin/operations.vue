@@ -1,5 +1,4 @@
 <template>
-  <AppAdminShell>
     <AppTopbar
       eyebrow="后台配置"
       title="运营设置"
@@ -217,12 +216,13 @@
       <p class="panel-title">保存状态</p>
       <p class="status-copy">{{ statusText }}</p>
     </section>
-  </AppAdminShell>
 </template>
 
 <script setup lang="ts">
 definePageMeta({
-  middleware: ['admin']
+  layout: 'admin',
+  middleware: ['admin'],
+  subtitle: '把登录、支付、返佣、代理商、通知、合规和外部接口开关集中到一个后台入口。'
 })
 
 import { useApiClient } from '../../composables/useApiClient'

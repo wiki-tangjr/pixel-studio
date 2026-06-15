@@ -1,12 +1,4 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="userNavItems"
-    :note="userShellNote"
-    subtitle="收藏夹"
-    title="像素群岛"
-    variant="user"
-  >
     <section class="px-page-head">
       <div>
         <p class="px-eyebrow">FAVORITES</p>
@@ -57,17 +49,13 @@
     >
       {{ showAll ? '收起收藏' : `查看全部 ${filteredWorks.length} 件` }}
     </button>
-  </PixelShell>
 </template>
 
 <script setup lang="ts">
-import { userNavItems, userShellNote } from '../utils/pixelNav'
-
-definePageMeta({ middleware: ['auth'] })
+definePageMeta({ layout: 'user', middleware: ['auth'], subtitle: '收藏夹' })
 
 const { apiFetch } = useApiClient()
 const { confirmAction, notifySuccess } = useAppFeedback()
-const siteLogo = '/brand/pixel-islands-logo.svg'
 const works = ref<any[]>([])
 const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架，刷新保留内容）
 const searchQuery = ref('')

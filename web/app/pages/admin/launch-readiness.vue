@@ -1,5 +1,4 @@
 <template>
-  <AppAdminShell>
     <section class="px-page-head">
       <div>
         <p class="px-eyebrow">LAUNCH CHECK</p>
@@ -120,11 +119,11 @@ ENV_FILE=.env.preprod bash deploy/preprod.sh migrate-check
 ENV_FILE=.env.preprod ADMIN_TOKEN=&lt;admin-token&gt; USER_TOKEN=&lt;user-token&gt; bash deploy/preprod.sh uat-smoke
 bash scripts/ci-local.sh</pre>
     </section>
-  </AppAdminShell>
 </template>
 
 <script setup lang="ts">
 definePageMeta({
+  layout: 'admin',
   middleware: ['admin']
 })
 

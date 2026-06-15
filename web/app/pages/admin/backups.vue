@@ -1,6 +1,5 @@
 <template>
-  <AppAdminShell>
-    <AppTopbar eyebrow="备份中心" title="备份中心" subtitle="导出站点配置和运行状态，便于迁移、回滚和上线前留档。">
+  <AppTopbar eyebrow="备份中心" title="备份中心" subtitle="导出站点配置和运行状态，便于迁移、回滚和上线前留档。">
       <NuxtLink class="nav-btn" to="/admin">配置中心</NuxtLink>
       <NuxtLink class="nav-btn" to="/admin/dashboard">数据大盘</NuxtLink>
       <button class="ghost-btn" :disabled="verifying" @click="verifyArtifacts">
@@ -96,12 +95,13 @@
       <p class="panel-title">操作状态</p>
       <p class="status-copy">{{ statusText }}</p>
     </section>
-  </AppAdminShell>
 </template>
 
 <script setup lang="ts">
 definePageMeta({
-  middleware: ['admin']
+  layout: 'admin',
+  middleware: ['admin'],
+  subtitle: '导出站点配置和运行状态，便于迁移、回滚和上线前留档。'
 })
 
 const { apiFetch } = useApiClient()

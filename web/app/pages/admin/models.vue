@@ -1,14 +1,5 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="adminNavItems"
-    :note="adminShellNote"
-    brand-to="/admin"
-    subtitle="模型节点"
-    title="像素群岛"
-    variant="admin"
-  >
-    <div class="am">
+  <div class="am">
       <div class="am-head">
         <div>
           <h1>模型配置</h1>
@@ -64,19 +55,16 @@
         </div>
         <p v-if="models.length === 0" class="am-empty">暂无模型节点，请在模型路由 / 后端配置。</p>
       </div>
-    </div>
-  </PixelShell>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { Cpu, Plus, ToggleLeft, ToggleRight, Activity, Settings } from 'lucide-vue-next'
-import { adminNavItems, adminShellNote } from '../../utils/pixelNav'
 
-definePageMeta({ middleware: ['admin'] })
+definePageMeta({ layout: 'admin', middleware: ['admin'], subtitle: '模型节点' })
 
 const { apiFetch } = useApiClient()
 const { notifyInfo } = useAppFeedback()
-const siteLogo = '/brand/pixel-islands-logo.svg'
 
 const providers = ref<any[]>([])
 const models = ref<any[]>([])

@@ -1,13 +1,5 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="userNavItems"
-    :note="userShellNote"
-    subtitle="AI Studio"
-    title="像素群岛"
-    variant="user"
-  >
-    <section class="studio-head">
+  <section class="studio-head">
       <div>
         <p class="px-eyebrow">CREATIVE STUDIO</p>
         <h1>{{ activeTool?.label || '图片生成' }}</h1>
@@ -446,7 +438,6 @@
         </template>
       </main>
     </section>
-  </PixelShell>
 </template>
 
 <script setup lang="ts">
@@ -479,7 +470,6 @@ import {
 } from 'lucide-vue-next'
 import { useApiClient } from '../composables/useApiClient'
 import { useAuthToken } from '../composables/useAuthToken'
-import { userNavItems, userShellNote } from '../utils/pixelNav'
 
 type ToolRecord = {
   id: string

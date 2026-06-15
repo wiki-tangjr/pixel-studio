@@ -1,6 +1,5 @@
 <template>
-  <AppAdminShell>
-    <AppTopbar eyebrow="安全审计" title="日志与风控" subtitle="查看操作日志、内容审核、人机检测和投诉举报配置。">
+  <AppTopbar eyebrow="安全审计" title="日志与风控" subtitle="查看操作日志、内容审核、人机检测和投诉举报配置。">
       <NuxtLink class="nav-btn" to="/admin">配置中心</NuxtLink>
       <NuxtLink class="nav-btn" to="/admin/operations">合规设置</NuxtLink>
     </AppTopbar>
@@ -28,11 +27,10 @@
         </article>
       </template>
     </section>
-  </AppAdminShell>
 </template>
 
 <script setup lang="ts">
-definePageMeta({ middleware: ['admin'] })
+definePageMeta({ layout: 'admin', middleware: ['admin'], subtitle: '查看操作日志、内容审核、人机检测和投诉举报配置。' })
 const { apiFetch } = useApiClient()
 const risk = ref<any>({})
 const logs = ref<any[]>([])

@@ -1,5 +1,4 @@
 <template>
-  <AppAgentShell subtitle="推广素材">
     <section class="px-page-head">
       <div>
         <h1>推广素材</h1>
@@ -42,11 +41,10 @@
       <h2>素材库持续更新</h2>
       <p>推广文案与海报素材会持续上新，复制或下载后即可直接用于私域和投放渠道。</p>
     </section>
-  </AppAgentShell>
 </template>
 
 <script setup lang="ts">
-definePageMeta({ middleware: ['auth'] })
+definePageMeta({ layout: 'agent', middleware: ['auth'], subtitle: '推广素材' })
 
 const { apiFetch } = useApiClient()
 const { notifySuccess, notifyWarning } = useAppFeedback()

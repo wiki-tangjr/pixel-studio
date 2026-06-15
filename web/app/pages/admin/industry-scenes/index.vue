@@ -1,6 +1,5 @@
 <template>
-  <AppAdminShell>
-    <AppTopbar eyebrow="行业配置" title="行业场景配置" subtitle="配置六大行业、细分场景、默认任务、示例图和前台展示开关。">
+  <AppTopbar eyebrow="行业配置" title="行业场景配置" subtitle="配置六大行业、细分场景、默认任务、示例图和前台展示开关。">
       <NuxtLink class="nav-btn" to="/admin">配置中心</NuxtLink>
       <NuxtLink class="nav-btn" to="/admin/prompt-strategy">提示词策略</NuxtLink>
       <NuxtLink class="nav-btn" to="/admin/industry-analytics">行业数据</NuxtLink>
@@ -28,14 +27,13 @@
         </div>
       </article>
     </section>
-  </AppAdminShell>
 </template>
 
 <script setup lang="ts">
 import { ArrowRight, Info } from 'lucide-vue-next'
 import { studioScenes } from '../../../utils/studioCatalog'
 
-definePageMeta({ middleware: ['admin'] })
+definePageMeta({ layout: 'admin', middleware: ['admin'], subtitle: '配置六大行业、细分场景、默认任务、示例图和前台展示开关。' })
 
 const scenes = studioScenes
 </script>

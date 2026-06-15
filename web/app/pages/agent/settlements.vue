@@ -1,5 +1,4 @@
 <template>
-  <AppAgentShell subtitle="佣金结算">
     <section class="px-page-head">
       <div>
         <h1>佣金结算</h1>
@@ -50,11 +49,10 @@
         </template>
       </div>
     </section>
-  </AppAgentShell>
 </template>
 
 <script setup lang="ts">
-definePageMeta({ middleware: ['auth'] })
+definePageMeta({ layout: 'agent', middleware: ['auth'], subtitle: '佣金结算' })
 
 const { apiFetch } = useApiClient()
 const { notifySuccess } = useAppFeedback()

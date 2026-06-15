@@ -1,12 +1,4 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="userNavItems"
-    :note="userShellNote"
-    subtitle="项目库"
-    title="像素群岛"
-    variant="user"
-  >
     <section class="px-page-head">
       <div>
         <p class="px-eyebrow">PROJECT LIBRARY</p>
@@ -80,18 +72,15 @@
     >
       {{ showAll ? '收起项目' : `查看全部 ${filteredTasks.length} 个` }}
     </button>
-  </PixelShell>
 </template>
 
 <script setup lang="ts">
-import { userNavItems, userShellNote } from '../utils/pixelNav'
 import { studioSceneLabel, studioTaskLabel } from '../utils/studioCatalog'
 
-definePageMeta({ middleware: ['auth'] })
+definePageMeta({ layout: 'user', middleware: ['auth'], subtitle: '项目库' })
 
 const { apiFetch } = useApiClient()
 const { notifySuccess } = useAppFeedback()
-const siteLogo = '/brand/pixel-islands-logo.svg'
 const tasks = ref<any[]>([])
 const loading = ref(false)
 const ready = ref(false) // 首屏数据是否就绪（仅首次显示骨架，刷新保留内容）

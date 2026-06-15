@@ -1,13 +1,4 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="adminNavItems"
-    :note="adminShellNote"
-    brand-to="/admin"
-    subtitle="角色权限"
-    title="像素群岛"
-    variant="admin"
-  >
     <div class="ar">
       <div class="ar-head">
         <div>
@@ -70,18 +61,15 @@
         </div>
       </div>
     </div>
-  </PixelShell>
 </template>
 
 <script setup lang="ts">
 import { Shield, Plus, Edit2, Trash2, Check, X, Users } from 'lucide-vue-next'
-import { adminNavItems, adminShellNote } from '../../utils/pixelNav'
 
-definePageMeta({ middleware: ['admin'] })
+definePageMeta({ layout: 'admin', middleware: ['admin'], subtitle: '角色权限' })
 
 const { apiFetch } = useApiClient()
 const { notifyInfo } = useAppFeedback()
-const siteLogo = '/brand/pixel-islands-logo.svg'
 
 const roles = ref<any[]>([])
 const selected = ref<any>(null)

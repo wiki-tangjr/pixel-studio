@@ -1,14 +1,5 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="adminNavItems"
-    :note="adminShellNote"
-    brand-to="/admin"
-    subtitle="订单管理"
-    title="像素群岛"
-    variant="admin"
-  >
-    <div class="ao">
+  <div class="ao">
       <div class="ao-head">
         <div>
           <h1>订单管理</h1>
@@ -63,17 +54,14 @@
         <button v-if="filtered.length > pageSize" class="ao-ghost" type="button" @click="showAll = !showAll">{{ showAll ? '收起' : `查看全部 ${filtered.length} 条` }}</button>
       </div>
     </div>
-  </PixelShell>
 </template>
 
 <script setup lang="ts">
 import { Search } from 'lucide-vue-next'
-import { adminNavItems, adminShellNote } from '../../utils/pixelNav'
 
-definePageMeta({ middleware: ['admin'] })
+definePageMeta({ layout: 'admin', middleware: ['admin'], subtitle: '订单管理' })
 
 const { apiFetch } = useApiClient()
-const siteLogo = '/brand/pixel-islands-logo.svg'
 
 const orders = ref<any[]>([])
 const loading = ref(false)

@@ -1,13 +1,5 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="userNavItems"
-    :note="userShellNote"
-    subtitle="案例广场"
-    title="像素群岛"
-    variant="user"
-  >
-    <div class="gl">
+  <div class="gl">
       <div class="gl-head">
         <h1>案例广场</h1>
         <p>平台精选 AI 商业创作案例，找灵感、可复用</p>
@@ -43,19 +35,15 @@
         <strong>没有匹配的作品</strong>
         <span>试试其他关键词或分类。</span>
       </div>
-    </div>
-  </PixelShell>
+  </div>
 </template>
 
 <script setup lang="ts">
 useHead({ title: '灵感画廊' })
 
 import { Search, Download, RefreshCw, Image as ImageIcon } from 'lucide-vue-next'
-import { userNavItems, userShellNote } from '../utils/pixelNav'
 
-definePageMeta({ middleware: ['auth'] })
-
-const siteLogo = '/brand/pixel-islands-logo.svg'
+definePageMeta({ layout: 'user', middleware: ['auth'], subtitle: '案例广场' })
 const show = (name: string) => `/generated-showcases/thumb/${name}-hero.jpg`
 
 const tags = ['全部', '电商品牌', '服饰美妆', '影楼修图', '家装软装', '广告营销', '房旅空间']

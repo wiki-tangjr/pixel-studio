@@ -1,6 +1,5 @@
 <template>
-  <AppAdminShell>
-    <AppTopbar eyebrow="INDUSTRY DATA" title="行业运营数据" subtitle="按行业查看生成量、积分消耗、转化入口和代理商可见范围，用于后续做真实数据大盘。">
+  <AppTopbar eyebrow="INDUSTRY DATA" title="行业运营数据" subtitle="按行业查看生成量、积分消耗、转化入口和代理商可见范围，用于后续做真实数据大盘。">
       <NuxtLink class="nav-btn" to="/admin">配置中心</NuxtLink>
       <NuxtLink class="nav-btn" to="/admin/industry-scenes">行业配置</NuxtLink>
       <NuxtLink class="nav-btn" to="/admin/dashboard">数据大盘</NuxtLink>
@@ -30,14 +29,13 @@
         <NuxtLink class="ghost-link" :to="`/admin/prompt-strategy?scene=${scene.code}`">调策略</NuxtLink>
       </article>
     </section>
-  </AppAdminShell>
 </template>
 
 <script setup lang="ts">
 import { Info } from 'lucide-vue-next'
 import { studioScenes } from '../../../utils/studioCatalog'
 
-definePageMeta({ middleware: ['admin'] })
+definePageMeta({ layout: 'admin', middleware: ['admin'], subtitle: '按行业查看生成量、积分消耗、转化入口和代理商可见范围，用于后续做真实数据大盘。' })
 
 const { apiFetch } = useApiClient()
 const { notifySuccess } = useAppFeedback()

@@ -1,13 +1,5 @@
 <template>
-  <PixelShell
-    :logo="siteLogo"
-    :nav-items="agentNavItems"
-    :note="agentShellNote"
-    subtitle="代理商控制台"
-    title="像素群岛"
-    variant="agent"
-  >
-    <div class="ag">
+  <div class="ag">
       <div class="ag-head">
         <div>
           <h1>业务概览</h1>
@@ -94,18 +86,15 @@
         <NuxtLink v-for="a in quickActions" :key="a.label" :to="a.to">{{ a.label }}</NuxtLink>
       </div>
     </div>
-  </PixelShell>
 </template>
 
 <script setup lang="ts">
 import { TrendingUp, Users, Wallet, Coins, ArrowUpRight, ArrowDownRight, ChevronRight } from 'lucide-vue-next'
-import { agentNavItems, agentShellNote } from '../../utils/pixelNav'
 
-definePageMeta({ middleware: ['auth'] })
+definePageMeta({ layout: 'agent', middleware: ['auth'], subtitle: '代理商控制台' })
 
 const { apiFetch } = useApiClient()
 const { notifySuccess, notifyWarning } = useAppFeedback()
-const siteLogo = '/brand/pixel-islands-logo.svg'
 
 const profile = ref<any>({})
 const policy = ref<any>({})
