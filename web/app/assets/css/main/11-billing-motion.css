@@ -610,7 +610,7 @@ html body :where(a:focus-visible, button:focus-visible, input:focus-visible, tex
   }
 }
 
-/* 等宽数字：动态数字（金额/余额/点数/点赞/统计）统一 tabular-nums，消除宽度跳动。 */
+/* 等宽数字：动态数字（金额/余额/积分/点赞/统计）统一 tabular-nums，消除宽度跳动。 */
 html body :where(
   .credit-badge strong, .ws-foot-row strong, .studio-table__row strong,
   .gl-likes, .ord-sum__value, .bl-sum__value, .bl-plan__price strong,

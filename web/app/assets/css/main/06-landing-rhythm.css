@@ -628,9 +628,7 @@ html body :is(.empty-card, .px-empty, .permission-card, .error-card) {
 }
 
 html body :is(.pixel-shell__main, .app-main, .admin-shell, .agent-shell) {
-  background:
-    radial-gradient(circle at 8% -18%, var(--ds-bg-glow), transparent 30%),
-    linear-gradient(180deg, var(--ds-bg), var(--ds-bg-soft)) !important;
+  background: var(--ds-bg) !important;
 }
 
 html body .pixel-shell__main {

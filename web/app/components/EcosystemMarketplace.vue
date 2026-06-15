@@ -220,7 +220,12 @@ function placeThumb(idx: number, animate: boolean) {
   const thumb = thumbEl.value
   const pos = measure(idx)
   if (!thumb || !pos) return
-  thumb.style.transition = animate ? '' : 'none'
+  if (animate) {
+    thumb.style.transition = ''
+    void thumb.offsetWidth // 强制 reflow：让"恢复过渡 + 当前位置"先就位，下面改 transform 才平滑过渡而非瞬跳
+  } else {
+    thumb.style.transition = 'none'
+  }
   thumb.style.width = `${pos.width}px`
   thumb.style.transform = `translateX(${pos.left}px)`
   thumb.style.opacity = '1'
@@ -310,9 +315,11 @@ collection.value = SEED[props.kind] || SEED.agents
 pending.value = false
 
 async function load() {
+  const targetKind = props.kind
   try {
-    const res = await apiFetch<ApiResponse<MarketCollection>>(`/api/market/${props.kind}`, { toast: false })
-    if (res?.data) collection.value = res.data
+    const res = await apiFetch<ApiResponse<MarketCollection>>(`/api/market/${targetKind}`, { toast: false })
+    // 防竞态：仅当响应仍对应当前品类时才覆盖（快速切 tab 时旧响应不污染新内容）
+    if (res?.data && props.kind === targetKind) collection.value = res.data
   } catch {
     // 保持已预填的本地示例
   } finally {
