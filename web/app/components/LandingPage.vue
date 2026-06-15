@@ -58,7 +58,7 @@
             </div>
           </div>
           <div class="proto-nav__dropdown">
-            <NuxtLink class="proto-market-trigger" to="/market" aria-haspopup="true">
+            <NuxtLink class="proto-market-trigger" to="/market/agents" aria-haspopup="true">
               <Store :size="15" aria-hidden="true" />
               市场
               <ChevronDown class="proto-market-caret" :size="14" aria-hidden="true" />
@@ -66,17 +66,17 @@
             <div class="proto-market-menu" role="menu" aria-label="市场子菜单">
               <div class="proto-market-menu__eyebrow">市场</div>
               <div class="proto-market-grid">
-                <NuxtLink class="proto-market-card" to="/market?kind=agents" role="menuitem">
+                <NuxtLink class="proto-market-card" to="/market/agents" role="menuitem">
                   <span class="proto-market-card__icon"><Bot :size="20" aria-hidden="true" /></span>
                   <strong class="proto-market-card__title">行业助手</strong>
                   <small class="proto-market-card__desc">行业助手，开箱即用</small>
                 </NuxtLink>
-                <NuxtLink class="proto-market-card" to="/market?kind=tools" role="menuitem">
+                <NuxtLink class="proto-market-card" to="/market/tools" role="menuitem">
                   <span class="proto-market-card__icon"><Grid2X2 :size="20" aria-hidden="true" /></span>
                   <strong class="proto-market-card__title">工具</strong>
                   <small class="proto-market-card__desc">连接器，扩展能力</small>
                 </NuxtLink>
-                <NuxtLink class="proto-market-card" to="/market?kind=skills" role="menuitem">
+                <NuxtLink class="proto-market-card" to="/market/skills" role="menuitem">
                   <span class="proto-market-card__icon"><Sparkles :size="20" aria-hidden="true" /></span>
                   <strong class="proto-market-card__title">技能</strong>
                   <small class="proto-market-card__desc">提示词，工作流</small>
@@ -84,7 +84,7 @@
               </div>
               <div class="proto-market-menu__foot">
                 <span>发现更多 AI 生态资源</span>
-                <NuxtLink class="proto-market-menu__more" to="/market">查看全部 <ArrowRight :size="14" aria-hidden="true" /></NuxtLink>
+                <NuxtLink class="proto-market-menu__more" to="/market/agents">查看全部 <ArrowRight :size="14" aria-hidden="true" /></NuxtLink>
               </div>
             </div>
           </div>
@@ -137,7 +137,7 @@
           <NuxtLink class="proto-mnav__item" to="/workspace" role="menuitem" @click="mobileNav = false">
             <LayoutDashboard :size="17" aria-hidden="true" /> 工作台
           </NuxtLink>
-          <NuxtLink class="proto-mnav__item" to="/market" role="menuitem" @click="mobileNav = false">
+          <NuxtLink class="proto-mnav__item" to="/market/agents" role="menuitem" @click="mobileNav = false">
             <Store :size="17" aria-hidden="true" /> 市场
           </NuxtLink>
           <NuxtLink class="proto-mnav__item" to="/showcases" role="menuitem" @click="mobileNav = false">

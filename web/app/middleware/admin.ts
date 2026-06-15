@@ -6,6 +6,11 @@ export default defineNuxtRouteMiddleware(async () => {
     return navigateTo('/login')
   }
 
+  // 会话级缓存管理员校验结果，避免后台页之间每跳都阻塞一次 /api/auth/me 网络往返
+  const isAdmin = useState<boolean | null>('auth:isAdmin', () => null)
+  if (isAdmin.value === true) return
+  if (isAdmin.value === false) return navigateTo('/workspace')
+
   const token = readToken()
   const config = useRuntimeConfig()
   const baseURL = (config.public.apiBase as string) || 'http://127.0.0.1:8081'
@@ -15,7 +20,8 @@ export default defineNuxtRouteMiddleware(async () => {
       credentials: 'include'
     })
     const roles = response?.data?.roles || []
-    if (!Array.isArray(roles) || !roles.includes('admin')) {
+    isAdmin.value = Array.isArray(roles) && roles.includes('admin')
+    if (!isAdmin.value) {
       return navigateTo('/workspace')
     }
   } catch {

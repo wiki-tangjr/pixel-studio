@@ -5,6 +5,10 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: false },
   css: ['~/assets/css/tailwind.css'],
+  routeRules: {
+    // 裸 /market 服务端直接重定向到默认品类，避免客户端二次跳转 + 双过渡
+    '/market': { redirect: '/market/agents' },
+  },
   vite: {
     plugins: [tailwindcss()],
     optimizeDeps: {

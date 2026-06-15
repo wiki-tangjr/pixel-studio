@@ -629,8 +629,8 @@ html body :where(
 
 /* 1) 路由切换：新页淡入 + 8px 上浮（out-in 旧页先退场，transform 不影响布局无 CLS）；
    退场快于入场（≈50%）符合 Material 退出节奏。 */
-.page-enter-active { transition: opacity 220ms var(--ds-ease), transform 260ms var(--ds-ease); }
-.page-leave-active { transition: opacity 110ms var(--ds-ease); }
+.page-enter-active { transition: opacity 140ms var(--ds-ease), transform 150ms var(--ds-ease); }
+.page-leave-active { transition: opacity 70ms var(--ds-ease); }
 .page-enter-from { opacity: 0; transform: translateY(8px); }
 .page-leave-to { opacity: 0; }
 
