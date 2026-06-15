@@ -44,7 +44,7 @@ export default defineNuxtConfig({
         {
           // 首帧前同步设定主题，消除暗色用户硬刷新闪白（FOUC）；与 useThemeMode 的 localStorage key 保持一致
           innerHTML:
-            "try{var t=localStorage.getItem('pixel-studio-theme');if(t==='dark'){document.documentElement.setAttribute('data-theme','dark');document.documentElement.style.colorScheme='dark'}}catch(e){}",
+            "try{var t=localStorage.getItem('pixel-studio-theme');var d=t==='dark'||(t!=='light'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d){document.documentElement.setAttribute('data-theme','dark');document.documentElement.style.colorScheme='dark'}}catch(e){}",
           tagPosition: 'head'
         }
       ]
