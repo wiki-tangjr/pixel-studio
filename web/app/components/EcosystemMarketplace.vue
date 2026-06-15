@@ -1,22 +1,7 @@
 <template>
   <div class="mk">
-    <!-- ══ 公开顶栏（免登录可浏览）══════════════════════════════════ -->
-    <header class="mk-bar">
-      <AppBrand to="/" size="sm" />
-      <nav class="mk-bar__nav" aria-label="主导航">
-        <NuxtLink to="/">首页</NuxtLink>
-        <NuxtLink to="/workspace">工作台</NuxtLink>
-        <NuxtLink to="/showcases">案例库</NuxtLink>
-      </nav>
-      <div class="mk-bar__actions">
-        <button class="mk-icon-btn" type="button" :aria-label="theme === 'dark' ? '切换到浅色' : '切换到深色'" @click="toggleTheme">
-          <Sun v-if="theme === 'dark'" :size="17" />
-          <Moon v-else :size="17" />
-        </button>
-        <NuxtLink v-if="!loggedIn" class="mk-link" to="/login">登录</NuxtLink>
-        <NuxtLink class="mk-cta" :to="loggedIn ? '/workspace' : '/register'">{{ loggedIn ? '进入工作台' : '免费开始' }}</NuxtLink>
-      </div>
-    </header>
+    <!-- ══ 公开门面导航（与首页一模一样的悬浮导航，免登录可浏览）═══════════ -->
+    <AppPublicNav />
 
     <main class="mk-main">
       <!-- ══ Hero + 品类切换 ══════════════════════════════════════ -->
@@ -181,11 +166,8 @@ const route = useRoute()
 
 const KIND_TABS = [
   { kind: 'agents', label: '行业助手', to: '/market/agents', icon: Bot },
-  { kind: 'models', label: '模型', to: '/market/models', icon: Cpu },
-  { kind: 'prompts', label: '提示词', to: '/market/prompts', icon: FileText },
-  { kind: 'skills', label: '技能', to: '/market/skills', icon: Sparkles },
-  { kind: 'templates', label: '模板', to: '/market/templates', icon: LayoutTemplate },
-  { kind: 'tools', label: '工具', to: '/market/tools', icon: Grid2X2 }
+  { kind: 'tools', label: '工具', to: '/market/tools', icon: Grid2X2 },
+  { kind: 'skills', label: '技能', to: '/market/skills', icon: Sparkles }
 ]
 
 const eyebrow = computed(() => collection.value?.eyebrow || props.eyebrow)
@@ -420,7 +402,8 @@ onBeforeUnmount(() => {
 .mk-cta:hover { background: var(--ds-primary-hover); }
 
 /* ── 主体 ─────────────────────────────────────────── */
-.mk-main { flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: clamp(32px, 5vw, 60px) clamp(20px, 5vw, 56px) 48px; }
+/* 顶部留白给悬浮导航（AppPublicNav，fixed 定位、高约 84px）腾出空间 */
+.mk-main { flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: clamp(104px, 9vw, 124px) clamp(20px, 5vw, 56px) 48px; }
 
 .mk-hero { text-align: center; margin-bottom: 30px; }
 .mk-eyebrow { color: var(--ds-accent); font-size: 12px; font-weight: 760; letter-spacing: .2em; margin: 0 0 10px; }
