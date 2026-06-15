@@ -56,7 +56,7 @@
               </div>
             </div>
           </div>
-          <div class="proto-nav__dropdown">
+          <div v-if="!inMarket" class="proto-nav__dropdown">
             <NuxtLink class="proto-market-trigger" to="/market/agents" aria-haspopup="true">
               <Store :size="15" aria-hidden="true" />
               市场
@@ -116,7 +116,7 @@
             <Moon v-else :size="17" aria-hidden="true" />
           </button>
           <NuxtLink class="proto-link" to="/login">登录</NuxtLink>
-          <NuxtLink class="proto-primary" to="/workspace">开始创作</NuxtLink>
+          <NuxtLink class="proto-primary" :to="inMarket ? '/' : '/workspace'">{{ inMarket ? '回到首页' : '开始创作' }}</NuxtLink>
           <button
             type="button"
             class="proto-burger"
@@ -136,7 +136,7 @@
           <NuxtLink class="proto-mnav__item" to="/workspace" role="menuitem" @click="mobileNav = false">
             <LayoutDashboard :size="17" aria-hidden="true" /> 工作台
           </NuxtLink>
-          <NuxtLink class="proto-mnav__item" to="/market/agents" role="menuitem" @click="mobileNav = false">
+          <NuxtLink v-if="!inMarket" class="proto-mnav__item" to="/market/agents" role="menuitem" @click="mobileNav = false">
             <Store :size="17" aria-hidden="true" /> 市场
           </NuxtLink>
           <NuxtLink class="proto-mnav__item" to="/showcases" role="menuitem" @click="mobileNav = false">
@@ -153,7 +153,7 @@
           </NuxtLink>
           <div class="proto-mnav__actions">
             <NuxtLink class="proto-mnav__login" to="/login" @click="mobileNav = false">登录</NuxtLink>
-            <NuxtLink class="proto-mnav__cta" to="/workspace" @click="mobileNav = false">开始创作</NuxtLink>
+            <NuxtLink class="proto-mnav__cta" :to="inMarket ? '/' : '/workspace'" @click="mobileNav = false">{{ inMarket ? '回到首页' : '开始创作' }}</NuxtLink>
           </div>
         </div>
       </Transition>
@@ -179,6 +179,10 @@ const appName = computed(() => normalizeBrandName(publicConfig.value?.app_name))
 
 const { theme, toggleTheme } = useThemeMode()
 const mobileNav = ref(false)
+
+// 当前若在市场板块（/market/*）内：隐藏导航里冗余的「市场」项，右侧 CTA 改为「回到首页」
+const route = useRoute()
+const inMarket = computed(() => route.path.startsWith('/market'))
 
 // 顶部悬浮导航：下滑收起、上滑出现（rAF 节流），与落地页逻辑一致。
 const navHidden = ref(false)
