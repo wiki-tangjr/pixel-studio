@@ -693,3 +693,82 @@ html body :where(
   }
   html body .ds-skeleton::after { animation: none !important; }
 }
+
+/* ============================================================
+   搜索框 input 去基线边框（legacy 层 !important，高特异性）
+   全站 input 在 legacy 层有一条 `html body :is(input, …, .search.search, …)
+   { border:1px !important }`——其 :is() 里的 .search.search 双类把整条规则抬到
+   特异性 0,2,2，会压过普通 :where()(=0,0,3) 的 opt-out，使搜索框 input 仍留 1px，
+   与容器自带边框叠成双层。这里用 :is(.x-search.x-search, …) 同样的双类手法把
+   opt-out 抬到 0,2,3，稳压 0,2,2，彻底消除内层边框。
+   ============================================================ */
+html body :is(
+  .mk-search.mk-search, .gl-search.gl-search, .au-search.au-search, .ao-search.ao-search,
+  .at-search.at-search, .al-search.al-search, .ac-search.ac-search, .ord-search.ord-search,
+  .mw-search.mw-search, .library-search.library-search, .prompt-search.prompt-search
+) input,
+html body :is(
+  .mk-search.mk-search, .gl-search.gl-search, .au-search.au-search, .ao-search.ao-search,
+  .at-search.at-search, .al-search.al-search, .ac-search.ac-search, .ord-search.ord-search,
+  .mw-search.mw-search, .library-search.library-search, .prompt-search.prompt-search
+) input:focus {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  min-height: auto !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: var(--ds-text) !important;
+  font-size: 14px !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+}
+
+/* 搜索框 input 去「鼠标点击/聚焦」时的金色 :focus-visible 描边。
+   全站有多条无障碍焦点环 `*:focus-visible { outline:2px solid var(--ds-focus-outline)!important }`
+   （--ds-focus-outline 暗色下是金色），鼠标点击 input 会触发 :focus-visible → 套一圈金色长方形描边。
+   最高的一条在 06-landing-rhythm.css:319（特异性 0,2,2）。这里用双类 :is + :focus-visible
+   把特异性抬到 0,3,3 稳压它。聚焦提示已由容器 .x-search:focus-within 的柔和外晕承担，可达性不受损。 */
+html body :is(
+  .mk-search.mk-search, .gl-search.gl-search, .au-search.au-search, .ao-search.ao-search,
+  .at-search.at-search, .al-search.al-search, .ac-search.ac-search, .ord-search.ord-search,
+  .mw-search.mw-search, .library-search.library-search, .prompt-search.prompt-search
+) input:focus-visible {
+  outline: 0 !important;
+  outline-offset: 0 !important;
+}
+
+/* ============================================================
+   全站搜索框「容器」统一外观（与市场页完美版 .mk-search 一致）。
+   各页搜索框容器原本各写各的（40px 高 / radius var(--ds-radius-control) / bg-soft /
+   旧的 3px 白色焦点环），这里在 legacy 层用双类 :is(=0,2,2) + !important 一处统管，
+   压过各组件 scoped(=0,2,0)，让全站搜索框长得一模一样：
+   36px 高、圆角 10、surface 底、聚焦时边框透明 + 一圈柔和金色微光（无双框、无土豪金硬环）。
+   只统一「外观」，宽度/flex 由各页自己决定（不在此覆盖）。 */
+html body :is(
+  .mk-search.mk-search, .gl-search.gl-search, .au-search.au-search, .ao-search.ao-search,
+  .at-search.at-search, .al-search.al-search, .ac-search.ac-search, .ord-search.ord-search,
+  .mw-search.mw-search, .library-search.library-search, .prompt-search.prompt-search
+) {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-height: 36px !important;
+  padding: 0 14px !important;
+  border: 1px solid var(--ds-border) !important;
+  border-radius: 10px !important;
+  background: var(--ds-surface) !important;
+  color: var(--ds-muted) !important;
+  box-shadow: none !important;
+  transition: border-color var(--ds-motion-fast) var(--ds-ease), box-shadow var(--ds-motion-fast) var(--ds-ease) !important;
+}
+html body :is(
+  .mk-search.mk-search, .gl-search.gl-search, .au-search.au-search, .ao-search.ao-search,
+  .at-search.at-search, .al-search.al-search, .ac-search.ac-search, .ord-search.ord-search,
+  .mw-search.mw-search, .library-search.library-search, .prompt-search.prompt-search
+):focus-within {
+  border-color: transparent !important;
+  box-shadow: 0 0 6px color-mix(in srgb, var(--ds-accent) 18%, transparent),
+              0 0 18px 3px color-mix(in srgb, var(--ds-accent) 11%, transparent) !important;
+}

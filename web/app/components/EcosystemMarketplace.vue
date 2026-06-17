@@ -30,7 +30,7 @@
       </section>
 
       <!-- ══ 卡片栅格（按 kind 切换方向滑入）══════════════════════ -->
-      <div :key="kind" class="mk-content" :style="{ '--swap-dir': swapDir }">
+      <div ref="contentEl" class="mk-content" :style="{ '--swap-dir': swapDir }">
       <section v-if="pending" class="mk-grid">
         <article v-for="n in 6" :key="n" class="mk-card mk-card--skeleton"><span /><span /><span /></article>
       </section>
@@ -190,7 +190,29 @@ const filteredItems = computed(() => {
 // （无骨架闪）并按方向轻柔滑入。
 const tabsEl = ref<HTMLElement | null>(null)
 const thumbEl = ref<HTMLElement | null>(null)
+const contentEl = ref<HTMLElement | null>(null)
 const swapDir = ref(1)
+
+function prefersReduced() {
+  return typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+// 切 tab 时内容「方向横移」滑入：不销毁重建、透明度几乎不降 → 无闪烁。
+// 同帧设起始态（横移 + 微降透明），Vue 在 patch 前不绘制旧内容，patch 后新内容保留该起始态，
+// 再于 nextTick 触发过渡平滑归位。
+function playContentSwap(dir: number) {
+  const el = contentEl.value
+  if (!el) return
+  if (prefersReduced()) { el.style.transition = 'none'; el.style.opacity = '1'; el.style.transform = 'none'; return }
+  el.style.transition = 'none'
+  el.style.opacity = '0.88'
+  el.style.transform = `translateX(${dir * 12}px)`
+  nextTick(() => {
+    void el.offsetWidth // 强制 reflow：让起始态先就位，下面改值才平滑过渡而非瞬跳
+    el.style.transition = 'opacity 260ms ease, transform 320ms cubic-bezier(0.22, 0.7, 0.25, 1)'
+    el.style.opacity = '1'
+    el.style.transform = 'translateX(0)'
+  })
+}
 
 function curIndex() { return KIND_TABS.findIndex((t) => t.kind === props.kind) }
 function measure(idx: number) {
@@ -219,12 +241,14 @@ function onResize() { placeThumb(curIndex(), false) }
 watch(() => props.kind, (nk, ok) => {
   const ni = KIND_TABS.findIndex((t) => t.kind === nk)
   const oi = KIND_TABS.findIndex((t) => t.kind === ok)
-  swapDir.value = ni < oi ? -1 : 1
+  const dir = ni < oi ? -1 : 1
+  swapDir.value = dir
   collection.value = SEED[nk] || SEED.agents
   keyword.value = ''
   activeCategory.value = '全部'
   pending.value = false
   nextTick(() => placeThumb(ni, true))
+  playContentSwap(dir)
   load()
 })
 
@@ -417,18 +441,29 @@ onBeforeUnmount(() => {
 .mk-tab--on { color: var(--ds-accent-strong); }
 .mk-tab--on:hover { color: var(--ds-accent-strong); }
 
-/* 内容区按切换方向轻柔滑入（小位移 + ease-out，不刺眼） */
-.mk-content { animation: mk-swap-in 360ms cubic-bezier(0.25, 0.8, 0.3, 1); }
-@keyframes mk-swap-in { from { opacity: 0; transform: translateX(calc(var(--swap-dir, 1) * 8px)); } to { opacity: 1; transform: translateX(0); } }
+/* 内容区切换：不再销毁重建 + 从透明淡入（会闪），改由 JS 在原地做「方向横移」的丝滑滑入，
+   透明度几乎不降 → 无闪烁。这里只声明合成层提示，过渡参数由 playContentSwap 注入。 */
+.mk-content { will-change: opacity, transform; }
 @media (prefers-reduced-motion: reduce) {
   .mk-tab-thumb { transition: none !important; }
-  .mk-content { animation: none; }
 }
 
 .mk-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 22px; }
-.mk-search { display: flex; align-items: center; gap: 8px; flex: 0 0 300px; min-height: 42px; padding: 0 14px; border: 1px solid var(--ds-border); border-radius: 12px; background: var(--ds-surface); color: var(--ds-muted); transition: border-color var(--ds-motion-fast) var(--ds-ease), box-shadow var(--ds-motion-fast) var(--ds-ease); }
-.mk-search:focus-within { border-color: var(--ds-border-focus); box-shadow: 0 0 0 3px var(--ds-focus-ring); }
-.mk-search input { flex: 1; min-width: 0; border: 0; background: none; outline: 0; color: var(--ds-text); font-size: 14px; }
+.mk-search { display: flex; align-items: center; gap: 8px; flex: 0 0 300px; min-height: 36px; padding: 0 14px; border: 1px solid var(--ds-border); border-radius: 10px; background: var(--ds-surface); color: var(--ds-muted); transition: border-color var(--ds-motion-fast) var(--ds-ease), box-shadow var(--ds-motion-fast) var(--ds-ease); }
+/* 聚焦：删掉「套着文字的内框」——容器自身矩形边线在聚焦时消失（透明）；
+   只保留「最外面那一圈」柔和金色微光（纯模糊外晕，无硬边线），整体就一层外框，克制不土豪 */
+.mk-search:focus-within {
+  border-color: transparent;
+  box-shadow: 0 0 6px color-mix(in srgb, var(--ds-accent) 18%, transparent),
+              0 0 18px 3px color-mix(in srgb, var(--ds-accent) 11%, transparent);
+}
+/* border 用 !important：压过全局 `html body :where(input...){border:1px}` 基线，避免与容器边框叠成双层 */
+.mk-search input { flex: 1; min-width: 0; border: 0 !important; background: none; outline: 0; color: var(--ds-text); font-size: 14px; -webkit-appearance: none; appearance: none; }
+/* 去掉 type=search 的浏览器默认外观（自带边框 + 清除按钮），避免与容器边框重叠成双层 */
+.mk-search input::-webkit-search-decoration,
+.mk-search input::-webkit-search-cancel-button,
+.mk-search input::-webkit-search-results-button,
+.mk-search input::-webkit-search-results-decoration { -webkit-appearance: none; appearance: none; display: none; }
 .mk-filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .mk-filter { min-height: 34px; padding: 0 16px; border: 1px solid var(--ds-border); border-radius: 999px; background: var(--ds-surface); color: var(--ds-muted); font-size: 13px; font-weight: 700; cursor: pointer; transition: color var(--ds-motion-fast) var(--ds-ease), background var(--ds-motion-fast) var(--ds-ease), border-color var(--ds-motion-fast) var(--ds-ease); }
 .mk-filter:hover { color: var(--ds-heading); border-color: var(--ds-border-strong); }
